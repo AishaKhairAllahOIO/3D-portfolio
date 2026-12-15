@@ -1,0 +1,335 @@
+import { useEffect, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import * as THREE from 'three'
+import { SECTION_IDS } from '@/domain'
+import { useUiStore } from '../state/uiStore'
+import { CAMERA_VIEWS, DOORWAY_VIEW, HALLWAY_VIEW, type CameraView } from './cameraViews'
+import { keepInside } from './walkArea'
+import { dragState } from './dragState'
+
+const EYE_MIN = 0.9
+const EYE_MAX = 3.3
+const WALK = 2.2
+const RUN = 4.2
+
+/** Where the camera should stand for a view, adjusted for the screen and the side panel. */
+function fitToScreen(view: CameraView, isHome: boolean): CameraView {
+  const narrow = window.innerWidth < 820
+  const [tx, ty, tz] = view.target
+  const [px, py, pz] = view.position
+  const back = window.innerWidth / window.innerHeight < 1.2 && !isHome ? 1.25 : 1
+  // slide sideways (to the visitor's right) so the thing they look at stays clear of the side panel
+  const yaw = Math.atan2(-(tx - px), -(tz - pz))
+  const side = isHome || narrow ? 0 : 0.55
+  const dx = Math.cos(yaw) * side
+  const dz = -Math.sin(yaw) * side
+  const dy = isHome || !narrow ? 0 : -0.5 * back
+  return {
+    position: [tx + (px - tx) * back + dx, ty + (py - ty) * back + dy, tz + (pz - tz) * back + dz],
+    target: [tx + dx, ty + dy, tz + dz],
+  }
+}
+
+const lookAngles = (v: CameraView) => {
+  const dx = v.target[0] - v.position[0]
+  const dy = v.target[1] - v.position[1]
+  const dz = v.target[2] - v.position[2]
+  return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) }
+}
+
+/** Shortest way round, so the camera never spins the long way to a view. */
+const dampAngle = (a: number, b: number, rate: number, dt: number) => {
+  const d = Math.atan2(Math.sin(b - a), Math.cos(b - a))
+  return a + d * (1 - Math.exp(-rate * dt))
+}
+
+/** A walk along a smooth path (through the front door), with its own pace. */
+interface Route {
+  where: THREE.CatmullRomCurve3
+  angles: THREE.CatmullRomCurve3
+  /** seconds to wait first (the door needs a moment to open) */
+  wait: number
+  seconds: number
+  t: number
+  /** a walk through the front door (the store must be told when it ends) */
+  door: boolean
+}
+
+const smootherstep = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
+
+/** Builds a route through views, turning the short way round between each pair. */
+function makeRoute(from: { pos: THREE.Vector3; yaw: number; pitch: number }, views: CameraView[], wait: number, seconds: number): Route {
+  const pts = [from.pos.clone()]
+  const angs = [new THREE.Vector3(from.yaw, from.pitch, 0)]
+  let yaw = from.yaw
+  for (const v of views) {
+    const a = lookAngles(v)
+    yaw += Math.atan2(Math.sin(a.yaw - yaw), Math.cos(a.yaw - yaw))
+    pts.push(new THREE.Vector3(...v.position))
+    angs.push(new THREE.Vector3(yaw, a.pitch, 0))
+  }
+  return { where: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), angles: new THREE.CatmullRomCurve3(angs, false, 'centripetal'), wait, seconds, t: 0, door: false }
+}
+
+/** A gentle glide from where the camera is to a view. Longer trips and bigger turns take a little longer. */
+function makeFlight(from: { pos: THREE.Vector3; yaw: number; pitch: number }, view: CameraView): Route | null {
+  const to = new THREE.Vector3(...view.position)
+  const dist = from.pos.distanceTo(to)
+  const turn = Math.abs(Math.atan2(Math.sin(lookAngles(view).yaw - from.yaw), Math.cos(lookAngles(view).yaw - from.yaw)))
+  if (dist < 0.03 && turn < 0.02) return null
+  const seconds = THREE.MathUtils.clamp(1.3 + dist * 0.3 + turn * 0.45, 1.6, 3.4)
+  return makeRoute(from, [view], 0, seconds)
+}
+
+const WHEEL_STEP = 70 // wheel distance that counts as one step
+
+/**
+ * A first-person camera: you stand inside the room.
+ *  - drag (mouse or finger) to look around, all the way round;
+ *  - W A S D or the arrow keys to walk (Shift to hurry, Q / E to go lower / higher);
+ *  - the mouse wheel steps through the sections, one by one, in order;
+ *  - the section buttons glide the camera to a nice view; any movement of your own takes over again.
+ * Everything is eased, so starting and stopping always feels soft.
+ */
+export function CameraRig() {
+  const camera = useThree((s) => s.camera)
+  const gl = useThree((s) => s.gl)
+  const section = useUiStore((s) => s.section)
+  const entered = useUiStore((s) => s.entered)
+
+  const transit = useUiStore((s) => s.transit)
+  const pos = useRef(new THREE.Vector3(...HALLWAY_VIEW.position))
+  const tpos = useRef(new THREE.Vector3(...HALLWAY_VIEW.position))
+  const look = useRef(lookAngles(HALLWAY_VIEW))
+  const route = useRef<Route | null>(null)
+  const tlook = useRef({ ...look.current })
+  const vel = useRef(new THREE.Vector3())
+  const keys = useRef(new Set<string>())
+  const wheel = useRef({ sum: 0, last: 0, lockUntil: 0 })
+  const skipFly = useRef(false)
+
+  useEffect(() => {
+    if (entered || transit !== 'none') return
+    pos.current.set(...HALLWAY_VIEW.position)
+    tpos.current.copy(pos.current)
+    look.current = lookAngles(HALLWAY_VIEW)
+    tlook.current = { ...look.current }
+    vel.current.set(0, 0, 0)
+    route.current = null
+    camera.position.copy(pos.current)
+    camera.rotation.set(look.current.pitch, look.current.yaw, 0, 'YXZ')
+  }, [camera, entered, transit])
+
+  // fly to a view whenever the section changes (or once the visitor enters)
+  useEffect(() => {
+    if (!entered || transit !== 'none') return
+    if (skipFly.current) {
+      skipFly.current = false
+      return
+    }
+    const v = fitToScreen(CAMERA_VIEWS[section], section === 'home')
+    route.current = makeFlight({ pos: pos.current.clone(), ...look.current }, v)
+    vel.current.set(0, 0, 0)
+  }, [section, entered, transit])
+
+  // walking through the front door, in or out
+  useEffect(() => {
+    if (transit === 'none') return
+    vel.current.set(0, 0, 0)
+    const from = { pos: pos.current.clone(), ...look.current }
+    const r =
+      transit === 'entering'
+        ? makeRoute(from, [DOORWAY_VIEW, fitToScreen(CAMERA_VIEWS.home, true)], 1.0, 4.6)
+        : makeRoute(from, [DOORWAY_VIEW, HALLWAY_VIEW], 0.7, 3.8)
+    r.door = true
+    route.current = r
+  }, [transit])
+  // keyboard, mouse and touch
+  useEffect(() => {
+    const el = gl.domElement
+    const takeOver = () => {
+      const ui = useUiStore.getState()
+      if (!ui.entered || ui.transit !== 'none') return false
+      if (route.current) {
+        // stop the glide where it is, so your own movement continues from here
+        route.current = null
+        tpos.current.copy(pos.current)
+        tlook.current = { ...look.current }
+      }
+      if (useUiStore.getState().section !== 'home') {
+        skipFly.current = true
+        useUiStore.getState().select('home')
+      }
+      return true
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const k = e.key.toLowerCase()
+      if (k === 'pagedown' || k === 'pageup') {
+        const ui = useUiStore.getState()
+        if (!ui.entered || ui.transit !== 'none') return
+        e.preventDefault()
+        const next = SECTION_IDS[SECTION_IDS.indexOf(ui.section) + (k === 'pagedown' ? 1 : -1)]
+        if (next) ui.select(next)
+        return
+      }
+      if (['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
+        if (k.startsWith('arrow')) e.preventDefault()
+        if (k !== 'shift' && !takeOver()) return
+        keys.current.add(k)
+      }
+    }
+    const onKeyUp = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase())
+    const onBlur = () => keys.current.clear()
+
+    let drag: { x: number; y: number } | null = null
+    let moved = 0
+    const onDown = (e: PointerEvent) => {
+      drag = { x: e.clientX, y: e.clientY }
+      moved = 0
+      dragState.moved = 0
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!drag) return
+      const dx = e.clientX - drag.x
+      const dy = e.clientY - drag.y
+      drag = { x: e.clientX, y: e.clientY }
+      moved += Math.abs(dx) + Math.abs(dy)
+      dragState.moved = moved
+      if (moved < 5) return
+      if (!takeOver()) return
+      const k = 0.0042 * (camera instanceof THREE.PerspectiveCamera ? camera.fov / 58 : 1)
+      tlook.current.yaw += dx * k
+      tlook.current.pitch = THREE.MathUtils.clamp(tlook.current.pitch + dy * k, -1.2, 1.2)
+    }
+    const onUp = () => {
+      drag = null
+    }
+    // the wheel browses the sections in order: down = next, up = previous
+    const onWheel = (e: WheelEvent) => {
+      const ui = useUiStore.getState()
+      if (!ui.entered || ui.transit !== 'none') return
+      // a long text inside the side panel keeps its own scrolling
+      const body = (e.target as HTMLElement | null)?.closest?.('.panel__body') as HTMLElement | null
+      if (body && body.scrollHeight > body.clientHeight + 2) {
+        const atTop = body.scrollTop <= 0
+        const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 2
+        if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atEnd)) return
+      }
+      e.preventDefault()
+      const now = performance.now()
+      if (now - wheel.current.last > 220) wheel.current.sum = 0
+      wheel.current.last = now
+      if (now < wheel.current.lockUntil || route.current) return
+      wheel.current.sum += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY
+      if (Math.abs(wheel.current.sum) < WHEEL_STEP) return
+      const dir = wheel.current.sum > 0 ? 1 : -1
+      wheel.current.sum = 0
+      const i = SECTION_IDS.indexOf(ui.section)
+      const next = SECTION_IDS[i + dir]
+      if (!next) return
+      wheel.current.lockUntil = now + 900
+      ui.select(next)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+    window.addEventListener('blur', onBlur)
+    el.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+      window.removeEventListener('blur', onBlur)
+      el.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('wheel', onWheel)
+    }
+  }, [gl, camera])
+
+  // a wider lens on tall phone screens, so the room still fits
+  useEffect(() => {
+    const apply = () => {
+      const cam = camera as THREE.PerspectiveCamera
+      cam.fov = window.innerWidth / window.innerHeight < 1.2 ? 78 : 58
+      cam.updateProjectionMatrix()
+    }
+    apply()
+    window.addEventListener('resize', apply)
+    return () => window.removeEventListener('resize', apply)
+  }, [camera])
+
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.05)
+    const K = keys.current
+    const p = pos.current
+    const L = look.current
+    const T = tlook.current
+
+    // a walk through the door takes over everything until it is finished
+    const r = route.current
+    if (r) {
+      if (r.wait > 0) r.wait -= dt
+      else r.t += dt / r.seconds
+      const u = smootherstep(Math.min(Math.max(r.t, 0), 1))
+      r.where.getPoint(u, p)
+      const a = r.angles.getPoint(u)
+      L.yaw = a.x
+      L.pitch = a.y
+      if (r.t >= 1) {
+        route.current = null
+        T.yaw = L.yaw
+        T.pitch = L.pitch
+        tpos.current.copy(p)
+        if (r.door) useUiStore.getState().finishTransit()
+      }
+      camera.position.copy(p)
+      camera.rotation.set(L.pitch, L.yaw, 0, 'YXZ')
+      return
+    }
+
+    if (!entered) {
+      camera.position.copy(p)
+      camera.rotation.set(L.pitch, L.yaw, 0, 'YXZ')
+      return
+    }
+
+    // turning with the arrow keys
+    const turn = (K.has('arrowleft') ? 1 : 0) - (K.has('arrowright') ? 1 : 0)
+    if (turn) T.yaw += turn * 1.7 * dt
+
+    // walking: keys give a wish, the wish eases into a speed
+    const fwd = (K.has('w') || K.has('arrowup') ? 1 : 0) - (K.has('s') || K.has('arrowdown') ? 1 : 0)
+    const side = (K.has('d') ? 1 : 0) - (K.has('a') ? 1 : 0)
+    const up = (K.has('e') ? 1 : 0) - (K.has('q') ? 1 : 0)
+    const speed = K.has('shift') ? RUN : WALK
+    const sy = Math.sin(L.yaw)
+    const cy = Math.cos(L.yaw)
+    // forward on the floor plane (ignores where you look up or down)
+    const wish = new THREE.Vector3(-sy * fwd + cy * side, up * 0.9, -cy * fwd - sy * side)
+    if (wish.lengthSq() > 1) wish.normalize()
+    wish.multiplyScalar(speed)
+    wish.x = THREE.MathUtils.clamp(wish.x, -RUN * 1.5, RUN * 1.5)
+    wish.z = THREE.MathUtils.clamp(wish.z, -RUN * 1.5, RUN * 1.5)
+    const ease = 1 - Math.exp(-6 * dt)
+    vel.current.lerp(wish, ease)
+
+    if (vel.current.lengthSq() > 1e-5) p.addScaledVector(vel.current, dt)
+    p.y = THREE.MathUtils.clamp(p.y, EYE_MIN, EYE_MAX)
+    keepInside(p)
+    tpos.current.copy(p)
+    L.yaw = dampAngle(L.yaw, T.yaw, 9, dt)
+    L.pitch = THREE.MathUtils.damp(L.pitch, T.pitch, 9, dt)
+
+    camera.position.copy(p)
+    camera.rotation.set(L.pitch, L.yaw, 0, 'YXZ')
+  })
+
+  return null
+}

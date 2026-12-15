@@ -1,0 +1,48 @@
+import { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import type { Group } from 'three'
+import { Pastel } from '../Pastel'
+import { C } from '../palette'
+
+const STALKS = Array.from({ length: 13 }, (_, i) => {
+  const a = (i / 13) * Math.PI * 2 + i * 0.4
+  const lean = 0.08 + (i % 4) * 0.07
+  return { a, lean, h: 0.85 + (i % 5) * 0.14, tone: i % 3 === 0 ? '#e6d2b8' : i % 3 === 1 ? '#f1e3cf' : '#d9bf9f' }
+})
+
+/** Ceramic vase with pampas grass that sways very slightly. */
+export function Pampas() {
+  const stalks = useRef<(Group | null)[]>([])
+  useFrame(({ clock }) => {
+    stalks.current.forEach((g, i) => {
+      const s = STALKS[i]
+      if (!g || !s) return
+      g.rotation.z = Math.sin(clock.elapsedTime * 0.7 + i) * 0.012 + Math.cos(s.a) * s.lean
+      g.rotation.x = Math.sin(clock.elapsedTime * 0.6 + i * 1.3) * 0.012 + Math.sin(s.a) * s.lean
+    })
+  })
+  return (
+    <group>
+      <mesh position={[0, 0.25, 0]}>
+        <cylinderGeometry args={[0.1, 0.14, 0.5, 32]} />
+        <Pastel color={C.cream} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.1, 0.012, 12, 32]} />
+        <Pastel color={C.cream} />
+      </mesh>
+      {STALKS.map((s, i) => (
+        <group key={i} ref={(g) => void (stalks.current[i] = g)} position={[0, 0.48, 0]}>
+          <mesh position={[0, s.h / 2, 0]}>
+            <cylinderGeometry args={[0.004, 0.006, s.h, 6]} />
+            <Pastel color="#cdb48f" />
+          </mesh>
+          <mesh position={[0, s.h - 0.12, 0]} scale={[1, 3.2, 1]}>
+            <sphereGeometry args={[0.04, 12, 12]} />
+            <Pastel color={s.tone} roughness={1} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}

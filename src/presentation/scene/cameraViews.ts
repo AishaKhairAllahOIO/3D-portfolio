@@ -1,0 +1,26 @@
+import type { SectionId } from '@/domain'
+import { DOOR_Z, HALL } from './layout'
+
+export type Vec3 = readonly [number, number, number]
+export interface CameraView {
+  position: Vec3
+  target: Vec3
+}
+
+/** Where the camera stands for each section. Tweak the numbers to taste. */
+export const CAMERA_VIEWS: Record<SectionId, CameraView> = {
+  home: { position: [0.5, 1.95, 3.5], target: [0.0, 1.65, -1.0] },
+  projects: { position: [0.0, 1.7, 0.7], target: [0.0, 1.35, -1.9] },
+  skills: { position: [0.0, 2.7, 1.7], target: [0.0, 2.65, -2.5] },
+  about: { position: [-1.0, 2.5, 0.5], target: [-1.2, 1.0, -1.55] },
+  experience: { position: [1.15, 2.0, -0.45], target: [1.15, 1.0, -1.6] },
+  contact: { position: [1.58, 2.0, -0.35], target: [1.58, 1.0, -1.5] },
+  agenda: { position: [2.1, 2.2, 0.0], target: [2.65, 2.2, -2.6] },
+  notes: { position: [0.0, 2.2, -0.4], target: [0.0, 2.15, 3.8] },
+}
+
+/** In the hallway, facing the front door: where the visitor waits before entering (and ends up after leaving). */
+export const HALLWAY_VIEW: CameraView = { position: [HALL.cameraX, 1.62, DOOR_Z], target: [3.0, 1.45, DOOR_Z] }
+
+/** Just inside the doorway: the camera passes here on its way in and out. */
+export const DOORWAY_VIEW: CameraView = { position: [3.3, 1.7, DOOR_Z], target: [2.0, 1.55, DOOR_Z] }
