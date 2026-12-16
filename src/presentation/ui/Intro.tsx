@@ -1,51 +1,34 @@
 import { useEffect } from 'react'
-import { FlowerLotusIcon } from '@phosphor-icons/react'
-import { motion } from 'motion/react'
-import { useLocale } from '../hooks/useLocale'
-import { usePortfolio } from '../state/PortfolioContext'
 import { useUiStore } from '../state/uiStore'
 
-/** Welcome screen. Fades away once the visitor enters. */
+/** Keeps a skip control available while the visitor walks through the door. */
 export function Intro() {
   const entered = useUiStore((s) => s.entered)
   const enter = useUiStore((s) => s.enter)
-  const { portfolio } = usePortfolio()
-  const { t, ui } = useLocale()
+  const transit = useUiStore((s) => s.transit)
+  const entranceStage = useUiStore((s) => s.entranceStage)
+  const setEntranceStage = useUiStore((s) => s.setEntranceStage)
+  const skipTransit = useUiStore((s) => s.skipTransit)
 
   useEffect(() => {
-    if (entered) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null
-      if (
-        event.key !== 'Enter' ||
-        event.repeat ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable))
-      ) return
-      event.preventDefault()
-      enter()
+    if (entranceStage === 'ringing') {
+      const timer = window.setTimeout(() => setEntranceStage('stretching'), 360)
+      return () => window.clearTimeout(timer)
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [entered, enter])
+    if (entranceStage === 'stretching') {
+      const timer = window.setTimeout(enter, 400)
+      return () => window.clearTimeout(timer)
+    }
+  }, [entranceStage, enter, setEntranceStage])
 
   return (
-    <div className={entered ? 'intro is-gone' : 'intro'} aria-hidden={entered}>
-      <motion.div
-        className="intro__card"
-        initial={{ opacity: 0, y: 30, scale: 0.96 }}
-        animate={entered ? { opacity: 0, y: -20, scale: 1.04 } : { opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-      >
-        <FlowerLotusIcon className="intro__icon" size={56} weight="duotone" aria-hidden />
-        <h1>{t(portfolio.profile.name)}</h1>
-        <p>{ui.welcome}</p>
-        <button className="cta" onClick={enter} tabIndex={entered ? -1 : 0}>
-          {ui.enter}
+    <div className={entered && transit === 'none' ? 'intro is-gone' : 'intro'} aria-hidden={entered && transit === 'none'}>
+      {(entranceStage !== 'idle' || transit !== 'none') && (
+        <button className="intro__skip" type="button" onClick={skipTransit}>
+          Skip
         </button>
-      </motion.div>
+      )}
+      {transit === 'entering' && window.matchMedia('(prefers-reduced-motion: reduce)').matches && <div key="entrance-fade" className="intro__fade" />}
     </div>
   )
 }

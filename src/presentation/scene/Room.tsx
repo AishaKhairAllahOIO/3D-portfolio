@@ -29,7 +29,7 @@ import { Window } from './items/Window'
 import { AccentChair, LeafyPlant, VelvetSofa } from './items/Models'
 import { Dresser } from './items/Dresser'
 import { RoundMirror } from './items/RoundMirror'
-import { CatCorner } from './items/Cat'
+import { Cat } from './items/Cat'
 import { CeilingLight } from './items/CeilingLight'
 import { Door, DOOR, doorwayPoints } from './items/Door'
 import { Outlet, WallSwitch } from './items/WallSwitch'
@@ -79,7 +79,7 @@ function RightWall() {
     return new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: false })
   }, [])
   return (
-    <mesh geometry={geo} position={[0, 0, -0.22]} userData={{ noCast: true }}>
+    <mesh geometry={geo} position={[0, 0, -0.22]} userData={{ noShadow: true }}>
       <meshStandardMaterial color={C.wall} roughness={1} />
     </mesh>
   )
@@ -116,7 +116,7 @@ function Shell() {
       </mesh>
 
       {/* back wall */}
-      <mesh position={[0, H / 2, ROOM.z0 - 0.1]} userData={noCast}>
+      <mesh position={[0, H / 2, ROOM.z0 - 0.1]} userData={{ noShadow: true }}>
         <boxGeometry args={[width + 0.4, H, 0.2]} />
         <Pastel color={C.wall} roughness={1} />
       </mesh>
@@ -375,8 +375,8 @@ export function Room({ skillGroups, agenda }: { skillGroups: readonly SkillGroup
 
       <SunPatch />
 
-      {/* the cat and its yarn */}
-      <CatCorner />
+      {/* the cat */}
+      <Cat />
 
       {/* pendant lamp in the middle of the ceiling */}
       <group position={[-1.5, ROOM.height, 0.9]}>

@@ -7,6 +7,10 @@ export interface CameraView {
   target: Vec3
 }
 
+export const DOOR_ENTRY_SECONDS = 2.25
+export const ENTRY_HOP_SECONDS = 0.45
+export const DOOR_EXIT_SECONDS = 3.8
+
 /** Where the camera stands for each section. Tweak the numbers to taste. */
 export const CAMERA_VIEWS: Record<SectionId, CameraView> = {
   home: { position: [0.5, 1.95, 3.5], target: [0.0, 1.65, -1.0] },
@@ -20,7 +24,7 @@ export const CAMERA_VIEWS: Record<SectionId, CameraView> = {
 }
 
 /** In the hallway, facing the front door: where the visitor waits before entering (and ends up after leaving). */
-export const HALLWAY_VIEW: CameraView = { position: [HALL.cameraX, 1.62, DOOR_Z], target: [3.0, 1.45, DOOR_Z] }
+export const HALLWAY_VIEW: CameraView = { position: [HALL.cameraX, 1.62, DOOR_Z], target: [3.0, 1.175, DOOR_Z] }
 
 /** Just inside the doorway: the camera passes here on its way in and out. */
 export const DOORWAY_VIEW: CameraView = { position: [3.3, 1.7, DOOR_Z], target: [2.0, 1.55, DOOR_Z] }

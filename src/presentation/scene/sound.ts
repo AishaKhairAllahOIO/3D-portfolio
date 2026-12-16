@@ -50,3 +50,30 @@ export function playClick(up: boolean) {
     // no audio available: the switch still works
   }
 }
+
+/** A quiet two-note chime, started only by the visitor's bell activation. */
+export function playBell() {
+  try {
+    const c = audio()
+    const t = c.currentTime
+    const master = c.createGain()
+    master.gain.value = 0.22
+    master.connect(c.destination)
+
+    ;[880, 1174].forEach((frequency, index) => {
+      const start = t + index * 0.08
+      const osc = c.createOscillator()
+      const gain = c.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(frequency, start)
+      gain.gain.setValueAtTime(0.0001, start)
+      gain.gain.exponentialRampToValueAtTime(0.16, start + 0.012)
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.6)
+      osc.connect(gain).connect(master)
+      osc.start(start)
+      osc.stop(start + 0.62)
+    })
+  } catch {
+    // The entrance still works when audio is unavailable.
+  }
+}

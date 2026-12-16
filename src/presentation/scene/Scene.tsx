@@ -28,6 +28,11 @@ function ShadowCasters({ children }: { children: React.ReactNode }) {
   useLayoutEffect(() => {
     ref.current?.traverse((o) => {
       if (!(o instanceof THREE.Mesh) || o.userData.keepShadows) return
+      if (o.userData.noShadow) {
+        o.castShadow = false
+        o.receiveShadow = false
+        return
+      }
       if (o.userData.noCast) {
         o.receiveShadow = true
         return
