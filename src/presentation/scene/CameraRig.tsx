@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { SECTION_IDS } from '@/domain'
+import { NAV_SECTION_IDS } from '@/domain'
 import { useUiStore } from '../state/uiStore'
 import {
   CAMERA_VIEWS,
@@ -208,8 +208,9 @@ export function CameraRig() {
         e.preventDefault()
         const now = performance.now()
         if (now < wheel.current.lockUntil) return
-        const i = SECTION_IDS.indexOf(ui.section)
-        const next = SECTION_IDS[i + (k === 'arrowdown' ? 1 : -1)]
+        const current = ui.section === 'agenda' ? 'experience' : ui.section
+        const i = NAV_SECTION_IDS.indexOf(current as (typeof NAV_SECTION_IDS)[number])
+        const next = NAV_SECTION_IDS[i + (k === 'arrowdown' ? 1 : -1)]
         if (!next) return
         wheel.current.lockUntil = now + 900
         ui.select(next)
@@ -219,7 +220,9 @@ export function CameraRig() {
         const ui = useUiStore.getState()
         if (!ui.entered || ui.transit !== 'none') return
         e.preventDefault()
-        const next = SECTION_IDS[SECTION_IDS.indexOf(ui.section) + (k === 'pagedown' ? 1 : -1)]
+        const current = ui.section === 'agenda' ? 'experience' : ui.section
+        const index = NAV_SECTION_IDS.indexOf(current as (typeof NAV_SECTION_IDS)[number])
+        const next = NAV_SECTION_IDS[index + (k === 'pagedown' ? 1 : -1)]
         if (next) ui.select(next)
         return
       }
@@ -275,8 +278,9 @@ export function CameraRig() {
       if (Math.abs(wheel.current.sum) < WHEEL_STEP) return
       const dir = wheel.current.sum > 0 ? 1 : -1
       wheel.current.sum = 0
-      const i = SECTION_IDS.indexOf(ui.section)
-      const next = SECTION_IDS[i + dir]
+      const current = ui.section === 'agenda' ? 'experience' : ui.section
+      const i = NAV_SECTION_IDS.indexOf(current as (typeof NAV_SECTION_IDS)[number])
+      const next = NAV_SECTION_IDS[i + dir]
       if (!next) return
       wheel.current.lockUntil = now + 900
       ui.select(next)

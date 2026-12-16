@@ -45,7 +45,6 @@ export function Overlay() {
         <div className="overlay">
           <TopBar />
           <SectionPanel />
-          {section === 'home' && <p className="hint">{ui.hint}</p>}
           <NavDock />
         </div>
       )}
