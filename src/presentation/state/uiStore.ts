@@ -6,8 +6,10 @@ export type Theme = DayPart
 export type Transit = 'none' | 'entering' | 'leaving' | 'skipping'
 export type EntranceStage = 'idle' | 'ringing' | 'stretching' | 'opening'
 interface UiState {
-  /** Which part of the room the camera is looking at. */
+  /** Which section panel is open. */
   section: SectionId
+  /** Which section view the camera should focus on. */
+  cameraSection: SectionId
   /** Has the visitor passed the welcome screen? */
   entered: boolean
   /** The visitor is walking through the front door right now. */
@@ -21,7 +23,7 @@ interface UiState {
   /** Window blind up (open) or down (closed). */
   blindOpen: boolean
   doorOpen: boolean
-  select: (section: SectionId) => void
+  select: (section: SectionId, focusCamera?: boolean) => void
   /** Open the door and walk in. */
   enter: () => void
   ringBell: () => void
@@ -44,6 +46,7 @@ export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
       section: 'home',
+      cameraSection: 'home',
       entered: false,
       transit: 'none',
       entranceStage: 'idle',
@@ -53,7 +56,7 @@ export const useUiStore = create<UiState>()(
       lamps: true,
       blindOpen: true,
       doorOpen: false,
-      select: (section) => set({ section }),
+      select: (section, focusCamera = true) => set(focusCamera ? { section, cameraSection: section } : { section }),
       enter: () => set((s) =>
         s.transit === 'none' && !s.entered
           ? { entered: true, transit: 'entering', doorOpen: true, entranceStage: 'opening', entranceHover: false }
@@ -70,10 +73,10 @@ export const useUiStore = create<UiState>()(
       setEntranceHover: (entranceHover) => set({ entranceHover }),
       skipTransit: () => set((s) =>
         !s.entered || s.transit !== 'none'
-          ? { entered: true, transit: 'skipping', doorOpen: false, entranceStage: 'opening', entranceHover: false }
+          ? { entered: true, transit: 'skipping', doorOpen: false, entranceStage: 'opening', entranceHover: false, section: 'home', cameraSection: 'home' }
           : s,
       ),
-      leave: () => set((s) => (s.transit === 'none' && s.entered ? { transit: 'leaving', doorOpen: true, section: 'home' } : s)),
+      leave: () => set((s) => (s.transit === 'none' && s.entered ? { transit: 'leaving', doorOpen: true, section: 'home', cameraSection: 'home' } : s)),
       finishTransit: () => set((s) => (s.transit === 'leaving'
         ? { transit: 'none', entered: false, doorOpen: false, entranceStage: 'idle', entranceHover: false }
         : { transit: 'none', doorOpen: false, entranceStage: 'idle', entranceHover: false })),
@@ -87,6 +90,11 @@ export const useUiStore = create<UiState>()(
       name: 'cozy-desk-ui-v2',
       // only remember preferences, never the navigation state
       partialize: (s) => ({ locale: s.locale }),
+      merge: (persistedState, currentState) => {
+        const saved = persistedState as { locale?: unknown } | null
+        const locale = saved?.locale === 'ar' || saved?.locale === 'en' ? saved.locale : currentState.locale
+        return { ...currentState, locale }
+      },
     },
   ),
 )

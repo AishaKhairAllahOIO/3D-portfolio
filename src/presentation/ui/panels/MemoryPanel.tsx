@@ -19,8 +19,8 @@ const MEMORIES: readonly Memory[] = [
   },
   {
     image: '3.webp',
-    title: { ar: 'تقييم مشروع التخرّج', en: 'Graduation project evaluation' },
-    caption: { ar: 'تقييم 29 من 30، مع درجات مميزة في تجربة المستخدم والتدفق والعرض.', en: 'Scored 29/30, with strong marks for UX, experience flow, and presentation.' },
+    title: { ar: 'شغف التعلّم والعمل', en: 'Passion for learning and creating' },
+    caption: { ar: 'لحظات حماس وشغف.', en: 'Moments filled with excitement and passion.' },
   },
   {
     image: 'badge.webp',

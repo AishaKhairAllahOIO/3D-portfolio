@@ -10,13 +10,15 @@ interface Props {
   section: ContentSectionId
   position?: [number, number, number]
   rotation?: [number, number, number]
+  /** Whether selecting this section should also move the camera to its preset view. */
+  focusCamera?: boolean
   /** Where the floating name tag sits, relative to the group. */
   tagOffset?: [number, number, number]
   children: ReactNode
 }
 
-/** Makes a group clickable: pointer cursor and a name tag on hover (nothing moves or grows), and sends the camera to its section. */
-export function Interactive({ section, position, rotation, tagOffset = [0, 0.5, 0], children }: Props) {
+/** Makes a group clickable with a hover tag and optional camera focus. */
+export function Interactive({ section, position, rotation, focusCamera = true, tagOffset = [0, 0.5, 0], children }: Props) {
   const [hovered, setHovered] = useState(false)
   const select = useUiStore((s) => s.select)
   const current = useUiStore((s) => s.section)
@@ -45,7 +47,7 @@ export function Interactive({ section, position, rotation, tagOffset = [0, 0.5, 
         e.stopPropagation()
         if (e.delta > 6) return // it was a drag, not a click
         // pressing the object of the section that is already open puts it away again (the laptop closes)
-        select(current === section ? 'home' : section)
+        select(current === section ? 'home' : section, focusCamera)
       }}
     >
       {children}

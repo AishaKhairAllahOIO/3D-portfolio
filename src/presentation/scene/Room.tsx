@@ -10,7 +10,6 @@ import { DOOR_Z, ROOM } from './layout'
 import { SunPatch } from './items/SunPatch'
 import { Desk } from './items/Desk'
 import { Laptop } from './items/Laptop'
-import { CVSheet } from './items/CVSheet'
 import { BookShelf } from './items/BookShelf'
 import { Mug } from './items/Mug'
 import { Candle } from './items/Candle'
@@ -228,10 +227,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       <Interactive section="projects" position={[0, 1, -1.9]} tagOffset={[0, 1.3, 0]}>
         <Laptop />
       </Interactive>
-      <group position={[1.15, 1, -1.6]}>
-        <CVSheet />
-      </group>
-      <group position={[-1.5, 1, -2.2]}>
+      <group position={[-1.15, 1, -2.2]}>
         <Mug />
       </group>
       <group position={[-0.8, 1, -2.28]}>
@@ -261,9 +257,9 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </group>
 
       {/* right of the desk: the agenda calendar, neon heart, lamp */}
-      <group position={[2.65, 2.2, -2.57]}>
+      <Interactive section="about" position={[2.95, 2.0, -2.57]} focusCamera={false} tagOffset={[0, 1.0, 0.3]}>
         <ProfileBoard w={1.25} h={1.6} />
-      </group>
+      </Interactive>
       <group position={[2.65, 3.3, -2.57]}>
         <NeonHeart />
       </group>
@@ -279,9 +275,9 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       <group position={[-2.35, 0, 2.15]} rotation={[0, 0.65, 0]}>
         <VelvetSofa scale={0.8} fabric={C.blush} />
       </group>
-      <Interactive section="about" position={[-1.1, 0, 2.55]} tagOffset={[0, 1.15, 0]}>
+      <group position={[-1.1, 0, 2.55]}>
         <SideTable />
-      </Interactive>
+      </group>
       <group position={[-3.55, 0, 3.1]}>
         <Pampas />
       </group>

@@ -106,7 +106,7 @@ const wish = new THREE.Vector3()
 export function CameraRig() {
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
-  const section = useUiStore((s) => s.section)
+  const cameraSection = useUiStore((s) => s.cameraSection)
   const entered = useUiStore((s) => s.entered)
 
   const transit = useUiStore((s) => s.transit)
@@ -152,10 +152,10 @@ export function CameraRig() {
       skipFly.current = false
       return
     }
-    const v = fitToScreen(CAMERA_VIEWS[section], section === 'home')
+    const v = fitToScreen(CAMERA_VIEWS[cameraSection], cameraSection === 'home')
     route.current = makeFlight({ pos: pos.current.clone(), ...look.current }, v)
     vel.current.set(0, 0, 0)
-  }, [section, entered, transit])
+  }, [cameraSection, entered, transit])
 
   // walking through the front door, in or out
   useEffect(() => {
@@ -193,9 +193,9 @@ export function CameraRig() {
         tpos.current.copy(pos.current)
         tlook.current = { ...look.current }
       }
-      if (useUiStore.getState().section !== 'home') {
-        skipFly.current = true
-        useUiStore.getState().select('home')
+      if (ui.section !== 'home') {
+        skipFly.current = ui.cameraSection !== 'home'
+        ui.select('home')
       }
       return true
     }

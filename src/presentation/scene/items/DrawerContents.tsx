@@ -120,7 +120,7 @@ export function MemoryDrawer() {
           <Gold />
         </mesh>
       </group>
-      {/* the firefly jar: tiny warm lights that glow when the drawer is open */}
+      {/* the firefly jar: tiny warm lights as a soft accent */}
       <group position={[0.5, 0, -0.02]}>
         <mesh position={[0, 0.07, 0]}>
           <cylinderGeometry args={[0.055, 0.055, 0.14, 24]} />
