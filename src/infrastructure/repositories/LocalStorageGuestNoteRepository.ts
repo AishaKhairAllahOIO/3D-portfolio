@@ -1,7 +1,7 @@
 import { ACCENTS, type GuestNote } from '@/domain'
 import type { GuestNoteRepository } from '@/application'
 
-const KEY = 'cozy-desk-guest-notes'
+const KEY = 'cozy-desk-guest-notes-v2'
 const MAX_KEPT = 200
 
 const isNote = (x: unknown): x is GuestNote => {

@@ -63,6 +63,7 @@ export function Door() {
   const open = useUiStore((s) => s.doorOpen)
   const entered = useUiStore((s) => s.entered)
   const transit = useUiStore((s) => s.transit)
+  const showEntranceCards = !entered && transit === 'none'
   const setEntranceHover = useUiStore((s) => s.setEntranceHover)
   const enter = useUiStore((s) => s.enter)
   const leave = useUiStore((s) => s.leave)
@@ -127,8 +128,8 @@ export function Door() {
       <group position={[0, 0, -0.07]}><DoorVine /></group>
       <WallLamp />
       <FlowerPot position={[0.82, 0, -0.34]} />
-      {!entered && transit === 'none' && <NamePlate />}
-      {!entered && transit === 'none' && <DoorNote onHover={setEntranceHover} onOpen={enter} />}
+      <NamePlate visible={showEntranceCards} />
+      <DoorNote visible={showEntranceCards} onHover={setEntranceHover} onOpen={enter} />
       <pointLight position={[0.48, 1.35, 0.34]} color="#ffca86" intensity={open ? 1.6 : 0} distance={3.5} decay={2} />
 
       {/* doormat outside the threshold */}

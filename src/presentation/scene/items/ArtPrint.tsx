@@ -40,7 +40,7 @@ function makeProfileTexture({ name, role }: ProfileContent, aspect: number) {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.direction = /[؀-ۿ]/.test(name) ? 'rtl' : 'ltr'
-    let nameSize = Math.round(width * 0.12)
+    let nameSize = Math.round(width * 0.2)
     ctx.font = `700 ${nameSize}px "Tajawal", "DM Sans", system-ui, sans-serif`
     while (ctx.measureText(name).width > width * 0.84 && nameSize > 24) {
       nameSize -= 2
@@ -50,7 +50,7 @@ function makeProfileTexture({ name, role }: ProfileContent, aspect: number) {
     ctx.fillText(name, width / 2, height * 0.48)
 
     ctx.direction = /[؀-ۿ]/.test(role) ? 'rtl' : 'ltr'
-    let roleSize = Math.round(width * 0.07)
+    let roleSize = Math.round(width * 0.1)
     ctx.font = `500 ${roleSize}px "Tajawal", "DM Sans", system-ui, sans-serif`
     while (ctx.measureText(role).width > width * 0.84 && roleSize > 18) {
       roleSize -= 2

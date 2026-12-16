@@ -8,9 +8,9 @@ const base = 1_767_000_000_000
  * Replace them with your own, or delete them all (set the array to []).
  */
 export const guestNotesSeed: readonly GuestNote[] = [
-  { id: 'seed-noor', author: 'نور', message: 'واجهة نظام إدارة المدارس مرتبة، وتكامل React مع Laravel واضح وسلس.', accent: 'mint', createdAt: base },
-  { id: 'seed-shahd', author: 'شهد', message: 'دعم العربية والإنجليزية باتجاهي RTL وLTR في المشاريع تفصيل مميز.', accent: 'lavender', createdAt: base - DAY },
-  { id: 'seed-farah', author: 'فرح', message: 'مشروع Kanz Tools يقدم تجربة عربية عملية مع سلة تسوق وتتبع للطلبات.', accent: 'peach', createdAt: base - 2 * DAY },
-  { id: 'seed-rawan', author: 'روان', message: 'Kanbot يجمع لوحة Kanban ومساعد الذكاء الاصطناعي بطريقة ذكية.', accent: 'butter', createdAt: base - 3 * DAY },
-  { id: 'seed-bayan', author: 'بيان', message: 'تطبيق Sakan Go مع Flutter وClean Architecture تجربة مميزة.', accent: 'pink', createdAt: base - 4 * DAY },
+  { id: 'seed-noor', author: 'نور', message: 'واجهة موقعك مرتبة وسهلة، وكل قسم يوصل للمعلومة بسرعة.', accent: 'mint', createdAt: base },
+  { id: 'seed-shahd', author: 'شهد', message: 'تطبيق Kanbot مفيد لتنظيم مشاريعي، واهتمامك بالتفاصيل واضح حتى في أصغر التفاعلات.', accent: 'lavender', createdAt: base - DAY },
+  { id: 'seed-farah', author: 'فرح', message: 'تنسيق Kanz Tools جميل، والتصفح والبحث عن المنتجات سهلان وواضحان.', accent: 'peach', createdAt: base - 2 * DAY },
+  { id: 'seed-rawan', author: 'روان', message: 'واجهة Kanbot تجمع اللوحة والمساعد بذكاء، والألوان مريحة وما تشتت.', accent: 'butter', createdAt: base - 3 * DAY },
+  { id: 'seed-bayan', author: 'بيان', message: 'تجربة الموقع على الجوال سلسة، وحجم الخط والمسافات يخلّون القراءة مريحة.', accent: 'pink', createdAt: base - 4 * DAY },
 ]

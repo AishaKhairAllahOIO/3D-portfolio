@@ -17,10 +17,10 @@ export function TopBar() {
     >
       <div className="topbar__actions">
         <CVViewerButton />
-        <button className="pill" onClick={leave}>
+        <button className="pill" onClick={leave} aria-label={ui.leave} title={ui.leave}>
           <DoorIcon size={18} weight="duotone" aria-hidden /> {ui.leave}
         </button>
-        <button className="pill" onClick={() => setLocale(locale === 'ar' ? 'en' : 'ar')}>
+        <button className="pill" onClick={() => setLocale(locale === 'ar' ? 'en' : 'ar')} aria-label={ui.language} title={ui.language}>
           <TranslateIcon size={18} weight="duotone" aria-hidden /> {ui.language}
         </button>
       </div>

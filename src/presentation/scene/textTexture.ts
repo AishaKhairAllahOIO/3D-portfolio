@@ -99,10 +99,10 @@ export function makeSignTexture(text: string, bg: string, ink: string) {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     let size = 96
-    ctx.font = `600 ${size}px ${FONT}`
+    ctx.font = `500 ${size}px ${FONT}`
     while (ctx.measureText(text).width > W - 80 && size > 30) {
       size -= 4
-      ctx.font = `600 ${size}px ${FONT}`
+      ctx.font = `500 ${size}px ${FONT}`
     }
     ctx.fillText(text, W / 2, H / 2 + 4)
   })

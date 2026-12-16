@@ -88,8 +88,8 @@ export const STRINGS: Record<Locale, Strings> = {
       kinds: { event: 'حدث', course: 'دورة', deadline: 'تسليم', available: 'متاحة' },
     },
     notes: {
-      wallTitle: 'اتركوا لي ملاحظة',
-      intro: 'اكتب كلمة حلوة أو رأي، وبتنلصق على جدار الغرفة.',
+      wallTitle: 'كلمات طيبة',
+      intro: 'اكتب كلمة لطيفة عن المشاريع أو تجربة الواجهات، وشاركها على الجدار.',
       name: 'اسمك',
       namePlaceholder: 'اسم أو لقب (اختياري)',
       message: 'ملاحظتك',
@@ -152,8 +152,8 @@ export const STRINGS: Record<Locale, Strings> = {
       kinds: { event: 'Event', course: 'Course', deadline: 'Deadline', available: 'Available' },
     },
     notes: {
-      wallTitle: 'Leave me a note',
-      intro: 'Write something kind, or your thoughts. It will be stuck on the wall.',
+      wallTitle: 'Kind words',
+      intro: 'Leave a kind note about the projects or the interface experience.',
       name: 'Your name',
       namePlaceholder: 'A name or nickname (optional)',
       message: 'Your note',

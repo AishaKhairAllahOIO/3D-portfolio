@@ -63,16 +63,9 @@ export function MemoryPanel() {
   return (
     <div className="memory-wall" dir={dir}>
       <header className="memory-wall__intro">
-        <div>
-          <span className="memory-wall__eyebrow">{locale === 'ar' ? 'صندوق الذكريات' : 'A LITTLE MEMORY WALL'}</span>
-          <h2>{locale === 'ar' ? 'لحظات وشهادات' : 'Moments & milestones'}</h2>
-          <p>
-            {locale === 'ar'
-              ? 'صور من رحلتي في التعلّم، والتدريب، وإنجازات أعتز بها.'
-              : 'Snapshots from my learning journey, training, and milestones I’m proud of.'}
-          </p>
-        </div>
-        <span className="memory-wall__count">{String(MEMORIES.length).padStart(2, '0')}</span>
+        <h2 lang={locale}>
+          {locale === 'ar' ? 'لحظات وإنجازات من رحلتي في التعلّم' : 'Moments & milestones from my learning journey'}
+        </h2>
       </header>
       <div className="memory-wall__gallery">
         {rows.map((row, rowIndex) => (
@@ -89,7 +82,7 @@ export function MemoryPanel() {
                     className="memory-card__image"
                     src={`${import.meta.env.BASE_URL}${memory.image}`}
                     alt={title}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                   />
                   <figcaption className="memory-card__caption">

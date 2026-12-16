@@ -17,10 +17,10 @@ export const CAMERA_VIEWS: Record<SectionId, CameraView> = {
   projects: { position: [0.0, 1.7, 0.7], target: [0.0, 1.35, -1.9] },
   skills: { position: [0.0, 2.7, 1.7], target: [0.0, 2.65, -2.5] },
   about: { position: [-1.1, 2.0, 0.75], target: [-1.1, 0.75, 2.55] },
-  experience: { position: [1.95, 2.65, -0.25], target: [1.95, 2.15, 3.8] },
+  experience: { position: [1.95, 2.75, -0.75], target: [1.95, 2.5, 3.8] },
   contact: { position: [2.2, 1.95, -0.75], target: [3.58, 1.08, -0.75] },
   memory: { position: [2.1, 2.2, 0.0], target: [2.65, 2.2, -2.6] },
-  notes: { position: [-1.95, 2.65, -0.25], target: [-1.95, 2.15, 3.8] },
+  notes: { position: [-1.95, 2.75, -0.75], target: [-1.95, 2.5, 3.8] },
 }
 
 /** In the hallway, facing the front door: where the visitor waits before entering (and ends up after leaving). */

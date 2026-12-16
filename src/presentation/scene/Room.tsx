@@ -27,10 +27,8 @@ import { AccentChair, LeafyPlant, VelvetSofa } from './items/Models'
 import { Dresser } from './items/Dresser'
 import { RoundMirror } from './items/RoundMirror'
 import { Cat } from './items/Cat'
-import { CeilingLight } from './items/CeilingLight'
 import { Door, DOOR, doorwayPoints } from './items/Door'
 import { Outlet, WallSwitch } from './items/WallSwitch'
-import { StringLights } from './items/StringLights'
 import { NotesWall } from './items/NotesWall'
 import { ExperienceWall } from './items/ExperienceWall'
 import { WallCalendar } from './items/WallCalendar'
@@ -38,7 +36,6 @@ import { ProfileBoard } from './items/ArtPrint'
 import { DeskExtras } from './items/DeskExtras'
 import { DeskLamp } from './items/DeskLamp'
 import { DigitalClock } from './items/DigitalClock'
-import { CoatHooks } from './items/CoatHooks'
 import { BotanicalFrame } from './items/BotanicalFrame'
 import { FloatingShelf } from './items/FloatingShelf'
 import { Pressable } from './Pressable'
@@ -265,7 +262,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
 
       {/* right of the desk: the agenda calendar, neon heart, lamp */}
       <group position={[2.65, 2.2, -2.57]}>
-        <ProfileBoard w={0.8} h={1.05} />
+        <ProfileBoard w={1.25} h={1.6} />
       </group>
       <group position={[2.65, 3.3, -2.57]}>
         <NeonHeart />
@@ -273,9 +270,6 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       <group position={[ROOM.x1 - 0.45, 0, ROOM.z0 + 0.45]}>
         <FloorLamp />
       </group>
-      <StringLights from={[-3.7, 3.95, ROOM.z0 + 0.05]} to={[-0.6, 3.95, ROOM.z0 + 0.05]} count={9} sag={0.28} />
-      <StringLights from={[0.6, 3.95, ROOM.z0 + 0.05]} to={[3.7, 3.95, ROOM.z0 + 0.05]} count={9} sag={0.28} />
-
       {/* left wall: the window (press it for the blind) and a seat under it */}
       <group position={[ROOM.x0 + 0.03, 1.2, 0.6]} rotation={[0, Math.PI / 2, 0]}>
         <WindowWithBlind />
@@ -307,14 +301,16 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </group>
 
       {/* front wall split between guest notes and experience */}
-      <Interactive section="notes" position={[-1.95, 2.5, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.95, 0.3]}>
-        <NotesWall />
+      <Interactive section="notes" position={[-1.95, 2.5, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.55, 0.3]}>
+        <group scale={0.84}>
+          <NotesWall />
+        </group>
       </Interactive>
-      <Interactive section="experience" position={[1.95, 2.5, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.95, 0.3]}>
-        <ExperienceWall experiences={experience} />
+      <Interactive section="experience" position={[1.95, 2.5, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.55, 0.3]}>
+        <group scale={0.84}>
+          <ExperienceWall experiences={experience} />
+        </group>
       </Interactive>
-      <StringLights from={[-3.7, 3.95, ROOM.z1 - 0.05]} to={[3.7, 3.95, ROOM.z1 - 0.05]} count={13} sag={0.3} />
-
       {/* left wall: the calendar opens the memory gallery */}
       <group position={[ROOM.x0 + 0.03, 2.3, -1.25]} rotation={[0, Math.PI / 2, 0]}>
         <Interactive section="memory" tagOffset={[0, 0.95, 0.2]}>
@@ -331,23 +327,15 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
         <BotanicalFrame w={0.4} h={0.52} palette="sage" seed={7} />
       </group>
 
-      {/* right wall: a clock over the door and hooks for a bag and a scarf */}
+      {/* right wall: a clock over the door */}
       <group position={[ROOM.x1 - 0.02, 2.8, DOOR_Z]} rotation={[0, -Math.PI / 2, 0]}>
         <DigitalClock />
-      </group>
-      <group position={[ROOM.x1 - 0.02, 1.75, 3.2]} rotation={[0, -Math.PI / 2, 0]}>
-        <CoatHooks />
       </group>
 
       <SunPatch />
 
       {/* the cat */}
       <Cat />
-
-      {/* pendant lamp in the middle of the ceiling */}
-      <group position={[-1.5, ROOM.height, 0.9]}>
-        <CeilingLight />
-      </group>
 
       <Sparkles count={24} scale={[7, 3.5, 5]} position={[0, 2, 0.4]} size={2.5} speed={0.2} opacity={0.55} color="#fff3e6" />
     </group>

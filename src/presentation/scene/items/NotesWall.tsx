@@ -4,7 +4,7 @@ import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import type { GuestNote } from '@/domain'
 import { Fuzzy, Gold, Pastel } from '../Pastel'
-import { ACCENT_HEX, C } from '../palette'
+import { ACCENT_HEX } from '../palette'
 import { makeNoteTexture, makeSignTexture, makeSlotTexture, repaintWhenFontsReady } from '../textTexture'
 import { useLocale } from '../../hooks/useLocale'
 import { useNotesStore } from '../../state/notesStore'
@@ -79,7 +79,7 @@ export function NotesWall() {
   })
 
   const slotTex = useMemo(() => makeSlotTexture(), [])
-  const sign = useMemo(() => makeSignTexture(ui.notes.wallTitle, '#fbf1e8', '#b5546b'), [ui.notes.wallTitle])
+  const sign = useMemo(() => makeSignTexture(ui.notes.wallTitle, '#fff8f4', '#956c76'), [ui.notes.wallTitle])
   useEffect(() => {
     repaintWhenFontsReady(sign.repaint)
     return () => sign.texture.dispose()
@@ -89,25 +89,25 @@ export function NotesWall() {
     <group>
       {/* frame and linen board */}
       <RoundedBox args={[NOTES_BOARD.w + 0.16, NOTES_BOARD.h + 0.16, 0.05]} radius={0.03} smoothness={4} position={[0, 0, 0.025]}>
-        <Gold />
+        <Pastel color="#d3b49b" />
       </RoundedBox>
       <RoundedBox args={[NOTES_BOARD.w, NOTES_BOARD.h, 0.06]} radius={0.02} smoothness={4} position={[0, 0, 0.04]}>
         <Fuzzy color="#f3ddd0" bump={1.6} sheenColor="#fff2ea" emissive="#f3ddd0" emissiveIntensity={0.3} />
       </RoundedBox>
 
       {/* a sign above it */}
-      <group position={[0, NOTES_BOARD.h / 2 + 0.16, 0.03]}>
-        <RoundedBox args={[2.8, 0.32, 0.04]} radius={0.04} smoothness={4}>
-          <Gold />
+      <group position={[0, NOTES_BOARD.h / 2 + 0.14, 0.03]}>
+        <RoundedBox args={[2.4, 0.3, 0.04]} radius={0.1} smoothness={4}>
+          <Pastel color="#ead3ce" />
         </RoundedBox>
         <mesh position={[0, 0, 0.022]}>
-          <planeGeometry args={[2.68, 0.24]} />
+          <planeGeometry args={[2.28, 0.22]} />
           <meshStandardMaterial map={sign.texture} roughness={0.9} emissive="#ffffff" emissiveMap={sign.texture} emissiveIntensity={0.5} />
         </mesh>
         {[-0.8, 0.8].map((x) => (
           <mesh key={x} position={[x, 0.2, -0.005]}>
             <cylinderGeometry args={[0.004, 0.004, 0.08, 6]} />
-            <Pastel color={C.charcoal} />
+            <Pastel color="#c7a892" />
           </mesh>
         ))}
       </group>

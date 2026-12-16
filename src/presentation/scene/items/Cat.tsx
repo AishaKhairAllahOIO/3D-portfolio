@@ -13,8 +13,8 @@ const CAT_HEIGHT = 0.56
 const WALK_CLIP_SECONDS = 0.8
 const WALK_STRIDE_LENGTH = 0.52
 
-export const SEAT = new THREE.Vector3(-2.65, 0, 1.25)
-const SEAT_FLOOR = new THREE.Vector3(-2.65, 0, 1.25)
+export const SEAT = new THREE.Vector3(-1.45, 0, -0.3)
+const SEAT_FLOOR = new THREE.Vector3(-1.45, 0, -0.3)
 const SEAT_HEADING = 0.65
 const DOORSTEP = new THREE.Vector3(ROOM.x1 + 0.55, 0, DOOR_Z - 0.78)
 const ENTRY_PATH = [
@@ -149,7 +149,7 @@ function CatRig() {
       const from = catRoot.current?.position.clone() ?? SEAT.clone()
       const curve = new THREE.CatmullRomCurve3([
         from,
-        new THREE.Vector3(-2.2, 0.2, 0.75),
+        new THREE.Vector3(-0.75, 0.2, 0.75),
         new THREE.Vector3(0.8, 0, 0.85),
         new THREE.Vector3(3.12, 0, 1.5),
         new THREE.Vector3(4.05, 0, DOOR_Z),
