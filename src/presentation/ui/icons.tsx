@@ -1,31 +1,22 @@
 import type { Icon } from '@phosphor-icons/react'
 import {
-  BookOpenText,
-  CalendarDots,
   Books,
   Briefcase,
-  Camera,
-  Code,
-  Coffee,
+  CalendarDots,
   DeviceMobile,
-  EnvelopeSimple,
-  Flower,
-  GithubLogo,
-  GraduationCap,
-  Heart,
   House,
-  InstagramLogo,
   Laptop,
-  LinkedinLogo,
   PushPin,
-  BehanceLogo,
-  Sparkle,
   UserCircle,
-  WhatsappLogo,
 } from '@phosphor-icons/react'
-import type { ContactKind, HighlightIcon, SectionId } from '@/domain'
+import type { SectionId } from '@/domain'
 
-/** One place that decides which drawing stands for which idea. */
+/**
+ * One place that decides which drawing stands for which idea.
+ * Only section icons live here, because this module is part of the initial bundle
+ * (the scene tags and the dock need it). Icon maps used solely by lazy panels
+ * are defined inside those panels' own chunks.
+ */
 export const SECTION_ICONS: Record<SectionId, Icon> = {
   home: House,
   projects: Laptop,
@@ -35,24 +26,4 @@ export const SECTION_ICONS: Record<SectionId, Icon> = {
   contact: DeviceMobile,
   agenda: CalendarDots,
   notes: PushPin,
-}
-
-export const CONTACT_ICONS: Record<ContactKind, Icon> = {
-  email: EnvelopeSimple,
-  github: GithubLogo,
-  linkedin: LinkedinLogo,
-  instagram: InstagramLogo,
-  behance: BehanceLogo,
-  whatsapp: WhatsappLogo,
-}
-
-export const HIGHLIGHT_ICON_MAP: Record<HighlightIcon, Icon> = {
-  graduation: GraduationCap,
-  coffee: Coffee,
-  flower: Flower,
-  code: Code,
-  heart: Heart,
-  sparkle: Sparkle,
-  book: BookOpenText,
-  camera: Camera,
 }

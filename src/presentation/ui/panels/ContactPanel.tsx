@@ -1,8 +1,28 @@
-import { ArrowUpRightIcon } from '@phosphor-icons/react'
+import {
+  ArrowUpRightIcon,
+  BehanceLogo,
+  EnvelopeSimple,
+  GithubLogo,
+  InstagramLogo,
+  LinkedinLogo,
+  WhatsappLogo,
+} from '@phosphor-icons/react'
 import { motion } from 'motion/react'
+import type { ContactKind } from '@/domain'
+import type { Icon } from '@phosphor-icons/react'
 import { useLocale } from '../../hooks/useLocale'
 import { usePortfolio } from '../../state/PortfolioContext'
-import { CONTACT_ICONS } from '../icons'
+
+// Kept here (inside this lazy chunk) rather than in ui/icons so the six contact
+// icons never enter the initial bundle.
+const CONTACT_ICONS: Record<ContactKind, Icon> = {
+  email: EnvelopeSimple,
+  github: GithubLogo,
+  linkedin: LinkedinLogo,
+  instagram: InstagramLogo,
+  behance: BehanceLogo,
+  whatsapp: WhatsappLogo,
+}
 
 export function ContactPanel() {
   const { portfolio } = usePortfolio()

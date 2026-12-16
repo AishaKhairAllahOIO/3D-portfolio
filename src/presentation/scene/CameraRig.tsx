@@ -91,6 +91,9 @@ function makeFlight(from: { pos: THREE.Vector3; yaw: number; pitch: number }, vi
 
 const WHEEL_STEP = 70 // wheel distance that counts as one step
 
+// Reused every frame instead of allocating a fresh Vector3 sixty times a second.
+const wish = new THREE.Vector3()
+
 /**
  * A first-person camera: you stand inside the room.
  *  - drag (mouse or finger) to look around, all the way round;
@@ -365,7 +368,7 @@ export function CameraRig() {
     const sy = Math.sin(L.yaw)
     const cy = Math.cos(L.yaw)
     // forward on the floor plane (ignores where you look up or down)
-    const wish = new THREE.Vector3(-sy * fwd + cy * side, up * 0.9, -cy * fwd - sy * side)
+    wish.set(-sy * fwd + cy * side, up * 0.9, -cy * fwd - sy * side)
     if (wish.lengthSq() > 1) wish.normalize()
     wish.multiplyScalar(speed)
     wish.x = THREE.MathUtils.clamp(wish.x, -RUN * 1.5, RUN * 1.5)

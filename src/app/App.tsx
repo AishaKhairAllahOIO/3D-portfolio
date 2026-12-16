@@ -8,7 +8,7 @@ function Stage() {
   const { skillGroups, portfolio } = usePortfolio()
   return (
     <div className="stage">
-      <Scene skillGroups={skillGroups} agenda={portfolio.agenda} />
+      <Scene skillGroups={skillGroups} agenda={portfolio.agenda} experience={portfolio.experience} />
     </div>
   )
 }

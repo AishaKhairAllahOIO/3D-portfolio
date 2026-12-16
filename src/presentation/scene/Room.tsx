@@ -1,17 +1,15 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { RoundedBox, Sparkles } from '@react-three/drei'
+import { Sparkles } from '@react-three/drei'
 import * as THREE from 'three'
-import type { AgendaItem, SkillGroup } from '@/domain'
+import type { AgendaItem, ExperienceItem, SkillGroup } from '@/domain'
 import { Pastel } from './Pastel'
 import { C } from './palette'
 import { Interactive } from './Interactive'
 import { makeFloorTexture } from './textures'
 import { DOOR_Z, ROOM } from './layout'
-import { Fuzzy } from './Pastel'
 import { SunPatch } from './items/SunPatch'
 import { Desk } from './items/Desk'
 import { Laptop } from './items/Laptop'
-import { Notebook } from './items/Notebook'
 import { Magazines } from './items/Magazines'
 import { Phone } from './items/Phone'
 import { BookShelf } from './items/BookShelf'
@@ -35,13 +33,13 @@ import { Door, DOOR, doorwayPoints } from './items/Door'
 import { Outlet, WallSwitch } from './items/WallSwitch'
 import { StringLights } from './items/StringLights'
 import { NotesWall } from './items/NotesWall'
+import { ExperienceWall } from './items/ExperienceWall'
 import { WallCalendar } from './items/WallCalendar'
 import { ArtPrint } from './items/ArtPrint'
 import { DeskExtras } from './items/DeskExtras'
 import { DeskLamp } from './items/DeskLamp'
 import { DigitalClock } from './items/DigitalClock'
 import { CoatHooks } from './items/CoatHooks'
-import { WallHanging } from './items/WallHanging'
 import { BotanicalFrame } from './items/BotanicalFrame'
 import { FloatingShelf } from './items/FloatingShelf'
 import { Pressable } from './Pressable'
@@ -215,24 +213,7 @@ function WindowWithBlind() {
   )
 }
 
-/** A cushioned bench under the window. Local +z points into the room. */
-function WindowSeat() {
-  return (
-    <group>
-      <RoundedBox args={[2.0, 0.5, 0.62]} radius={0.04} position={[0, 0.27, 0.34]}>
-        <Pastel color={C.oak} roughness={0.7} />
-      </RoundedBox>
-      <RoundedBox args={[1.96, 0.11, 0.6]} radius={0.05} smoothness={4} position={[0, 0.57, 0.34]}>
-        <Fuzzy color={C.boucle} />
-      </RoundedBox>
-      <RoundedBox args={[0.34, 0.3, 0.12]} radius={0.06} smoothness={4} position={[0.7, 0.8, 0.18]} rotation={[-0.15, 0.2, 0]}>
-        <Pastel color={C.rose} roughness={1} />
-      </RoundedBox>
-    </group>
-  )
-}
-
-export function Room({ skillGroups, agenda }: { skillGroups: readonly SkillGroup[]; agenda: readonly AgendaItem[] }) {
+export function Room({ skillGroups, agenda, experience }: { skillGroups: readonly SkillGroup[]; agenda: readonly AgendaItem[]; experience: readonly ExperienceItem[] }) {
   return (
     <group>
       <Shell />
@@ -251,12 +232,9 @@ export function Room({ skillGroups, agenda }: { skillGroups: readonly SkillGroup
       <Interactive section="projects" position={[0, 1, -1.9]} tagOffset={[0, 1.3, 0]}>
         <Laptop />
       </Interactive>
-      <Interactive section="about" position={[-1.2, 1, -1.55]} tagOffset={[0, 0.35, 0]}>
-        <Notebook />
-      </Interactive>
-      <Interactive section="experience" position={[1.15, 1, -1.6]} tagOffset={[0, 0.35, 0]}>
+      <group position={[1.15, 1, -1.6]}>
         <Magazines />
-      </Interactive>
+      </group>
       <Interactive section="contact" position={[1.58, 1, -1.5]} tagOffset={[0, 0.3, 0]}>
         <group rotation={[0, -0.35, 0]}>
           <Phone />
@@ -309,21 +287,14 @@ export function Room({ skillGroups, agenda }: { skillGroups: readonly SkillGroup
       <group position={[ROOM.x0 + 0.03, 1.2, 0.6]} rotation={[0, Math.PI / 2, 0]}>
         <WindowWithBlind />
       </group>
-      <group position={[ROOM.x0, 0, 0.6]} rotation={[0, Math.PI / 2, 0]}>
-        <WindowSeat />
-      </group>
 
       {/* reading corner */}
-      <group position={[-2.35, 0, 1.75]} rotation={[0, 0.65, 0]}>
-        <AccentChair scale={1.3} fabric={C.boucle} />
-      </group>
-      {/* a velvet sofa in the middle of the room, facing the desk */}
-      <group position={[1.9, 0, 2.75]} rotation={[0, Math.PI, 0]}>
+      <group position={[-2.35, 0, 2.15]} rotation={[0, 0.65, 0]}>
         <VelvetSofa scale={0.8} fabric={C.blush} />
       </group>
-      <group position={[-1.2, 0, 2.65]}>
+      <Interactive section="about" position={[-1.1, 0, 2.55]} tagOffset={[0, 1.15, 0]}>
         <SideTable />
-      </group>
+      </Interactive>
       <group position={[-3.55, 0, 3.1]}>
         <Pampas />
       </group>
@@ -342,13 +313,13 @@ export function Room({ skillGroups, agenda }: { skillGroups: readonly SkillGroup
         <WallSwitch />
       </group>
 
-      {/* front wall (behind you when you come in): the guest notes wall, with prints either side */}
-      <Interactive section="notes" position={[0, 2.12, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.95, 0.3]}>
+      {/* front wall split between guest notes and experience */}
+      <Interactive section="notes" position={[-1.95, 2.12, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.95, 0.3]}>
         <NotesWall />
       </Interactive>
-      <group position={[3.4, 2.9, ROOM.z1 - 0.02]} rotation={[0, Math.PI, 0]}>
-        <WallHanging />
-      </group>
+      <Interactive section="experience" position={[1.95, 2.12, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.95, 0.3]}>
+        <ExperienceWall experiences={experience} />
+      </Interactive>
       <StringLights from={[-3.7, 3.95, ROOM.z1 - 0.05]} to={[3.7, 3.95, ROOM.z1 - 0.05]} count={13} sag={0.3} />
 
       {/* left wall: a macrame hanging, a shelf with prints above the reading corner */}

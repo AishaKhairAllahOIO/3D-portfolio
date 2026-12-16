@@ -1,11 +1,15 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { MotionConfig } from 'motion/react'
 import { useLocale } from '../hooks/useLocale'
 import { useUiStore } from '../state/uiStore'
 import { Intro } from './Intro'
-import { NavDock } from './NavDock'
-import { SectionPanel } from './SectionPanel'
-import { TopBar } from './TopBar'
+
+// None of these are on screen until the visitor has walked through the door, so they are
+// separate chunks. They are warmed below while the entrance animation plays, which means
+// they are already in the cache the moment the overlay first renders.
+const TopBar = lazy(() => import('./TopBar').then((m) => ({ default: m.TopBar })))
+const SectionPanel = lazy(() => import('./SectionPanel').then((m) => ({ default: m.SectionPanel })))
+const NavDock = lazy(() => import('./NavDock').then((m) => ({ default: m.NavDock })))
 
 /** Everything that floats on top of the 3D canvas. */
 export function Overlay() {
@@ -37,14 +41,31 @@ export function Overlay() {
     return () => window.removeEventListener('keydown', onKey)
   }, [select])
 
+  // fetch the overlay chunks once the browser is idle, off the critical path
+  useEffect(() => {
+    const warm = () => {
+      void import('./TopBar')
+      void import('./SectionPanel')
+      void import('./NavDock')
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(warm, { timeout: 2500 })
+      return () => window.cancelIdleCallback(handle)
+    }
+    const timer = window.setTimeout(warm, 800)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   return (
     <MotionConfig reducedMotion="user">
       <Intro />
       {entered && !walking && (
         <div className="overlay">
-          <TopBar />
-          <SectionPanel />
-          <NavDock />
+          <Suspense fallback={null}>
+            <TopBar />
+            <SectionPanel />
+            <NavDock />
+          </Suspense>
         </div>
       )}
     </MotionConfig>

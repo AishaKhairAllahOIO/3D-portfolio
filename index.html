@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,12 +7,38 @@
     <meta name="description" content="Portfolio of Aisha Khairallah, a frontend developer. Explore her projects in an interactive 3D room." />
     <title>Aisha Khairallah · Frontend Developer</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Critical paint: the page shows the room's background the moment HTML arrives,
+         long before any CSS chunk or React runs, so there is never a white flash or a
+         late background shift (LCP/CLS). lang/dir also match the default Arabic locale,
+         so nothing re-flows when the app sets them again after hydration. -->
+    <style>
+      html {
+        background: #f6dcd7;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: radial-gradient(circle at 18% 12%, #fff4ef 0, #f6dcd7 48%, #e3d3e6 100%);
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonts are loaded without blocking the first render; the stylesheet is applied
+         as soon as it arrives (swap) via the media switch, with a noscript fallback. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
-      rel="stylesheet"
+      rel="preload" as="style"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+      rel="stylesheet" media="print" onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

@@ -1,6 +1,30 @@
+import {
+  BookOpenText,
+  Camera,
+  Code,
+  Coffee,
+  Flower,
+  GraduationCap,
+  Heart,
+  Sparkle,
+} from '@phosphor-icons/react'
+import type { Icon } from '@phosphor-icons/react'
+import type { HighlightIcon } from '@/domain'
 import { useLocale } from '../../hooks/useLocale'
 import { usePortfolio } from '../../state/PortfolioContext'
-import { HIGHLIGHT_ICON_MAP } from '../icons'
+
+// Kept here (inside this lazy chunk) rather than in ui/icons so the highlight
+// icons never enter the initial bundle.
+const HIGHLIGHT_ICON_MAP: Record<HighlightIcon, Icon> = {
+  graduation: GraduationCap,
+  coffee: Coffee,
+  flower: Flower,
+  code: Code,
+  heart: Heart,
+  sparkle: Sparkle,
+  book: BookOpenText,
+  camera: Camera,
+}
 
 export function AboutPanel() {
   const { portfolio } = usePortfolio()

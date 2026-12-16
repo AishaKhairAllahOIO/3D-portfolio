@@ -9,13 +9,13 @@ import { makeNoteTexture, makeSignTexture, makeSlotTexture, repaintWhenFontsRead
 import { useLocale } from '../../hooks/useLocale'
 import { useNotesStore } from '../../state/notesStore'
 
-const COLS = 6
+const COLS = 3
 const ROWS = 3
-const PITCH_X = 0.88
+const PITCH_X = 0.96
 const PITCH_Y = 0.76
 const NOTE = 0.66
 export const NOTES_CAPACITY = COLS * ROWS
-export const NOTES_BOARD = { w: 5.6, h: 2.5 } as const
+export const NOTES_BOARD = { w: 3.55, h: 2.5 } as const
 
 /** A steady "random" number in 0..1 from a note's id, so each note always hangs the same way. */
 function seeded(id: string, salt: number) {
@@ -97,11 +97,11 @@ export function NotesWall() {
 
       {/* a sign above it */}
       <group position={[0, NOTES_BOARD.h / 2 + 0.34, 0.03]}>
-        <RoundedBox args={[2.9, 0.4, 0.04]} radius={0.04} smoothness={4}>
+        <RoundedBox args={[2.8, 0.4, 0.04]} radius={0.04} smoothness={4}>
           <Gold />
         </RoundedBox>
         <mesh position={[0, 0, 0.022]}>
-          <planeGeometry args={[2.78, 0.3]} />
+          <planeGeometry args={[2.68, 0.3]} />
           <meshStandardMaterial map={sign.texture} roughness={0.9} emissive="#ffffff" emissiveMap={sign.texture} emissiveIntensity={0.5} />
         </mesh>
         {[-0.8, 0.8].map((x) => (

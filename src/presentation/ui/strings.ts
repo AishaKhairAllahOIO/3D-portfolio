@@ -5,9 +5,9 @@ interface Strings {
   skillCategories: Record<SkillCategory, string>
   enter: string
   welcome: string
-  hint: string
   previousSection: string
   nextSection: string
+  sectionNavigation: string
   close: string
   back: string
   leave: string
@@ -67,9 +67,9 @@ export const STRINGS: Record<Locale, Strings> = {
     },
     enter: 'دخول',
     welcome: 'أهلاً فيكم بغرفتي',
-    hint: 'اضغط على أي غرض في الغرفة لتكتشفه',
     previousSection: 'القسم السابق',
     nextSection: 'القسم التالي',
+    sectionNavigation: 'التنقل بين الأقسام',
     close: 'إغلاق',
     back: 'رجوع للغرفة',
     leave: 'خروج',
@@ -129,9 +129,9 @@ export const STRINGS: Record<Locale, Strings> = {
     },
     enter: 'Enter',
     welcome: 'Welcome to my room',
-    hint: 'Click anything in the room to explore it',
     previousSection: 'Previous section',
     nextSection: 'Next section',
+    sectionNavigation: 'Section navigation',
     close: 'Close',
     back: 'Back to the room',
     leave: 'Leave',

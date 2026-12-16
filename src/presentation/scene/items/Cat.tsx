@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import * as THREE from 'three'
 import { DOOR_ENTRY_SECONDS, DOOR_EXIT_SECONDS, ENTRY_HOP_SECONDS } from '../cameraViews'
 import { DOOR_Z, ROOM } from '../layout'
 import { useUiStore } from '../../state/uiStore'
+import { Deferred } from '../deferred'
 
 const CAT_URL = `${import.meta.env.BASE_URL}models/cat.glb`
 const CAT_HEIGHT = 0.56
 const WALK_CLIP_SECONDS = 0.8
 const WALK_STRIDE_LENGTH = 0.52
 
-export const SEAT = new THREE.Vector3(-3.62, 0.625, 0.6)
-const SEAT_FLOOR = new THREE.Vector3(-3.15, 0, 0.6)
-const SEAT_HEADING = Math.PI / 2
+export const SEAT = new THREE.Vector3(-2.35, 0.625, 2.15)
+const SEAT_FLOOR = new THREE.Vector3(-2.35, 0, 2.15)
+const SEAT_HEADING = 0.65
 const DOORSTEP = new THREE.Vector3(ROOM.x1 + 0.55, 0, DOOR_Z - 0.78)
 const ENTRY_PATH = [
   DOORSTEP,
@@ -41,16 +42,64 @@ interface Jump {
   to: THREE.Vector3
 }
 
-useGLTF.preload(CAT_URL)
+function FloatingHeart({ index }: { index: number }) {
+  const heart = useRef<THREE.Group>(null)
+  const material = useRef<THREE.MeshBasicMaterial>(null)
+  const elapsed = useRef(0)
+  const camera = useThree((state) => state.camera)
+  const offset = useMemo(() => (index - 1) * 0.22, [index])
+  const geometry = useMemo(() => {
+    const shape = new THREE.Shape()
+    shape.moveTo(0, -0.12)
+    shape.bezierCurveTo(-0.02, -0.06, -0.22, 0.02, -0.22, 0.16)
+    shape.bezierCurveTo(-0.22, 0.32, 0, 0.34, 0, 0.18)
+    shape.bezierCurveTo(0, 0.34, 0.22, 0.32, 0.22, 0.16)
+    shape.bezierCurveTo(0.22, 0.02, 0.02, -0.06, 0, -0.12)
+    return new THREE.ShapeGeometry(shape)
+  }, [])
 
-/** One animated cat moves between the doormat and its seat; it is never mounted twice. */
+  useFrame((_, rawDt) => {
+    if (!heart.current) return
+    elapsed.current += Math.min(rawDt, 0.05)
+    const t = elapsed.current
+    heart.current.position.set(offset + Math.sin(t * 3 + index) * 0.05, t * 0.38, Math.sin(t * 2) * 0.04)
+    heart.current.scale.setScalar(0.65 + Math.sin(t * 5) * 0.08)
+    heart.current.lookAt(camera.position)
+    if (material.current) material.current.opacity = Math.max(0, 1 - t / 1.8)
+  })
+
+  return (
+    <group ref={heart} position={[offset, 0.72, 0]}>
+      <mesh geometry={geometry}>
+        <meshBasicMaterial ref={material} color="#ff8fab" transparent opacity={1} depthWrite={false} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+/**
+ * The cat's own loading boundary: the GLB is fetched shortly after the browser goes
+ * idle (never during the first paint), and the doorstep simply stays empty until it lands.
+ * One animated cat moves between the doormat and its seat; it is never mounted twice.
+ */
 export function Cat() {
+  return (
+    <Deferred delay={150}>
+      <CatRig />
+    </Deferred>
+  )
+}
+
+function CatRig() {
   const { scene, animations } = useGLTF(CAT_URL)
   const transit = useUiStore((s) => s.transit)
   const entered = useUiStore((s) => s.entered)
   const entranceStage = useUiStore((s) => s.entranceStage)
   const entranceHover = useUiStore((s) => s.entranceHover)
-  const reacting = entranceHover || entranceStage === 'ringing' || entranceStage === 'stretching'
+  const [petting, setPetting] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [heartBurst, setHeartBurst] = useState(0)
+  const reacting = petting || entranceHover || entranceStage === 'ringing' || entranceStage === 'stretching'
   const modelRoot = useRef<THREE.Group>(null)
   const catRoot = useRef<THREE.Group>(null)
   const path = useRef<CatPath | null>(null)
@@ -136,13 +185,29 @@ export function Cat() {
   }, [entered, transit])
 
   useEffect(() => {
+    if (!hovered) return
+    document.body.style.cursor = 'pointer'
+    return () => {
+      document.body.style.cursor = ''
+    }
+  }, [hovered])
+
+  useEffect(() => {
+    if (heartBurst === 0) return
+    const timeout = window.setTimeout(() => setHeartBurst(0), 1800)
+    return () => window.clearTimeout(timeout)
+  }, [heartBurst])
+
+  useEffect(() => {
     const clip: ClipName =
       pose === 'walking-in' || pose === 'walking-out'
         ? 'walk'
         : pose === 'jumping-in'
           ? 'jump'
           : pose === 'inside'
-            ? 'sleep'
+            ? reacting
+              ? 'call'
+              : 'sleep'
             : reacting
               ? 'call'
               : 'sit'
@@ -210,10 +275,33 @@ export function Cat() {
   })
 
   return (
-    <group ref={catRoot} position={DOORSTEP.toArray()} rotation={[0, SEAT_HEADING, 0]}>
+    <group
+      ref={catRoot}
+      position={DOORSTEP.toArray()}
+      rotation={[0, SEAT_HEADING, 0]}
+      onPointerOver={(event: ThreeEvent<PointerEvent>) => {
+        event.stopPropagation()
+        setHovered(true)
+      }}
+      onPointerOut={() => setHovered(false)}
+      onClick={(event) => {
+        event.stopPropagation()
+        if (event.delta > 6) return
+        setHeartBurst((current) => current + 1)
+        setPetting(true)
+        window.setTimeout(() => setPetting(false), 850)
+      }}
+    >
       <group ref={modelRoot}>
         <primitive object={model} scale={modelFit.scale} position={[0, modelFit.footOffset, 0]} />
       </group>
+      {heartBurst > 0 && (
+        <group key={heartBurst}>
+          {[0, 1, 2].map((index) => (
+            <FloatingHeart key={index} index={index} />
+          ))}
+        </group>
+      )}
     </group>
   )
 }

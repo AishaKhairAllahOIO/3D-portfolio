@@ -6,7 +6,7 @@ import { MathUtils, type Group } from 'three'
 import { Gold, Pastel } from '../Pastel'
 import { C } from '../palette'
 import { Pressable } from '../Pressable'
-import { FlowerVase } from './Models'
+import { RetroPhone } from './RetroPhone'
 import { CozyDrawer, JewelleryDrawer, MemoryDrawer } from './DrawerContents'
 
 const W = 1.5
@@ -101,47 +101,10 @@ export function Dresser() {
         <CozyDrawer />
       </Drawer>
 
-      {/* on top */}
-      <group position={[-0.5, H + 0.04, 0]}>
-        <FlowerVase scale={1.4} />
+      {/* retro phone on top — the Interactive wrapper lives in Room.tsx */}
+      <group position={[0, H + 0.04, 0]}>
+        <RetroPhone scale={1.0} />
       </group>
-      {/* jewellery tray */}
-      <group position={[0.15, H + 0.04, 0.08]}>
-        <mesh position={[0, 0.015, 0]}>
-          <cylinderGeometry args={[0.15, 0.13, 0.03, 32]} />
-          <Gold />
-        </mesh>
-        {[-0.05, 0.02, 0.07].map((x, i) => (
-          <mesh key={x} position={[x, 0.04, (i - 1) * 0.04]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.022, 0.006, 8, 20]} />
-            <Gold />
-          </mesh>
-        ))}
-        <mesh position={[0.04, 0.04, 0.05]}>
-          <sphereGeometry args={[0.014, 12, 12]} />
-          <Pastel color={C.rose} />
-        </mesh>
-      </group>
-      {/* perfume bottles */}
-      {[0.5, 0.62, 0.72].map((x, i) => (
-        <group key={x} position={[x, H + 0.04, -0.12 + i * 0.03]}>
-          <mesh position={[0, 0.07 + i * 0.015, 0]}>
-            <boxGeometry args={[0.09 - i * 0.01, 0.14 + i * 0.03, 0.07]} />
-            <meshStandardMaterial color={[C.blush, C.lilac, C.sage][i] ?? C.blush} transparent opacity={0.85} roughness={0.15} />
-          </mesh>
-          <mesh position={[0, 0.16 + i * 0.03, 0]}>
-            <cylinderGeometry args={[0.02, 0.02, 0.04, 12]} />
-            <Gold />
-          </mesh>
-        </group>
-      ))}
-      {/* small stack of books */}
-      {[C.sage, C.terracotta].map((c, i) => (
-        <mesh key={c} position={[-0.05 + i * 0.01, H + 0.065 + i * 0.05, 0.1]} rotation={[0, i * 0.3, 0]}>
-          <boxGeometry args={[0.24, 0.04, 0.17]} />
-          <Pastel color={c} />
-        </mesh>
-      ))}
     </group>
   )
 }

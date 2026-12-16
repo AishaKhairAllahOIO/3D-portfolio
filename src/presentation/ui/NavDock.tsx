@@ -37,7 +37,7 @@ export function NavDock() {
           })}
         </LayoutGroup>
       </motion.nav>
-      <div className="dock-arrows" aria-label="Section navigation">
+      <div className="dock-arrows" role="group" aria-label={ui.sectionNavigation}>
         <button type="button" aria-label={ui.previousSection} title={ui.previousSection} disabled={!previous} onClick={() => previous && select(previous)}>
           <ArrowUp size={19} weight="bold" aria-hidden />
         </button>

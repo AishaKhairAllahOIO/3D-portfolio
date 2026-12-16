@@ -1,10 +1,8 @@
-import { Suspense, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useLayoutEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
-import { ToneMappingMode } from 'postprocessing'
 import * as THREE from 'three'
-import type { AgendaItem, SkillGroup } from '@/domain'
+import type { AgendaItem, ExperienceItem, SkillGroup } from '@/domain'
 import { useUiStore } from '../state/uiStore'
 import { CameraRig } from './CameraRig'
 import { Lights } from './Lights'
@@ -21,6 +19,10 @@ const HALLWAY_ROTATION: [number, number, number] = (() => {
     0,
   ]
 })()
+
+// The postprocessing stack is its own lazy chunk: it composes in only after it arrives,
+// while the room keeps rendering with plain tone mapping in the meantime.
+const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
 
 /** Turns shadows on for every solid mesh in the room. */
 function ShadowCasters({ children }: { children: React.ReactNode }) {
@@ -47,24 +49,9 @@ function ShadowCasters({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * What makes it look photographed rather than rendered:
- * contact shadows in corners and under furniture (ambient occlusion), a soft glow round bright lights,
- * gentle tone mapping and a light vignette. The heavy part is skipped on small screens.
+ * What makes it look photographed rather than rendered lives in ./Effects, loaded lazily.
  */
-function Effects() {
-  const small = window.innerWidth < 820
-  return (
-    <EffectComposer multisampling={0} enableNormalPass={false}>
-      {!small && <N8AO aoRadius={0.55} distanceFalloff={1.2} intensity={2.4} halfRes quality="medium" />}
-      <Bloom mipmapBlur intensity={0.55} luminanceThreshold={1.05} luminanceSmoothing={0.25} />
-      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-      <Vignette offset={0.35} darkness={0.4} />
-      <SMAA />
-    </EffectComposer>
-  )
-}
-
-export function Scene({ skillGroups, agenda }: { skillGroups: readonly SkillGroup[]; agenda: readonly AgendaItem[] }) {
+export function Scene({ skillGroups, agenda, experience }: { skillGroups: readonly SkillGroup[]; agenda: readonly AgendaItem[]; experience: readonly ExperienceItem[] }) {
   const select = useUiStore((s) => s.select)
   // Start sharp; if the device struggles, PerformanceMonitor steps the resolution down (and back up).
   const [dpr, setDpr] = useState(1.5)
@@ -85,11 +72,13 @@ export function Scene({ skillGroups, agenda }: { skillGroups: readonly SkillGrou
     >
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(Math.min(2, window.devicePixelRatio))} />
       <Lights />
-      <Effects />
+      <Suspense fallback={null}>
+        <Effects />
+      </Suspense>
       <CameraRig />
       <Suspense fallback={null}>
         <ShadowCasters>
-          <Room skillGroups={skillGroups} agenda={agenda} />
+          <Room skillGroups={skillGroups} agenda={agenda} experience={experience} />
         </ShadowCasters>
       </Suspense>
     </Canvas>

@@ -1,26 +1,20 @@
-import type { ReactElement } from 'react'
+import { Suspense, lazy, type ComponentType } from 'react'
 import { XIcon } from '@phosphor-icons/react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { ContentSectionId } from '@/domain'
 import { useLocale } from '../hooks/useLocale'
 import { useUiStore } from '../state/uiStore'
-import { AboutPanel } from './panels/AboutPanel'
-import { AgendaPanel } from './panels/AgendaPanel'
-import { ContactPanel } from './panels/ContactPanel'
-import { ExperiencePanel } from './panels/ExperiencePanel'
-import { NotesPanel } from './panels/NotesPanel'
-import { ProjectsPanel } from './panels/ProjectsPanel'
-import { SkillsPanel } from './panels/SkillsPanel'
 import { SECTION_ICONS } from './icons'
 
-const PANELS: Record<ContentSectionId, () => ReactElement> = {
-  projects: ProjectsPanel,
-  skills: SkillsPanel,
-  about: AboutPanel,
-  experience: ExperiencePanel,
-  contact: ContactPanel,
-  agenda: AgendaPanel,
-  notes: NotesPanel,
+// Each panel is its own chunk: only the section the visitor actually opens is downloaded.
+const PANELS: Record<ContentSectionId, ComponentType> = {
+  projects: lazy(() => import('./panels/ProjectsPanel').then((m) => ({ default: m.ProjectsPanel }))),
+  skills: lazy(() => import('./panels/SkillsPanel').then((m) => ({ default: m.SkillsPanel }))),
+  about: lazy(() => import('./panels/AboutPanel').then((m) => ({ default: m.AboutPanel }))),
+  experience: lazy(() => import('./panels/ExperiencePanel').then((m) => ({ default: m.ExperiencePanel }))),
+  contact: lazy(() => import('./panels/ContactPanel').then((m) => ({ default: m.ContactPanel }))),
+  agenda: lazy(() => import('./panels/AgendaPanel').then((m) => ({ default: m.AgendaPanel }))),
+  notes: lazy(() => import('./panels/NotesPanel').then((m) => ({ default: m.NotesPanel }))),
 }
 
 /** The glass card that glides in when a section is open and glides out when it closes. */
@@ -56,7 +50,10 @@ function PanelCard({ section, title, closeLabel, onClose }: { section: ContentSe
         </button>
       </header>
       <div className="panel__body">
-        <Content />
+        {/* the card is already sized and on screen; only its content swaps in when the chunk arrives */}
+        <Suspense fallback={<div className="panel__loading" aria-hidden />}>
+          <Content />
+        </Suspense>
       </div>
     </motion.aside>
   )

@@ -2,7 +2,8 @@
 
 These models come from the Khronos glTF Sample Assets
 (https://github.com/KhronosGroup/glTF-Sample-Assets), licensed CC BY 4.0.
-The vase and the plant were resized and re-compressed (textures to WebP); the sofa and the chair are the originals.
+All models were re-encoded for the web with gltf-transform (textures to WebP,
+meshopt + quantized geometry); the untouched originals are kept in `/models-original`.
 
 - **GlassVaseFlowers** – (c) 2021 Wayfair, LLC. CC BY 4.0
 - **DiffuseTransmissionPlant** – (c) 2024 Darmstadt Graphics Group GmbH. CC BY 4.0
