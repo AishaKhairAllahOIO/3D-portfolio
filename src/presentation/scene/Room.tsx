@@ -263,7 +263,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       <group position={[2.65, 3.3, -2.57]}>
         <NeonHeart />
       </group>
-      <group position={[ROOM.x1 - 0.45, 0, ROOM.z0 + 0.45]}>
+      <group position={[ROOM.x1 - 0.45, 0, ROOM.z1 - 0.45]}>
         <FloorLamp />
       </group>
       {/* left wall: the window (press it for the blind) and a seat under it */}
