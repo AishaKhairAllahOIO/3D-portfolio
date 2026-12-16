@@ -20,6 +20,7 @@ export function Interactive({ section, position, rotation, tagOffset = [0, 0.5, 
   const [hovered, setHovered] = useState(false)
   const select = useUiStore((s) => s.select)
   const current = useUiStore((s) => s.section)
+  const entered = useUiStore((s) => s.entered)
   const { ui } = useLocale()
   const Icon = SECTION_ICONS[section]
 
@@ -48,7 +49,7 @@ export function Interactive({ section, position, rotation, tagOffset = [0, 0.5, 
       }}
     >
       {children}
-      {hovered && current !== section && (
+      {entered && hovered && current !== section && (
         <Html center position={tagOffset} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
           <div className="scene-tag">
             <Icon size={16} weight="duotone" aria-hidden /> {ui.sections[section]}

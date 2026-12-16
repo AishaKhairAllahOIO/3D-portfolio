@@ -3,6 +3,7 @@ import { Html } from '@react-three/drei'
 import type { Icon } from '@phosphor-icons/react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useLocale } from '../hooks/useLocale'
+import { useUiStore } from '../state/uiStore'
 import type { ActionId } from '../ui/strings'
 
 interface Props {
@@ -19,6 +20,7 @@ interface Props {
 export function Pressable({ action, icon: IconComp, onActivate, position, rotation, tagOffset = [0, 0.5, 0], children }: Props) {
   const [hovered, setHovered] = useState(false)
   const { ui } = useLocale()
+  const entered = useUiStore((s) => s.entered)
 
   useEffect(() => {
     if (!hovered) return
@@ -44,7 +46,7 @@ export function Pressable({ action, icon: IconComp, onActivate, position, rotati
       }}
     >
       {children}
-      {hovered && (
+      {entered && hovered && (
         <Html center position={tagOffset} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
           <div className="scene-tag">
             <IconComp size={16} weight="duotone" aria-hidden /> {ui.actions[action]}

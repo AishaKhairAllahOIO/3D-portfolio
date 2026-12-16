@@ -7,8 +7,7 @@ import { C } from '../palette'
 import { Pressable } from '../Pressable'
 import { archShape, extrudeSettings } from '../shapes'
 import { HALL } from '../layout'
-import { LeafyPlant } from './Models'
-import { ArtPrint } from './ArtPrint'
+import { DoorNote, NamePlate } from './EntranceSigns'
 import { useUiStore } from '../../state/uiStore'
 
 export const DOOR = { width: 1.05, height: 2.35 } as const
@@ -35,13 +34,13 @@ function Hallway() {
         <planeGeometry args={[width, len]} />
         <meshBasicMaterial color="#fff3e4" toneMapped={false} />
       </mesh>
-      <mesh position={[0, height / 2, -depth]}>
+      <mesh position={[0, height / 2, -depth]} userData={{ noShadow: true }}>
         <planeGeometry args={[width, height]} />
         <meshStandardMaterial color="#f7dccd" roughness={1} />
       </mesh>
       {[-w, w].map((x) => (
         <group key={x} position={[x, 0, mid]} rotation={[0, x > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
-          <mesh position={[0, height / 2, 0]}>
+          <mesh position={[0, height / 2, 0]} userData={{ noShadow: true }}>
             <planeGeometry args={[len, height]} />
             <meshStandardMaterial color="#f9dccb" roughness={1} emissive="#f9dccb" emissiveIntensity={0.25} />
           </mesh>
@@ -49,20 +48,8 @@ function Hallway() {
             <boxGeometry args={[len, 0.1, 0.02]} />
             <Pastel color={C.trim} />
           </mesh>
-          {/* a wall light: a warm glowing half-moon */}
-          <mesh position={[-0.2, 1.85, 0.03]}>
-            <sphereGeometry args={[0.1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshBasicMaterial color="#fff0d2" toneMapped={false} />
-          </mesh>
         </group>
       ))}
-      {/* a print on one side and a plant on the other */}
-      <group position={[w - 0.015, 1.65, mid - 0.3]} rotation={[0, -Math.PI / 2, 0]}>
-        <ArtPrint w={0.52} h={0.68} kind="sunset" palette="terracotta" seed={5} />
-      </group>
-      <group position={[-w + 0.4, 0, mid - 0.4]}>
-        <LeafyPlant scale={1.15} />
-      </group>
       <pointLight position={[0, height - 0.4, mid]} color="#ffe2b8" intensity={1.3} distance={5} decay={2} />
     </group>
   )
@@ -75,6 +62,9 @@ function Hallway() {
 export function Door() {
   const open = useUiStore((s) => s.doorOpen)
   const entered = useUiStore((s) => s.entered)
+  const transit = useUiStore((s) => s.transit)
+  const entranceHover = useUiStore((s) => s.entranceHover)
+  const setEntranceHover = useUiStore((s) => s.setEntranceHover)
   const enter = useUiStore((s) => s.enter)
   const leave = useUiStore((s) => s.leave)
   const leaf = useRef<THREE.Group>(null)
@@ -89,7 +79,7 @@ export function Door() {
   }, [])
 
   useFrame((_, dt) => {
-    angle.current = THREE.MathUtils.damp(angle.current, open ? 1 : 0, 3.2, dt)
+    angle.current = THREE.MathUtils.damp(angle.current, open ? 1 : 0, 4.8, dt)
     // a little overshoot feel: ease-out
     const a = angle.current
     if (leaf.current) leaf.current.rotation.y = -1.75 * a
@@ -98,6 +88,29 @@ export function Door() {
     if (lever.current) lever.current.rotation.z = -dip
     if (lever2.current) lever2.current.rotation.z = -dip
   })
+
+  const doorLeaf = (
+    <group ref={leaf} position={[-DOOR.width / 2 + 0.02, 0.01, 0.0]}>
+      <mesh geometry={leafGeo} userData={{ noShadow: true }}>
+        <meshPhysicalMaterial color={C.sage} roughness={0.5} clearcoat={0.3} clearcoatRoughness={0.45} />
+      </mesh>
+      {[0.28, 1.15, 2.0].map((y) => (
+        <group key={y} position={[-0.004, y, 0.02]}>
+          <mesh>
+            <cylinderGeometry args={[0.014, 0.014, 0.13, 14]} />
+            <Gold />
+          </mesh>
+          <mesh position={[0, 0.0, 0.0]}>
+            <cylinderGeometry args={[0.0165, 0.0165, 0.012, 14]} />
+            <Gold />
+          </mesh>
+        </group>
+      ))}
+      <Handle x={DOOR.width - 0.15} y={1.02} z={0.058} side={1} leverRef={lever} />
+      <Handle x={DOOR.width - 0.15} y={1.02} z={-0.018} side={-1} leverRef={lever2} />
+      {!entered && transit === 'none' && <DoorNote onHover={setEntranceHover} onOpen={enter} />}
+    </group>
+  )
 
   return (
     <group>
@@ -110,32 +123,17 @@ export function Door() {
       <Hallway />
 
       {/* the leaf */}
-      <Pressable action="door" icon={DoorIcon} onActivate={entered ? leave : enter} tagOffset={[0, DOOR.height + 0.25, 0.1]}>
-        <group ref={leaf} position={[-DOOR.width / 2 + 0.02, 0.01, 0.0]}>
-          <mesh geometry={leafGeo}>
-            <meshPhysicalMaterial color={C.sage} roughness={0.5} clearcoat={0.3} clearcoatRoughness={0.45} />
-          </mesh>
-          {/* three hinges on the hinge edge */}
-          {[0.28, 1.15, 2.0].map((y) => (
-            <group key={y} position={[-0.004, y, 0.02]}>
-              <mesh>
-                <cylinderGeometry args={[0.014, 0.014, 0.13, 14]} />
-                <Gold />
-              </mesh>
-              <mesh position={[0, 0.0, 0.0]}>
-                <cylinderGeometry args={[0.0165, 0.0165, 0.012, 14]} />
-                <Gold />
-              </mesh>
-            </group>
-          ))}
-          {/* lever handle with a round rose, same on both faces */}
-          <Handle x={DOOR.width - 0.15} y={1.02} z={0.058} side={1} leverRef={lever} />
-          <Handle x={DOOR.width - 0.15} y={1.02} z={-0.018} side={-1} leverRef={lever2} />
-        </group>
-      </Pressable>
+      {entered && transit === 'none'
+        ? <Pressable action="door" icon={DoorIcon} onActivate={leave} tagOffset={[0, DOOR.height + 0.25, 0.1]}>{doorLeaf}</Pressable>
+        : doorLeaf}
+      <DoorVine />
+      <WallLamp />
+      <FlowerPot position={[1.3, 0, -0.28]} />
+      {!entered && transit === 'none' && <NamePlate />}
+      <pointLight position={[0.48, 1.35, 0.34]} color="#ffca86" intensity={open ? 1.6 : 0} distance={3.5} decay={2} />
 
-      {/* doormat in front */}
-      <group position={[0, 0.012, 0.55]}>
+      {/* doormat outside the threshold */}
+      <group position={[0, 0.012, -0.58]}>
         <mesh>
           <boxGeometry args={[0.95, 0.022, 0.55]} />
           <Pastel color={C.sand} roughness={1} />
@@ -192,6 +190,135 @@ function Handle({ x, y, z, side, leverRef }: { x: number; y: number; z: number; 
           <meshBasicMaterial color="#2a1a20" />
         </mesh>
       </group>
+    </group>
+  )
+}
+
+function DoorVine() {
+  const branches = useMemo(() => [
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.66, 0.12, -0.065),
+      new THREE.Vector3(-0.63, 1.0, -0.065),
+      new THREE.Vector3(-0.64, 1.78, -0.065),
+      new THREE.Vector3(-0.55, 2.12, -0.065),
+      new THREE.Vector3(-0.38, 2.34, -0.065),
+      new THREE.Vector3(-0.2, 2.42, -0.065),
+    ], false, 'centripetal'),
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.66, 0.12, -0.065),
+      new THREE.Vector3(0.63, 1.0, -0.065),
+      new THREE.Vector3(0.64, 1.78, -0.065),
+      new THREE.Vector3(0.55, 2.12, -0.065),
+      new THREE.Vector3(0.38, 2.34, -0.065),
+      new THREE.Vector3(0.2, 2.42, -0.065),
+    ], false, 'centripetal'),
+  ], [])
+  const stems = useMemo(() => branches.map((branch) => new THREE.TubeGeometry(branch, 36, 0.008, 5, false)), [branches])
+  const leaves = [
+    [-0.64, 0.52, -0.3], [-0.62, 0.88, 0.25], [-0.65, 1.22, -0.3], [-0.62, 1.55, 0.25],
+    [-0.56, 1.91, -0.3], [-0.43, 2.17, 0.25], [-0.29, 2.34, -0.3],
+    [0.64, 0.52, 0.3], [0.62, 0.88, -0.25], [0.65, 1.22, 0.3], [0.62, 1.55, -0.25],
+    [0.56, 1.91, 0.3], [0.43, 2.17, -0.25], [0.29, 2.34, 0.3],
+  ]
+  const flowers = [
+    [-0.58, 2.02], [-0.45, 2.29], [-0.25, 2.4],
+    [0.58, 2.02], [0.45, 2.29], [0.25, 2.4],
+  ]
+  return (
+    <group>
+      {stems.map((geometry, index) => (
+        <mesh key={`stem-${index}`} geometry={geometry}>
+          <meshStandardMaterial color="#788b64" roughness={0.9} />
+        </mesh>
+      ))}
+      {leaves.map(([x, y, angle], index) => (
+        <mesh key={`leaf-${index}`} position={[x, y, -0.07]} rotation={[0, 0, angle]}>
+          <sphereGeometry args={[0.045, 10, 8]} />
+          <meshStandardMaterial color={index % 2 ? '#9aab7c' : '#82966b'} roughness={0.85} />
+        </mesh>
+      ))}
+      {flowers.map(([x, y], index) => (
+        <group key={`flower-${index}`} position={[x, y, -0.085]}>
+          {Array.from({ length: 5 }, (_, petal) => {
+            const angle = (petal / 5) * Math.PI * 2
+            return (
+              <mesh key={petal} position={[Math.cos(angle) * 0.022, Math.sin(angle) * 0.022, 0]}>
+                <sphereGeometry args={[0.018, 8, 8]} />
+                <meshStandardMaterial color="#d992a1" roughness={0.8} />
+              </mesh>
+            )
+          })}
+          <mesh>
+            <sphereGeometry args={[0.012, 8, 8]} />
+            <meshStandardMaterial color="#d2a75f" roughness={0.8} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+function WallLamp() {
+  return (
+    <group position={[-0.83, 1.76, -0.07]}>
+      <mesh>
+        <boxGeometry args={[0.14, 0.22, 0.045]} />
+        <meshStandardMaterial color="#8f704f" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 0, -0.07]}>
+        <boxGeometry args={[0.035, 0.035, 0.14]} />
+        <Gold />
+      </mesh>
+      <mesh position={[0, -0.015, -0.14]} rotation={[Math.PI, 0, 0]}>
+        <coneGeometry args={[0.1, 0.13, 16, 1, true]} />
+        <meshStandardMaterial color="#efd2a5" roughness={0.7} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, -0.07, -0.14]}>
+        <sphereGeometry args={[0.045, 12, 10]} />
+        <meshStandardMaterial color="#ffe0a8" emissive="#ffc76d" emissiveIntensity={0.7} />
+      </mesh>
+      <pointLight position={[0, -0.06, -0.2]} color="#ffd18a" intensity={0.55} distance={2.2} decay={2} />
+    </group>
+  )
+}
+
+function FlowerPot({ position }: { position: [number, number, number] }) {
+  const blooms = [
+    [-0.06, 0.37, 0.03],
+    [0.02, 0.43, -0.035],
+    [0.08, 0.35, 0.04],
+  ]
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.12, 0]}>
+        <cylinderGeometry args={[0.12, 0.085, 0.22, 18]} />
+        <meshStandardMaterial color="#b87961" roughness={0.92} />
+      </mesh>
+      <mesh position={[0, 0.235, 0]}>
+        <cylinderGeometry args={[0.125, 0.125, 0.025, 18]} />
+        <meshStandardMaterial color="#c58b70" roughness={0.9} />
+      </mesh>
+      {blooms.map(([x, y, z], index) => (
+        <group key={index} position={[x, y, z]}>
+          <mesh position={[0, -0.075, 0]} rotation={[0, 0, (index - 1) * 0.12]}>
+            <cylinderGeometry args={[0.004, 0.006, 0.17, 6]} />
+            <meshStandardMaterial color="#798b65" roughness={0.9} />
+          </mesh>
+          {Array.from({ length: 5 }, (_, petal) => {
+            const angle = (petal / 5) * Math.PI * 2
+            return (
+              <mesh key={petal} position={[Math.cos(angle) * 0.022, Math.sin(angle) * 0.022, 0]}>
+                <sphereGeometry args={[0.02, 8, 8]} />
+                <meshStandardMaterial color={index === 1 ? '#d8899b' : '#e5aab3'} roughness={0.85} />
+              </mesh>
+            )
+          })}
+          <mesh>
+            <sphereGeometry args={[0.011, 8, 8]} />
+            <meshStandardMaterial color="#d2a75f" roughness={0.85} />
+          </mesh>
+        </group>
+      ))}
     </group>
   )
 }
