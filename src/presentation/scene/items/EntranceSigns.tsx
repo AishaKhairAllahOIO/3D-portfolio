@@ -5,7 +5,7 @@ import { Flower } from '@phosphor-icons/react'
 /** The small card hanging on a nail on the door. */
 export function DoorNote({ onOpen, onHover }: { onOpen: () => void; onHover: (v: boolean) => void }) {
   return (
-    <Html center className="door-sign-anchor" position={[0.5, 1.6, -0.09]} zIndexRange={[19, 0]} style={{ direction: 'ltr' }}>
+    <Html center className="door-sign-anchor" position={[0, 1.62, -0.12]} zIndexRange={[19, 0]} style={{ direction: 'ltr' }}>
       <div className="door-note">
         <p>Come see what I've been building</p>
         <button type="button" onClick={onOpen}
@@ -35,7 +35,6 @@ export function NamePlate() {
           <p><b>Frontend Developer</b></p>
           {/* TODO: write your own two lines, and add your GitHub and LinkedIn links */}
           <p>I turn ideas into friendly, accessible interfaces.</p>
-          <p>React · TypeScript · Three.js</p>
           <button type="button" onClick={() => dialog.current?.close()}>Close</button>
         </div>
       </dialog>

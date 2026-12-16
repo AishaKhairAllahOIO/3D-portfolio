@@ -881,3 +881,10 @@ svg {
 .namecard::backdrop { background: rgba(74,47,56,.4); backdrop-filter: blur(4px); }
 @keyframes card-in { from { opacity: 0; transform: translateY(18px) scale(.9); } }
 .nameplate:focus-visible, .door-note button:focus-visible, .namecard button:focus-visible { outline: 3px solid #4a2f38; outline-offset: 3px; }
+
+/* entrance fix 2 */
+.namecard { width: min(250px, calc(100vw - 32px)); border-radius: 110px 110px 18px 18px; }
+.namecard > div { padding: 26px 18px 16px; }
+.namecard h2 { font-size: 19px; }
+.namecard p { margin: 8px 0; font-size: 12.5px; }
+.namecard button { padding: 7px; font-size: 12px; }
