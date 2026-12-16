@@ -2,9 +2,9 @@ import type { Icon } from '@phosphor-icons/react'
 import {
   Books,
   Briefcase,
-  CalendarDots,
   DeviceMobile,
   House,
+  Images,
   Laptop,
   PushPin,
   UserCircle,
@@ -24,6 +24,6 @@ export const SECTION_ICONS: Record<SectionId, Icon> = {
   about: UserCircle,
   experience: Briefcase,
   contact: DeviceMobile,
-  agenda: CalendarDots,
+  memory: Images,
   notes: PushPin,
 }

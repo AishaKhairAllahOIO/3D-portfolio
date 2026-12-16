@@ -13,7 +13,7 @@ const PANELS: Record<ContentSectionId, ComponentType> = {
   about: lazy(() => import('./panels/AboutPanel').then((m) => ({ default: m.AboutPanel }))),
   experience: lazy(() => import('./panels/ExperiencePanel').then((m) => ({ default: m.ExperiencePanel }))),
   contact: lazy(() => import('./panels/ContactPanel').then((m) => ({ default: m.ContactPanel }))),
-  agenda: lazy(() => import('./panels/AgendaPanel').then((m) => ({ default: m.AgendaPanel }))),
+  memory: lazy(() => import('./panels/MemoryPanel').then((m) => ({ default: m.MemoryPanel }))),
   notes: lazy(() => import('./panels/NotesPanel').then((m) => ({ default: m.NotesPanel }))),
 }
 
@@ -34,7 +34,7 @@ function PanelCard({ section, title, closeLabel, onClose }: { section: ContentSe
   const Icon = SECTION_ICONS[section]
   return (
     <motion.aside
-      className="panel"
+      className={section === 'memory' ? 'panel panel--memory' : 'panel'}
       aria-label={title}
       initial={{ opacity: 0, x: 48, scale: 0.97 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}

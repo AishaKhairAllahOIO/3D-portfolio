@@ -10,7 +10,7 @@ export function NavDock() {
   const section = useUiStore((s) => s.section)
   const select = useUiStore((s) => s.select)
   const { ui } = useLocale()
-  const activeSection = section === 'agenda' ? 'experience' : section
+  const activeSection = section
   const activeIndex = NAV_SECTION_IDS.indexOf(activeSection as (typeof NAV_SECTION_IDS)[number])
   const previous = activeIndex > 0 ? NAV_SECTION_IDS[activeIndex - 1] : undefined
   const next = activeIndex < NAV_SECTION_IDS.length - 1 ? NAV_SECTION_IDS[activeIndex + 1] : undefined

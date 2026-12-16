@@ -211,7 +211,7 @@ export function CameraRig() {
         e.preventDefault()
         const now = performance.now()
         if (now < wheel.current.lockUntil) return
-        const current = ui.section === 'agenda' ? 'experience' : ui.section
+        const current = ui.section
         const i = NAV_SECTION_IDS.indexOf(current as (typeof NAV_SECTION_IDS)[number])
         const next = NAV_SECTION_IDS[i + (k === 'arrowdown' ? 1 : -1)]
         if (!next) return
@@ -223,7 +223,7 @@ export function CameraRig() {
         const ui = useUiStore.getState()
         if (!ui.entered || ui.transit !== 'none') return
         e.preventDefault()
-        const current = ui.section === 'agenda' ? 'experience' : ui.section
+        const current = ui.section
         const index = NAV_SECTION_IDS.indexOf(current as (typeof NAV_SECTION_IDS)[number])
         const next = NAV_SECTION_IDS[index + (k === 'pagedown' ? 1 : -1)]
         if (next) ui.select(next)
@@ -281,7 +281,7 @@ export function CameraRig() {
       if (Math.abs(wheel.current.sum) < WHEEL_STEP) return
       const dir = wheel.current.sum > 0 ? 1 : -1
       wheel.current.sum = 0
-      const current = ui.section === 'agenda' ? 'experience' : ui.section
+      const current = ui.section
       const i = NAV_SECTION_IDS.indexOf(current as (typeof NAV_SECTION_IDS)[number])
       const next = NAV_SECTION_IDS[i + dir]
       if (!next) return

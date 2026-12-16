@@ -315,9 +315,9 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </Interactive>
       <StringLights from={[-3.7, 3.95, ROOM.z1 - 0.05]} to={[3.7, 3.95, ROOM.z1 - 0.05]} count={13} sag={0.3} />
 
-      {/* left wall: the agenda calendar near the window and a shelf above the reading corner */}
+      {/* left wall: the calendar opens the memory gallery */}
       <group position={[ROOM.x0 + 0.03, 2.3, -1.25]} rotation={[0, Math.PI / 2, 0]}>
-        <Interactive section="agenda" tagOffset={[0, 0.95, 0.2]}>
+        <Interactive section="memory" tagOffset={[0, 0.95, 0.2]}>
           <WallCalendar items={agenda} />
         </Interactive>
       </group>

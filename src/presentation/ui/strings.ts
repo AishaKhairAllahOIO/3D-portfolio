@@ -58,7 +58,7 @@ export const STRINGS: Record<Locale, Strings> = {
       about: 'عنّي',
       experience: 'الخبرات',
       contact: 'تواصل',
-      agenda: 'الأجندة',
+      memory: 'الذكريات',
       notes: 'جدار الملاحظات',
     },
     skillCategories: {
@@ -122,7 +122,7 @@ export const STRINGS: Record<Locale, Strings> = {
       about: 'About',
       experience: 'Experience',
       contact: 'Contact',
-      agenda: 'Agenda',
+      memory: 'Memory',
       notes: 'Notes wall',
     },
     skillCategories: {

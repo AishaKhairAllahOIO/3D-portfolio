@@ -13,8 +13,8 @@ const CAT_HEIGHT = 0.56
 const WALK_CLIP_SECONDS = 0.8
 const WALK_STRIDE_LENGTH = 0.52
 
-export const SEAT = new THREE.Vector3(-2.35, 0.625, 2.15)
-const SEAT_FLOOR = new THREE.Vector3(-2.35, 0, 2.15)
+export const SEAT = new THREE.Vector3(-2.65, 0, 1.25)
+const SEAT_FLOOR = new THREE.Vector3(-2.65, 0, 1.25)
 const SEAT_HEADING = 0.65
 const DOORSTEP = new THREE.Vector3(ROOM.x1 + 0.55, 0, DOOR_Z - 0.78)
 const ENTRY_PATH = [
