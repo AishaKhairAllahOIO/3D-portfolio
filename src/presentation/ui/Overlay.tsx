@@ -11,10 +11,9 @@ import { TopBar } from './TopBar'
 export function Overlay() {
   const entered = useUiStore((s) => s.entered)
   const walking = useUiStore((s) => s.transit !== 'none')
-  const section = useUiStore((s) => s.section)
   const select = useUiStore((s) => s.select)
   const theme = useUiStore((s) => s.theme)
-  const { ui, locale, dir } = useLocale()
+  const { locale, dir } = useLocale()
 
   // keep <html> in sync with the language and the theme
   useEffect(() => {
