@@ -96,17 +96,17 @@ export function NotesWall() {
       </RoundedBox>
 
       {/* a sign above it */}
-      <group position={[0, NOTES_BOARD.h / 2 + 0.34, 0.03]}>
-        <RoundedBox args={[2.8, 0.4, 0.04]} radius={0.04} smoothness={4}>
+      <group position={[0, NOTES_BOARD.h / 2 + 0.16, 0.03]}>
+        <RoundedBox args={[2.8, 0.32, 0.04]} radius={0.04} smoothness={4}>
           <Gold />
         </RoundedBox>
         <mesh position={[0, 0, 0.022]}>
-          <planeGeometry args={[2.68, 0.3]} />
+          <planeGeometry args={[2.68, 0.24]} />
           <meshStandardMaterial map={sign.texture} roughness={0.9} emissive="#ffffff" emissiveMap={sign.texture} emissiveIntensity={0.5} />
         </mesh>
         {[-0.8, 0.8].map((x) => (
-          <mesh key={x} position={[x, 0.3, -0.005]}>
-            <cylinderGeometry args={[0.004, 0.004, 0.2, 6]} />
+          <mesh key={x} position={[x, 0.2, -0.005]}>
+            <cylinderGeometry args={[0.004, 0.004, 0.08, 6]} />
             <Pastel color={C.charcoal} />
           </mesh>
         ))}

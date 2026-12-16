@@ -23,7 +23,7 @@ export function SkillsPanel() {
                   key={s.id}
                   className="book"
                   style={{ ['--h' as string]: `${70 + s.level * 20}px`, ['--c' as string]: color }}
-                  title={`${s.name} · ${ui.level} ${s.level}/5`}
+                  title={s.name}
                   initial={{ opacity: 0, y: 24, rotate: -4 }}
                   animate={{ opacity: 1, y: 0, rotate: 0 }}
                   transition={{ type: 'spring', stiffness: 220, damping: 20, delay: g * 0.08 + index * 0.03 }}

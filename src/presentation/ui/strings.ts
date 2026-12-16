@@ -16,6 +16,8 @@ interface Strings {
   shelfLegend: string
   contactIntro: string
   noProjects: string
+  viewCv: string
+  downloadCv: string
   notes: NotesStrings
   agenda: AgendaStrings
   actions: Record<ActionId, string>
@@ -75,9 +77,11 @@ export const STRINGS: Record<Locale, Strings> = {
     leave: 'خروج',
     language: 'English',
     level: 'المستوى',
-    shelfLegend: 'كل كتاب مهارة، وطوله يدل على مستوى الإتقان',
+    shelfLegend: 'كل كتاب يمثّل مهارة مذكورة في السيرة الذاتية',
     contactIntro: 'يسعدني تواصلكم معي',
     noProjects: 'لا يوجد مشاريع بعد',
+    viewCv: 'عرض السيرة الذاتية',
+    downloadCv: 'تحميل السيرة الذاتية',
     agenda: {
       upcoming: 'المواعيد القادمة',
       none: 'ما في مواعيد قريبة',
@@ -137,9 +141,11 @@ export const STRINGS: Record<Locale, Strings> = {
     leave: 'Leave',
     language: 'العربية',
     level: 'Level',
-    shelfLegend: 'Each book is a skill. The taller it is, the stronger the skill.',
+    shelfLegend: 'Each book represents a skill listed on the CV.',
     contactIntro: "I'd love to hear from you",
     noProjects: 'No projects yet',
+    viewCv: 'View CV',
+    downloadCv: 'Download CV',
     agenda: {
       upcoming: 'Coming up',
       none: 'Nothing planned soon',

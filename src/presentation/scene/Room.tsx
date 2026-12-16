@@ -10,8 +10,7 @@ import { DOOR_Z, ROOM } from './layout'
 import { SunPatch } from './items/SunPatch'
 import { Desk } from './items/Desk'
 import { Laptop } from './items/Laptop'
-import { Magazines } from './items/Magazines'
-import { Phone } from './items/Phone'
+import { CVSheet } from './items/CVSheet'
 import { BookShelf } from './items/BookShelf'
 import { Mug } from './items/Mug'
 import { Candle } from './items/Candle'
@@ -35,7 +34,7 @@ import { StringLights } from './items/StringLights'
 import { NotesWall } from './items/NotesWall'
 import { ExperienceWall } from './items/ExperienceWall'
 import { WallCalendar } from './items/WallCalendar'
-import { ArtPrint } from './items/ArtPrint'
+import { ProfileBoard } from './items/ArtPrint'
 import { DeskExtras } from './items/DeskExtras'
 import { DeskLamp } from './items/DeskLamp'
 import { DigitalClock } from './items/DigitalClock'
@@ -233,14 +232,8 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
         <Laptop />
       </Interactive>
       <group position={[1.15, 1, -1.6]}>
-        <Magazines />
+        <CVSheet />
       </group>
-      <Interactive section="contact" position={[1.58, 1, -1.5]} tagOffset={[0, 0.3, 0]}>
-        <group rotation={[0, -0.35, 0]}>
-          <Phone />
-        </group>
-      </Interactive>
-
       <group position={[-1.5, 1, -2.2]}>
         <Mug />
       </group>
@@ -263,7 +256,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </Interactive>
 
       {/* left of the desk */}
-      <group position={[-2.75, 1.08, -2.5]}>
+      <group position={[-2.75, 1.2, -2.5]}>
         <ArchMirror />
       </group>
       <group position={[-3.45, 0, -1.9]}>
@@ -271,13 +264,13 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </group>
 
       {/* right of the desk: the agenda calendar, neon heart, lamp */}
-      <Interactive section="agenda" position={[2.65, 2.2, -2.57]} tagOffset={[0, 0.95, 0.2]}>
-        <WallCalendar items={agenda} />
-      </Interactive>
+      <group position={[2.65, 2.2, -2.57]}>
+        <ProfileBoard w={0.8} h={1.05} />
+      </group>
       <group position={[2.65, 3.3, -2.57]}>
         <NeonHeart />
       </group>
-      <group position={[3.7, 0, 0.75]}>
+      <group position={[ROOM.x1 - 0.45, 0, ROOM.z0 + 0.45]}>
         <FloorLamp />
       </group>
       <StringLights from={[-3.7, 3.95, ROOM.z0 + 0.05]} to={[-0.6, 3.95, ROOM.z0 + 0.05]} count={9} sag={0.28} />
@@ -314,17 +307,19 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </group>
 
       {/* front wall split between guest notes and experience */}
-      <Interactive section="notes" position={[-1.95, 2.12, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.95, 0.3]}>
+      <Interactive section="notes" position={[-1.95, 2.5, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.95, 0.3]}>
         <NotesWall />
       </Interactive>
-      <Interactive section="experience" position={[1.95, 2.12, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.95, 0.3]}>
+      <Interactive section="experience" position={[1.95, 2.5, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.95, 0.3]}>
         <ExperienceWall experiences={experience} />
       </Interactive>
       <StringLights from={[-3.7, 3.95, ROOM.z1 - 0.05]} to={[3.7, 3.95, ROOM.z1 - 0.05]} count={13} sag={0.3} />
 
-      {/* left wall: a macrame hanging, a shelf with prints above the reading corner */}
+      {/* left wall: the agenda calendar near the window and a shelf above the reading corner */}
       <group position={[ROOM.x0 + 0.03, 2.3, -1.25]} rotation={[0, Math.PI / 2, 0]}>
-        <ArtPrint w={0.8} h={1.05} kind="abstract" palette="lilac" seed={11} />
+        <Interactive section="agenda" tagOffset={[0, 0.95, 0.2]}>
+          <WallCalendar items={agenda} />
+        </Interactive>
       </group>
       <group position={[ROOM.x0 + 0.03, 1.75, 2.45]} rotation={[0, Math.PI / 2, 0]}>
         <FloatingShelf />
@@ -337,7 +332,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </group>
 
       {/* right wall: a clock over the door and hooks for a bag and a scarf */}
-      <group position={[ROOM.x1 - 0.02, 3.05, DOOR_Z]} rotation={[0, -Math.PI / 2, 0]}>
+      <group position={[ROOM.x1 - 0.02, 2.8, DOOR_Z]} rotation={[0, -Math.PI / 2, 0]}>
         <DigitalClock />
       </group>
       <group position={[ROOM.x1 - 0.02, 1.75, 3.2]} rotation={[0, -Math.PI / 2, 0]}>

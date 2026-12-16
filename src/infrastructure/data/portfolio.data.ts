@@ -1,17 +1,18 @@
-import type { Portfolio } from '@/domain'
+import type { Portfolio, SkillCategory } from '@/domain'
+
+const cvSkill = (id: string, name: string, category: SkillCategory) => ({ id, name, category, level: 3 as const })
 
 /**
- * هذا هو الملف الوحيد اللي بتعبّي فيه بياناتك.
- * Everything below is placeholder text. Replace it with your own.
- * Each text has an Arabic (ar) and an English (en) version.
+ * Portfolio details transcribed from Aisha's CV.
+ * Each localized text has an Arabic (ar) and an English (en) version.
  */
 export const portfolioData: Portfolio = {
   profile: {
     name: { ar: 'عائشة خيرالله', en: 'Aisha Khairallah' },
     role: { ar: 'مطوّرة واجهات أمامية', en: 'Frontend Developer' },
     tagline: {
-      ar: 'أبني تجارب ويب أنيقة وتفاعلية',
-      en: 'I build elegant, interactive web experiences',
+      ar: 'أطوّر تطبيقات ويب وموبايل متجاوبة باستخدام React وTypeScript وFlutter.',
+      en: 'I build responsive web and mobile applications with React, TypeScript, and Flutter.',
     },
     location: { ar: 'دمشق، سوريا', en: 'Damascus, Syria' },
   },
@@ -19,123 +20,103 @@ export const portfolioData: Portfolio = {
   about: {
     paragraphs: [
       {
-        ar: 'أهلاً! أنا مطوّرة مهتمة بالتفاصيل الصغيرة اللي بتخلّي الموقع حلو ومريح. هون اكتبي نبذة قصيرة عنك.',
-        en: 'Hi! I care about the small details that make a website feel good. Write a short intro about yourself here.',
+        ar: 'أنا طالبة هندسة ذكاء اصطناعي ومطوّرة واجهات أمامية، لدي خبرة في بناء تطبيقات ويب وموبايل متجاوبة باستخدام React وTypeScript وJavaScript وHTML وCSS وFlutter.',
+        en: 'I am an Artificial Intelligence Engineering student and Frontend Developer with experience building responsive web and mobile applications using React, TypeScript, JavaScript, HTML, CSS, and Flutter.',
       },
       {
-        ar: 'بحب أتعلم أشياء جديدة، وهلأ عم بتعلّم 3D على الويب.',
-        en: "I love learning new things, and right now I'm exploring 3D on the web.",
+        ar: 'أعمل على تكامل REST APIs وإدارة الحالة وClean Architecture، وأتعاون باستخدام Git وGitHub.',
+        en: 'I work with REST API integration, state management, and Clean Architecture, and collaborate using Git and GitHub.',
       },
     ],
     highlights: [
-      { id: 'h1', icon: 'graduation', text: { ar: 'طالبة هندسة معلوماتية', en: 'Informatics engineering student' } },
-      { id: 'h2', icon: 'coffee', text: { ar: 'بشرب قهوة أكتر من اللازم', en: 'Drinks too much coffee' } },
-      { id: 'h3', icon: 'flower', text: { ar: 'بحب الألوان الهادئة', en: 'Loves soft, calm colours' } },
+      { id: 'h1', icon: 'graduation', text: { ar: 'بكالوريوس تقنية المعلومات - الذكاء الاصطناعي، جامعة دمشق (2022 - متوقع 2028)', en: 'B.E. in Information Technology - Artificial Intelligence, Damascus University (2022 - Expected 2028)' } },
+      { id: 'h2', icon: 'code', text: { ar: 'تدريب عملي في تطوير الواجهات الأمامية لمدة 120 ساعة', en: '120 hours of practical Frontend Development training' } },
+      { id: 'h3', icon: 'book', text: { ar: 'العربية: اللغة الأم | الإنجليزية: متوسطة', en: 'Arabic: Native | English: Intermediate' } },
     ],
   },
 
   projects: [
     {
-      id: 'p1',
-      title: { ar: 'مشروع تجريبي ١', en: 'Sample project 1' },
+      id: 'school-management',
+      title: { ar: 'نظام إدارة المدارس', en: 'School Management System' },
       summary: {
-        ar: 'وصف قصير للمشروع: شو بيعمل ولمين.',
-        en: 'A short description: what it does and who it is for.',
+        ar: 'واجهة إدارية مبنية بمعمارية تعتمد على الميزات ومتكاملة مع Laravel REST API، تشمل المصادقة برمز OTP ولوحات حسب الدور والتحليلات واستيراد وتصدير PDF وExcel وإشعارات Firebase ودعم العربية والإنجليزية باتجاهي RTL وLTR.',
+        en: 'Feature-based administrative frontend integrated with a Laravel REST API, including OTP authentication, role-based dashboards, analytics, PDF/Excel import and export, Firebase notifications, and Arabic/English RTL/LTR support.',
       },
-      tags: ['React', 'TypeScript'],
-      year: '2026',
+      tags: ['React 19', 'TypeScript', 'TanStack Query', 'Zustand', 'Tailwind CSS 4', 'Radix UI', 'Axios'],
       accent: 'pink',
-      links: [
-        { label: { ar: 'معاينة', en: 'Live demo' }, href: 'https://example.com' },
-        { label: { ar: 'الكود', en: 'Source' }, href: 'https://github.com' },
-      ],
+      links: [],
     },
     {
-      id: 'p2',
-      title: { ar: 'مشروع تجريبي ٢', en: 'Sample project 2' },
+      id: 'kanz-tools',
+      title: { ar: 'كنز تولز', en: 'Kanz Tools' },
       summary: {
-        ar: 'وصف قصير للمشروع الثاني.',
-        en: 'A short description of the second project.',
+        ar: 'تطبيق عميل عربي باتجاه RTL متصل بـ NestJS API، يتضمن تصفية المنتجات وسلة بالسحب والإفلات ومناطق التوصيل وتتبع الطلبات ومفضلات وسير عمل لمقدمي الأدوات.',
+        en: 'Arabic-first RTL client connected to a NestJS API, with catalog filtering, a drag-and-drop cart, delivery zones, order tracking, favorites, and a provider workflow.',
       },
-      tags: ['Three.js', 'Blender'],
-      year: '2026',
+      tags: ['React 19', 'TypeScript', 'TanStack Query', 'Zustand', 'React Hook Form', 'Zod', 'i18next', 'Leaflet'],
       accent: 'lavender',
-      links: [{ label: { ar: 'معاينة', en: 'Live demo' }, href: 'https://example.com' }],
+      links: [],
     },
     {
-      id: 'p3',
-      title: { ar: 'مشروع تجريبي ٣', en: 'Sample project 3' },
+      id: 'kanbot',
+      title: { ar: 'كانبوت', en: 'Kanbot' },
       summary: {
-        ar: 'وصف قصير للمشروع الثالث.',
-        en: 'A short description of the third project.',
+        ar: 'عميل لإدارة المهام والسبرنتات مع لوحة Kanban ورسوم التقدم وإجراءات جماعية ومؤقت Pomodoro ومساعد ذكاء اصطناعي لإنشاء المهام وتقدير الجهد.',
+        en: 'Sprint and task management client with a Kanban board, burndown charts, bulk actions, a Pomodoro timer, and an AI teammate for task generation and effort estimation.',
       },
-      tags: ['Zustand', 'Vite'],
-      year: '2025',
+      tags: ['React 19', 'TypeScript', 'TanStack Query', 'Zustand', 'Tailwind CSS', 'Radix UI', 'React Markdown'],
       accent: 'mint',
-      links: [{ label: { ar: 'الكود', en: 'Source' }, href: 'https://github.com' }],
+      links: [],
+    },
+    {
+      id: 'sakan-go',
+      title: { ar: 'سكن جو', en: 'Sakan Go' },
+      summary: {
+        ar: 'تطبيق Flutter متعدد المنصات ولوحة إدارة لتأجير العقارات والشقق، مع التحقق من الهوية وإجراءات عرض العقار وحجزه وإدارة الحالة باستخدام BLoC.',
+        en: 'Cross-platform Flutter application and admin dashboard for property and apartment rentals, with identity verification, property listing and booking workflows, and BLoC state management.',
+      },
+      tags: ['Flutter', 'Dart', 'BLoC', 'Laravel REST API', 'Clean Architecture'],
+      accent: 'peach',
+      links: [],
     },
   ],
 
-  // placeholder skills: replace the names and levels (1 to 5) with yours. Each category becomes one shelf.
   skills: [
-    { id: 's1', name: 'React', category: 'frontend', level: 4 },
-    { id: 's2', name: 'TypeScript', category: 'frontend', level: 3 },
-    { id: 's3', name: 'CSS / MUI', category: 'frontend', level: 4 },
-    { id: 's10', name: 'JavaScript', category: 'frontend', level: 4 },
-    { id: 's11', name: 'HTML', category: 'frontend', level: 5 },
-    { id: 's12', name: 'Next.js', category: 'frontend', level: 2 },
-    { id: 's13', name: 'Tailwind', category: 'frontend', level: 3 },
-    { id: 's14', name: 'Vite', category: 'frontend', level: 3 },
-    { id: 's4', name: 'Three.js', category: 'three', level: 2 },
-    { id: 's5', name: 'React Three Fiber', category: 'three', level: 2 },
-    { id: 's6', name: 'Blender', category: 'three', level: 1 },
-    { id: 's15', name: 'GLSL', category: 'three', level: 1 },
-    { id: 's16', name: 'GSAP', category: 'three', level: 2 },
-    { id: 's17', name: 'glTF', category: 'three', level: 2 },
-    { id: 's7', name: 'Figma', category: 'design', level: 3 },
-    { id: 's18', name: 'UI / UX', category: 'design', level: 3 },
-    { id: 's19', name: 'Photoshop', category: 'design', level: 2 },
-    { id: 's20', name: 'Canva', category: 'design', level: 4 },
-    { id: 's21', name: 'Typography', category: 'design', level: 3 },
-    { id: 's8', name: 'Git & GitHub', category: 'tools', level: 3 },
-    { id: 's9', name: 'Zustand', category: 'tools', level: 3 },
-    { id: 's22', name: 'npm', category: 'tools', level: 3 },
-    { id: 's23', name: 'VS Code', category: 'tools', level: 4 },
-    { id: 's24', name: 'REST APIs', category: 'tools', level: 3 },
-    { id: 's25', name: 'Vercel', category: 'tools', level: 2 },
+    ...[
+      ['f1', 'React 19', 'frontend'], ['f2', 'TypeScript', 'frontend'], ['f3', 'JavaScript', 'frontend'],
+      ['f4', 'HTML5', 'frontend'], ['f5', 'CSS3', 'frontend'], ['f6', 'Tailwind CSS', 'frontend'],
+      ['f7', 'Radix UI', 'frontend'], ['f8', 'shadcn/ui', 'frontend'], ['f9', 'MUI', 'frontend'],
+      ['f10', 'Lucide Icons', 'frontend'], ['f11', 'React Router', 'frontend'], ['f12', 'React Hook Form', 'frontend'],
+      ['f13', 'Zod', 'frontend'], ['f14', 'Axios', 'frontend'], ['f15', 'Vite', 'frontend'],
+      ['f16', 'i18next', 'frontend'], ['f17', 'Framer Motion', 'frontend'],
+      ['t1', 'Three.js', 'three'], ['d1', 'Figma', 'design'],
+      ['o1', 'TanStack Query', 'tools'], ['o2', 'Zustand', 'tools'], ['o3', 'TanStack Table', 'tools'],
+      ['o4', 'Recharts', 'tools'], ['o5', 'Leaflet', 'tools'], ['o6', 'Firebase Cloud Messaging', 'tools'],
+      ['o7', 'jsPDF', 'tools'], ['o8', 'OpenCV', 'tools'], ['o9', 'Flutter', 'tools'], ['o10', 'Dart', 'tools'],
+      ['o11', 'BLoC', 'tools'], ['o12', 'RESTful APIs', 'tools'], ['o13', 'JWT & OTP', 'tools'],
+      ['o14', 'Feature-Based Architecture', 'tools'], ['o15', 'Clean Architecture', 'tools'], ['o16', 'SOLID', 'tools'],
+      ['o17', 'OOP', 'tools'], ['o18', 'Python', 'tools'], ['o19', 'C++', 'tools'], ['o20', 'Java', 'tools'],
+      ['o21', 'PHP', 'tools'], ['o22', 'Problem Solving', 'tools'], ['o23', 'Git', 'tools'], ['o24', 'GitHub', 'tools'],
+      ['o25', 'Postman', 'tools'], ['o26', 'Swagger', 'tools'], ['o27', 'Chrome DevTools', 'tools'],
+      ['o28', 'Agile', 'tools'], ['o29', 'Scrum', 'tools'],
+    ].map(([id, name, category]) => cvSkill(id, name, category as SkillCategory)),
   ],
 
   experience: [
     {
-      id: 'e1',
-      role: { ar: 'متدرّبة Frontend', en: 'Frontend trainee' },
-      organization: { ar: 'اسم الجهة', en: 'Organization name' },
-      period: '2026',
+      id: 'sanad-trainee',
+      role: { ar: 'متدرّبة تطوير واجهات أمامية', en: 'Frontend Developer Trainee' },
+      organization: { ar: 'سند للشباب - مركز المستقلين', en: 'Sanad Youth - Freelancers Hub' },
+      period: 'Sep 13 - Dec 10, 2026',
       description: {
-        ar: 'شو تعلّمتي وشو عملتي خلال التدريب.',
-        en: 'What you learned and built during the training.',
-      },
-    },
-    {
-      id: 'e2',
-      role: { ar: 'مشروع جامعي', en: 'University project' },
-      organization: { ar: 'جامعة دمشق', en: 'Damascus University' },
-      period: '2025',
-      description: {
-        ar: 'وصف قصير للتجربة.',
-        en: 'A short description of the experience.',
+        ar: 'أنهيت 120 ساعة من التدريب العملي على تطوير الواجهات بالشراكة مع صندوق عبد العزيز الغرير لتعليم اللاجئين وGlocalShift. تعاونت على Kanz Tools وتوليت وحدة المستخدم، كما بنيت Kanbot بشكل مستقل.',
+        en: 'Completed 120 hours of practical Frontend Development training in partnership with the Abdul Aziz Al Ghurair Refugee Education Fund and GlocalShift. Led the User-facing module for Kanz Tools and independently built Kanbot.',
       },
     },
   ],
 
-  // Replace these with your own dates (YYYY-MM-DD). kind: event | course | deadline | available
-  agenda: [
-    { id: 'a1', date: '2026-12-20', kind: 'event', title: { ar: 'موعد تجريبي', en: 'Sample event' }, note: { ar: 'وصف قصير للموعد.', en: 'A short note about it.' } },
-    { id: 'a2', date: '2026-12-28', kind: 'course', title: { ar: 'بداية دورة جديدة', en: 'New course starts' } },
-    { id: 'a3', date: '2027-01-05', kind: 'deadline', title: { ar: 'تسليم مشروع', en: 'Project deadline' }, note: { ar: 'آخر موعد للتسليم.', en: 'Final hand-in.' } },
-    { id: 'a4', date: '2027-01-12', kind: 'available', title: { ar: 'متاحة للتواصل', en: 'Open for chats' }, note: { ar: 'بقدر ألتقي أو أرد على الأفكار.', en: 'Happy to meet or talk ideas.' } },
-    { id: 'a5', date: '2027-01-24', kind: 'event', title: { ar: 'ورشة عمل', en: 'Workshop' } },
-  ],
+  agenda: [],
 
   contacts: [
     { id: 'c1', kind: 'email', label: 'Email', href: 'mailto:aishakhairallah262005@gmail.com' },

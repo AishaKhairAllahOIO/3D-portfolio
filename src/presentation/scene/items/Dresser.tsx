@@ -6,6 +6,7 @@ import { MathUtils, type Group } from 'three'
 import { Gold, Pastel } from '../Pastel'
 import { C } from '../palette'
 import { Pressable } from '../Pressable'
+import { Interactive } from '../Interactive'
 import { RetroPhone } from './RetroPhone'
 import { CozyDrawer, JewelleryDrawer, MemoryDrawer } from './DrawerContents'
 
@@ -101,10 +102,9 @@ export function Dresser() {
         <CozyDrawer />
       </Drawer>
 
-      {/* retro phone on top — the Interactive wrapper lives in Room.tsx */}
-      <group position={[0, H + 0.04, 0]}>
+      <Interactive section="contact" position={[0, H + 0.04, 0]} tagOffset={[0, 0.42, 0.16]}>
         <RetroPhone scale={1.0} />
-      </group>
+      </Interactive>
     </group>
   )
 }
