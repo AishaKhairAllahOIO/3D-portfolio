@@ -3,7 +3,15 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { SECTION_IDS } from '@/domain'
 import { useUiStore } from '../state/uiStore'
-import { CAMERA_VIEWS, DOORWAY_VIEW, HALLWAY_VIEW, type CameraView } from './cameraViews'
+import {
+  CAMERA_VIEWS,
+  DOOR_ENTRY_SECONDS,
+  DOOR_EXIT_SECONDS,
+  ENTRY_HOP_SECONDS,
+  DOORWAY_VIEW,
+  HALLWAY_VIEW,
+  type CameraView,
+} from './cameraViews'
 import { keepInside } from './walkArea'
 import { dragState } from './dragState'
 
@@ -86,7 +94,8 @@ const WHEEL_STEP = 70 // wheel distance that counts as one step
 /**
  * A first-person camera: you stand inside the room.
  *  - drag (mouse or finger) to look around, all the way round;
- *  - W A S D or the arrow keys to walk (Shift to hurry, Q / E to go lower / higher);
+ *  - W A S D to walk (Shift to hurry, Q / E to go lower / higher);
+ *  - Up / Down to browse sections; Left / Right to turn;
  *  - the mouse wheel steps through the sections, one by one, in order;
  *  - the section buttons glide the camera to a nice view; any movement of your own takes over again.
  * Everything is eased, so starting and stopping always feels soft.
@@ -109,6 +118,19 @@ export function CameraRig() {
   const skipFly = useRef(false)
 
   useEffect(() => {
+    if (transit === 'skipping') {
+      const view = fitToScreen(CAMERA_VIEWS.home, true)
+      pos.current.set(...view.position)
+      tpos.current.copy(pos.current)
+      look.current = lookAngles(view)
+      tlook.current = { ...look.current }
+      route.current = null
+      vel.current.set(0, 0, 0)
+      camera.position.copy(pos.current)
+      camera.rotation.set(look.current.pitch, look.current.yaw, 0, 'YXZ')
+      useUiStore.getState().finishTransit()
+      return
+    }
     if (entered || transit !== 'none') return
     pos.current.set(...HALLWAY_VIEW.position)
     tpos.current.copy(pos.current)
@@ -137,10 +159,22 @@ export function CameraRig() {
     if (transit === 'none') return
     vel.current.set(0, 0, 0)
     const from = { pos: pos.current.clone(), ...look.current }
-    const r =
-      transit === 'entering'
-        ? makeRoute(from, [DOORWAY_VIEW, fitToScreen(CAMERA_VIEWS.home, true)], 1.0, 4.6)
-        : makeRoute(from, [DOORWAY_VIEW, HALLWAY_VIEW], 0.7, 3.8)
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let r: Route
+    if (transit === 'entering' && reducedMotion) {
+      const view = fitToScreen(CAMERA_VIEWS.home, true)
+      pos.current.set(...view.position)
+      tpos.current.copy(pos.current)
+      look.current = lookAngles(view)
+      tlook.current = { ...look.current }
+      camera.position.copy(pos.current)
+      camera.rotation.set(look.current.pitch, look.current.yaw, 0, 'YXZ')
+      r = makeRoute({ pos: pos.current.clone(), ...look.current }, [view], 2.25, 0.05)
+    } else {
+      r = transit === 'entering'
+        ? makeRoute(from, [DOORWAY_VIEW, fitToScreen(CAMERA_VIEWS.home, true)], 0.1, DOOR_ENTRY_SECONDS + ENTRY_HOP_SECONDS)
+        : makeRoute(from, [DOORWAY_VIEW, HALLWAY_VIEW], 0.7, DOOR_EXIT_SECONDS)
+    }
     r.door = true
     route.current = r
   }, [transit])
@@ -168,6 +202,19 @@ export function CameraRig() {
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const k = e.key.toLowerCase()
+      if (k === 'arrowdown' || k === 'arrowup') {
+        const ui = useUiStore.getState()
+        if (!ui.entered || ui.transit !== 'none') return
+        e.preventDefault()
+        const now = performance.now()
+        if (now < wheel.current.lockUntil) return
+        const i = SECTION_IDS.indexOf(ui.section)
+        const next = SECTION_IDS[i + (k === 'arrowdown' ? 1 : -1)]
+        if (!next) return
+        wheel.current.lockUntil = now + 900
+        ui.select(next)
+        return
+      }
       if (k === 'pagedown' || k === 'pageup') {
         const ui = useUiStore.getState()
         if (!ui.entered || ui.transit !== 'none') return
@@ -176,7 +223,7 @@ export function CameraRig() {
         if (next) ui.select(next)
         return
       }
-      if (['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
+      if (['w', 'a', 's', 'd', 'q', 'e', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
         if (k.startsWith('arrow')) e.preventDefault()
         if (k !== 'shift' && !takeOver()) return
         keys.current.add(k)
@@ -253,17 +300,19 @@ export function CameraRig() {
     }
   }, [gl, camera])
 
-  // a wider lens on tall phone screens, so the room still fits
+  // The door needs extra room in the intro; tall screens keep a wider lens afterward too.
   useEffect(() => {
     const apply = () => {
       const cam = camera as THREE.PerspectiveCamera
-      cam.fov = window.innerWidth / window.innerHeight < 1.2 ? 78 : 58
+      const tall = window.innerWidth / window.innerHeight < 1.2
+      const intro = !entered || transit === 'entering'
+      cam.fov = tall ? (intro ? 84 : 78) : (intro ? 70 : 58)
       cam.updateProjectionMatrix()
     }
     apply()
     window.addEventListener('resize', apply)
     return () => window.removeEventListener('resize', apply)
-  }, [camera])
+  }, [camera, entered, transit])
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
@@ -305,7 +354,7 @@ export function CameraRig() {
     if (turn) T.yaw += turn * 1.7 * dt
 
     // walking: keys give a wish, the wish eases into a speed
-    const fwd = (K.has('w') || K.has('arrowup') ? 1 : 0) - (K.has('s') || K.has('arrowdown') ? 1 : 0)
+    const fwd = (K.has('w') ? 1 : 0) - (K.has('s') ? 1 : 0)
     const side = (K.has('d') ? 1 : 0) - (K.has('a') ? 1 : 0)
     const up = (K.has('e') ? 1 : 0) - (K.has('q') ? 1 : 0)
     const speed = K.has('shift') ? RUN : WALK
