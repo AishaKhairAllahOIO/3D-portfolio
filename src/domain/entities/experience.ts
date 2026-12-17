@@ -5,5 +5,6 @@ export interface ExperienceItem {
   readonly role: LocalizedText
   readonly organization: LocalizedText
   readonly period: string
+  readonly hours: number
   readonly description: LocalizedText
 }

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320" role="img" aria-label="Graduation Cap Logo">
+  <g fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    
+    <polygon points="200,72 320,126 200,180 80,126" />
+
+    
+    <path d="M 132 152 L 132 212 C 132 238 268 238 268 212 L 268 152" />
+
+    
+    <path d="M 132 162 C 165 162 200 185 200 229" />
+    <path d="M 268 162 C 235 162 200 185 200 229" />
+
+    
+    <path d="M 200 126 L 288 152 L 288 210" stroke-width="9" />
+  </g>
+
+  
+  <ellipse cx="200" cy="126" rx="18" ry="10" fill="#6D28D9" />
+
+  
+  <circle cx="288" cy="212" r="10" fill="#6D28D9" />
+  <path d="M 281 220 L 276 266 C 284 270 292 270 300 266 L 295 220 Z" fill="#6D28D9" />
+</svg>

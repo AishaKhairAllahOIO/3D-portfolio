@@ -1,9 +1,9 @@
-import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, FilePdfIcon, ImageIcon, PlayIcon } from '@phosphor-icons/react'
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, FilePdfIcon, ImageIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Project } from '@/domain'
 import { useLocale } from '../../hooks/useLocale'
-import { ACCENT_HEX } from '../../scene/palette'
+import { PROJECT_ACCENT_HEX } from '../../scene/palette'
 import { PROJECT_CASE_STUDIES } from './projectCaseStudies'
 
 interface Props {
@@ -16,27 +16,25 @@ const COPY = {
     back: 'العودة إلى المشاريع',
     overview: 'عن المشروع',
     approach: 'التنفيذ',
-    features: 'الميزات والنطاق',
-    gallery: 'معرض صور المشروع',
-    video: 'فيديو توضيحي',
-    videoHint: 'ضع ملف demo.mp4 في مجلد المشروع',
+    features: 'نطاق المشروع والميزات',
+    gallery: 'لقطات من المشروع',
     requirements: 'ملف المتطلبات',
     requirementsOpen: 'فتح الملف',
     requirementsDownload: 'تنزيل PDF',
     galleryImage: 'لقطة من واجهة المشروع',
+    openDemo: 'فتح العرض المباشر',
   },
   en: {
     back: 'Back to projects',
     overview: 'About the project',
     approach: 'Implementation',
-    features: 'Features and scope',
-    gallery: 'Project gallery',
-    video: 'Demo video',
-    videoHint: 'Place demo.mp4 inside the project folder',
+    features: 'Project scope and features',
+    gallery: 'Project previews',
     requirements: 'Requirements document',
     requirementsOpen: 'Open document',
     requirementsDownload: 'Download PDF',
     galleryImage: 'Project interface preview',
+    openDemo: 'Open live demo',
   },
 } as const
 
@@ -57,30 +55,22 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
 
   const galleryBase = `${import.meta.env.BASE_URL}projects/${study.folder ?? project.id}/`
   const galleryLimit = study.galleryLimit ?? 30
-  const imageFiles = Array.from({ length: galleryLimit }, (_, index) => `${index + 1}.webp`)
+  const imageFiles = study.galleryImages ?? Array.from({ length: galleryLimit }, (_, index) => `${index + 1}.webp`)
   const [availableImages, setAvailableImages] = useState<string[]>([])
-  const [slideIndex, setSlideIndex] = useState(0)
 
   useEffect(() => {
     setAvailableImages([])
-    setSlideIndex(0)
   }, [project.id, galleryLimit])
 
-  const moveSlide = (direction: -1 | 1) => {
-    if (availableImages.length === 0) return
-    setSlideIndex((current) => (current + direction + availableImages.length) % availableImages.length)
-  }
-
   return createPortal((
-    <article className="project-case-study" dir={dir} style={{ ['--accent' as string]: ACCENT_HEX[project.accent] }}>
+    <article className="project-case-study" dir={dir} style={{ ['--accent' as string]: PROJECT_ACCENT_HEX[project.id] ?? '#e8b4b8', ['--chip-accent' as string]: '#f1d0d2' }}>
       <div className="project-case-study__content">
         <button type="button" className="project-case-study__back" onClick={onBack}>
           {locale === 'ar' ? <ArrowRightIcon size={18} aria-hidden /> : <ArrowLeftIcon size={18} aria-hidden />}
           {copy.back}
         </button>
 
-        <header className="project-case-study__hero" style={{ ['--accent' as string]: ACCENT_HEX[project.accent] }}>
-          <span className="project-case-study__eyebrow">{copy.overview}</span>
+        <header className="project-case-study__hero" style={{ ['--accent' as string]: PROJECT_ACCENT_HEX[project.id] ?? '#e8b4b8', ['--chip-accent' as string]: '#f1d0d2' }}>
           <h1>{t(project.title)}</h1>
           <p>{t(project.summary)}</p>
           <div className="chips">
@@ -113,39 +103,25 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
         </div>
 
         <section className="project-case-study__section project-case-study__section--features">
-          <header>
-            <span>03</span>
-            <h2>{copy.features}</h2>
-          </header>
+          <h2>{copy.features}</h2>
           <ol className="project-case-study__features">
-            {study.features.map((feature, index) => (
-              <li key={feature.en}>
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                <p>{t(feature)}</p>
-              </li>
-            ))}
+            {study.features.map((feature) => {
+              const text = t(feature)
+              const separator = text.indexOf(':')
+              const label = separator >= 0 ? text.slice(0, separator) : text
+              const description = separator >= 0 ? text.slice(separator + 1).trim() : ''
+              return (
+                <li key={feature.en}>
+                  <strong>{label}</strong>
+                  {description && <p>{description}</p>}
+                </li>
+              )
+            })}
           </ol>
         </section>
 
         {study.folder && (
           <section className="project-case-study__media">
-            {study.video && (
-              <div className="project-case-study__video">
-                <video
-                  controls
-                  preload="metadata"
-                  onLoadedData={(event) => event.currentTarget.parentElement?.classList.add('has-video')}
-                  onError={(event) => event.currentTarget.classList.add('is-missing')}
-                >
-                  <source src={`${galleryBase}${study.video}`} type="video/mp4" />
-                </video>
-                <div className="project-case-study__video-placeholder">
-                  <span className="project-case-study__play"><PlayIcon size={30} weight="fill" aria-hidden /></span>
-                  <strong>{copy.video}</strong>
-                  <small>{copy.videoHint}</small>
-                </div>
-              </div>
-            )}
             <header className="project-case-study__gallery-head">
               <span><ImageIcon size={22} weight="duotone" aria-hidden /></span>
               <h2>{copy.gallery}</h2>
@@ -162,25 +138,38 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
               ))}
             </div>
             {availableImages.length > 0 ? (
-              <div className="project-case-study__slider">
+              <div className="project-case-study__gallery-board">
                 <span className="project-case-study__ribbon" aria-hidden="true" />
-                <span className="project-case-study__pin project-case-study__pin--left" aria-hidden="true" />
-                <span className="project-case-study__pin project-case-study__pin--right" aria-hidden="true" />
-                <button type="button" className="project-case-study__slide-arrow project-case-study__slide-arrow--prev" onClick={() => moveSlide(-1)} aria-label={locale === 'ar' ? 'الصورة السابقة' : 'Previous image'}>
-                  <ArrowLeftIcon size={24} weight="bold" aria-hidden />
-                </button>
-                <figure className="project-case-study__slide">
-                  <img src={`${galleryBase}${availableImages[slideIndex]}`} alt={`${t(project.title)} — ${copy.galleryImage}`} />
-                </figure>
-                <button type="button" className="project-case-study__slide-arrow project-case-study__slide-arrow--next" onClick={() => moveSlide(1)} aria-label={locale === 'ar' ? 'الصورة التالية' : 'Next image'}>
-                  <ArrowRightIcon size={24} weight="bold" aria-hidden />
-                </button>
+                {availableImages.map((filename) => (
+                  <figure className="project-case-study__board-note" key={filename}>
+                    <span className="project-case-study__pin" aria-hidden="true" />
+                    {study.demoUrl ? (
+                      <a
+                        href={study.demoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={copy.openDemo}
+                        className="project-case-study__preview-link"
+                      >
+                        <img src={`${galleryBase}${filename}`} alt={`${t(project.title)} — ${copy.galleryImage}`} loading="lazy" />
+                      </a>
+                    ) : (
+                      <img src={`${galleryBase}${filename}`} alt={`${t(project.title)} — ${copy.galleryImage}`} loading="lazy" />
+                    )}
+                  </figure>
+                ))}
               </div>
             ) : (
-              <div className="project-case-study__slider project-case-study__slider--empty">
+              <div className="project-case-study__gallery-board project-case-study__gallery-board--empty">
                 <ImageIcon size={34} weight="duotone" aria-hidden />
                 <span>{copy.gallery}</span>
               </div>
+            )}
+            {study.demoUrl && (
+              <a className="project-case-study__gallery-demo" href={study.demoUrl} target="_blank" rel="noreferrer">
+                {copy.openDemo}
+                <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
+              </a>
             )}
           </section>
         )}

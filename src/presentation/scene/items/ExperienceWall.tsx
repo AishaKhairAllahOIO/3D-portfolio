@@ -5,28 +5,13 @@ import type { ExperienceItem } from '@/domain'
 import { Fuzzy, Pastel } from '../Pastel'
 import { repaintWhenFontsReady } from '../textTexture'
 import { useLocale } from '../../hooks/useLocale'
+import { usePortfolio } from '../../state/PortfolioContext'
 
 const WALL = { w: 3.55, h: 2.5 } as const
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
-  const lines: string[] = []
-  let line = ''
-  for (const word of text.split(' ')) {
-    const candidate = line ? `${line} ${word}` : word
-    if (line && ctx.measureText(candidate).width > width) {
-      lines.push(line)
-      line = word
-    } else {
-      line = candidate
-    }
-  }
-  if (line) lines.push(line)
-  return lines
-}
-
-function makeExperienceTexture(item: ExperienceItem, role: string, organization: string, description: string, rtl: boolean) {
-  const width = 768
-  const height = 220
+function makeExperienceWallTexture(item: ExperienceItem, name: string, role: string, organization: string, rtl: boolean) {
+  const width = 1600
+  const height = 1120
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -34,86 +19,90 @@ function makeExperienceTexture(item: ExperienceItem, role: string, organization:
   if (!ctx) throw new Error('2D canvas is not supported')
 
   const paint = () => {
-    ctx.fillStyle = '#fffaf4'
+    ctx.clearRect(0, 0, width, height)
+    ctx.fillStyle = '#f4e4e0'
     ctx.fillRect(0, 0, width, height)
-    ctx.fillStyle = '#d4b5a2'
-    ctx.fillRect(rtl ? width - 8 : 0, 0, 8, height)
-    ctx.direction = rtl ? 'rtl' : 'ltr'
-    ctx.textAlign = rtl ? 'right' : 'left'
-    ctx.textBaseline = 'top'
-    const x = rtl ? width - 28 : 28
-    const dateWidth = 112
-    const dateX = rtl ? 28 : width - dateWidth - 28
-    ctx.fillStyle = '#f3e5e2'
+
+    ctx.fillStyle = '#704b78'
+    ctx.fillRect(300, 0, 60, 150)
+    ctx.fillStyle = '#b48b57'
     ctx.beginPath()
-    ctx.roundRect(dateX, 16, dateWidth, 38, 18)
+    ctx.roundRect(284, 132, 92, 48, 14)
     ctx.fill()
-    ctx.fillStyle = '#916d79'
-    ctx.textAlign = 'center'
-    ctx.font = '700 25px "DM Sans", "Tajawal", system-ui, sans-serif'
-    ctx.fillText(item.period, dateX + dateWidth / 2, 21)
-    ctx.textAlign = rtl ? 'right' : 'left'
-    ctx.fillStyle = '#4a3540'
-    let size = 38
-    ctx.font = `700 ${size}px "Tajawal", "DM Sans", system-ui, sans-serif`
-    while (ctx.measureText(role).width > width - dateWidth - 92 && size > 25) {
-      size -= 2
-      ctx.font = `700 ${size}px "Tajawal", "DM Sans", system-ui, sans-serif`
-    }
-    ctx.fillText(role, x, 20)
-    ctx.fillStyle = '#8d7480'
-    ctx.font = '600 28px "Tajawal", "DM Sans", system-ui, sans-serif'
-    ctx.fillText(organization, x, 76)
-    ctx.fillStyle = '#604d53'
-    ctx.font = '400 23px "Tajawal", "DM Sans", system-ui, sans-serif'
-    const lines = wrap(ctx, description, width - 64).slice(0, 2)
-    lines.forEach((line, index) => ctx.fillText(line, x, 132 + index * 31))
-  }
 
-  paint()
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 8
-  return { texture, repaint: paint }
-}
-
-function makeExperienceTitleTexture(title: string, rtl: boolean) {
-  const width = 1024
-  const height = 160
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('2D canvas is not supported')
-
-  const paint = () => {
-    ctx.fillStyle = '#fff7ef'
-    ctx.fillRect(0, 0, width, height)
-    ctx.fillStyle = '#f0d7d4'
-    ctx.fillRect(0, 0, 18, height)
-    ctx.fillRect(width - 18, 0, 18, height)
-    ctx.fillStyle = '#d4b5a2'
+    ctx.fillStyle = '#fffdfb'
     ctx.beginPath()
-    ctx.arc(72, height / 2, 18, 0, Math.PI * 2)
-    ctx.arc(width - 72, height / 2, 18, 0, Math.PI * 2)
+    ctx.roundRect(80, 170, 520, 790, 28)
     ctx.fill()
-    ctx.fillStyle = '#916d79'
+    ctx.fillStyle = '#38243a'
+    ctx.fillRect(80, 170, 520, 180)
+    ctx.fillStyle = '#fffaf8'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.direction = rtl ? 'rtl' : 'ltr'
-    let size = 68
-    ctx.font = `600 ${size}px "Tajawal", "DM Sans", system-ui, sans-serif`
-    while (ctx.measureText(title).width > width - 220 && size > 42) {
-      size -= 4
-      ctx.font = `600 ${size}px "Tajawal", "DM Sans", system-ui, sans-serif`
-    }
-    ctx.fillText(title, width / 2, height / 2 - 4)
-    ctx.strokeStyle = '#e6c6bd'
-    ctx.lineWidth = 4
+    ctx.font = `700 44px "Tajawal", "DM Sans", system-ui, sans-serif`
+    ctx.fillText(organization, 340, 260, 450)
+
+    ctx.fillStyle = '#f2bbc5'
     ctx.beginPath()
-    ctx.moveTo(width * 0.39, height - 23)
-    ctx.lineTo(width * 0.61, height - 23)
+    ctx.arc(340, 520, 116, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#39253a'
+    ctx.font = `700 76px "Fraunces", Georgia, serif`
+    ctx.fillText('AK', 340, 520)
+    ctx.font = `700 38px "Fraunces", Georgia, serif`
+    ctx.fillText(name, 340, 700, 440)
+    ctx.font = `700 27px "Tajawal", "DM Sans", system-ui, sans-serif`
+    ctx.fillText(role, 340, 760, 440)
+    ctx.strokeStyle = '#e6b9c1'
+    ctx.lineWidth = 4
+    ctx.setLineDash([12, 12])
+    ctx.beginPath()
+    ctx.moveTo(150, 825)
+    ctx.lineTo(530, 825)
     ctx.stroke()
+    ctx.setLineDash([])
+    ctx.fillStyle = '#514252'
+    ctx.font = `500 25px "DM Sans", "Tajawal", system-ui, sans-serif`
+    ctx.fillText(item.period, 340, 890)
+
+    ctx.textAlign = rtl ? 'right' : 'left'
+    ctx.fillStyle = '#38243a'
+    ctx.font = `700 78px "Fraunces", Georgia, serif`
+    ctx.fillText(rtl ? 'الخبرة' : 'Experience', 700, 150)
+    ctx.font = `700 120px "Fraunces", Georgia, serif`
+    ctx.fillText(`${item.hours}`, 700, 300)
+    ctx.font = `700 54px "DM Sans", "Tajawal", system-ui, sans-serif`
+    ctx.fillText(rtl ? 'ساعة' : 'hours', 980, 300)
+    ctx.fillStyle = '#493a4b'
+    ctx.font = `500 25px "DM Sans", "Tajawal", system-ui, sans-serif`
+    const description = rtl
+      ? 'من التدريب العملي على تطوير الواجهات الأمامية. كل مربع يمثل ساعة واحدة.'
+      : 'of practical Frontend Development training. Each square is one hour.'
+    ctx.fillText(description, 700, 390, 800)
+
+    const colors = ['#875780', '#a25b8c', '#b76599', '#d47d9b', '#e695a5', '#efadb5']
+    const gap = 12
+    const cell = 44
+    for (let index = 0; index < item.hours; index += 1) {
+      const column = index % 20
+      const row = Math.floor(index / 20)
+      ctx.fillStyle = colors[row] ?? colors[colors.length - 1]
+      ctx.beginPath()
+      ctx.roundRect(700 + column * (cell + gap), 460 + row * (cell + gap), cell, cell, 7)
+      ctx.fill()
+    }
+    ctx.fillStyle = '#493a4b'
+    ctx.font = `500 25px "DM Sans", "Tajawal", system-ui, sans-serif`
+    ctx.textAlign = 'left'
+    ctx.fillText(
+      rtl
+        ? 'أُنجز التدريب بالشراكة مع صندوق عبد العزيز الغرير لتعليم اللاجئين.'
+        : 'Completed in partnership with the Abdul Aziz Al Ghurair Refugee Education Fund.',
+      700,
+      900,
+      820,
+    )
   }
 
   paint()
@@ -125,57 +114,36 @@ function makeExperienceTitleTexture(title: string, rtl: boolean) {
 
 /** Two experience cards share the same soft linen style as the notes half of the wall. */
 export function ExperienceWall({ experiences }: { experiences: readonly ExperienceItem[] }) {
-  const { ui, t, locale } = useLocale()
-  const sign = useMemo(() => makeExperienceTitleTexture(ui.sections.experience, locale === 'ar'), [ui.sections.experience, locale])
-  const cards = useMemo(
-    () => experiences.slice(0, 2).map((item) => ({
-      item,
-      ...makeExperienceTexture(item, t(item.role), t(item.organization), t(item.description), locale === 'ar'),
-    })),
-    [experiences, locale, t],
+  const { t, locale } = useLocale()
+  const { portfolio } = usePortfolio()
+  const item = experiences[0]
+  const design = useMemo(
+    () => item
+      ? makeExperienceWallTexture(item, t(portfolio.profile.name), t(item.role), t(item.organization), locale === 'ar')
+      : null,
+    [item, locale, portfolio.profile.name, t],
   )
 
   useEffect(() => {
-    repaintWhenFontsReady(sign.repaint)
-    return () => sign.texture.dispose()
-  }, [sign])
+    if (!design) return
+    repaintWhenFontsReady(design.repaint)
+    return () => design.texture.dispose()
+  }, [design])
 
-  useEffect(() => {
-    cards.forEach((card) => repaintWhenFontsReady(card.repaint))
-    return () => cards.forEach((card) => card.texture.dispose())
-  }, [cards])
+  if (!design) return null
 
   return (
     <group>
       <RoundedBox args={[WALL.w + 0.16, WALL.h + 0.16, 0.05]} radius={0.03} smoothness={4} position={[0, 0, 0.025]}>
-        <Pastel color="#d3b49b" />
+        <Pastel color="#d8aeb1" />
       </RoundedBox>
       <RoundedBox args={[WALL.w, WALL.h, 0.06]} radius={0.02} smoothness={4} position={[0, 0, 0.04]}>
-        <Fuzzy color="#f3ddd0" bump={1.6} sheenColor="#fff2ea" emissive="#f3ddd0" emissiveIntensity={0.3} />
+        <Fuzzy color="#f4e4e0" bump={1.2} sheenColor="#fff2ea" emissive="#f4e4e0" emissiveIntensity={0.25} />
       </RoundedBox>
-      <group position={[0, WALL.h / 2 + 0.16, 0.03]}>
-        <RoundedBox args={[2.4, 0.3, 0.04]} radius={0.1} smoothness={4}>
-          <Pastel color="#ead3ce" />
-        </RoundedBox>
-        <mesh position={[0, 0, 0.022]}>
-          <planeGeometry args={[2.28, 0.22]} />
-          <meshStandardMaterial map={sign.texture} roughness={0.9} emissive="#ffffff" emissiveMap={sign.texture} emissiveIntensity={0.5} />
-        </mesh>
-      </group>
-      {cards.map(({ item, texture }, index) => {
-        const y = index === 0 ? 0.5 : -0.5
-        return (
-          <group key={item.id} position={[0, y, 0.09]}>
-            <RoundedBox args={[3.28, 0.9, 0.035]} radius={0.035} smoothness={4}>
-              <Pastel color="#fffaf4" roughness={0.9} />
-            </RoundedBox>
-            <mesh position={[0, 0, 0.021]}>
-              <planeGeometry args={[3.16, 0.82]} />
-              <meshStandardMaterial map={texture} roughness={0.95} emissive="#ffffff" emissiveMap={texture} emissiveIntensity={0.35} />
-            </mesh>
-          </group>
-        )
-      })}
+      <mesh position={[0, 0, 0.072]}>
+        <planeGeometry args={[WALL.w - 0.08, WALL.h - 0.08]} />
+        <meshStandardMaterial map={design.texture} roughness={0.92} emissive="#ffffff" emissiveMap={design.texture} emissiveIntensity={0.32} />
+      </mesh>
     </group>
   )
 }

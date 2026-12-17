@@ -10,6 +10,7 @@ export interface Project {
   readonly id: string
   readonly title: LocalizedText
   readonly summary: LocalizedText
+  readonly highlights?: readonly LocalizedText[]
   readonly tags: readonly string[]
   readonly year?: string
   readonly accent: Accent

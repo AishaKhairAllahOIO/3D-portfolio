@@ -1,9 +1,9 @@
 /** The places a visitor can "go" to. `home` is the whole room. */
-export const SECTION_IDS = ['home', 'projects', 'skills', 'about', 'experience', 'contact', 'memory', 'notes'] as const
+export const SECTION_IDS = ['home', 'about', 'skills', 'projects', 'experience', 'contact', 'memory', 'notes'] as const
 export type SectionId = (typeof SECTION_IDS)[number]
 
 /** Sections shown in navigation. The wall calendar also opens the memory gallery. */
-export const NAV_SECTION_IDS = ['home', 'projects', 'skills', 'about', 'experience', 'contact', 'memory', 'notes'] as const satisfies readonly SectionId[]
+export const NAV_SECTION_IDS = ['home', 'about', 'skills', 'projects', 'experience', 'contact', 'memory', 'notes'] as const satisfies readonly SectionId[]
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number]
 
 /** Sections that have content (everything except `home`). */

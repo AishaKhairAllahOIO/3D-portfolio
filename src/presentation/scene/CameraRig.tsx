@@ -263,6 +263,20 @@ export function CameraRig() {
     }
     // the wheel browses the sections in order: down = next, up = previous
     const onWheel = (e: WheelEvent) => {
+      // Trackpad pinch emits a wheel event with ctrlKey. Use it to zoom the 3D camera.
+      if (e.ctrlKey || e.metaKey) {
+        const ui = useUiStore.getState()
+        if (!ui.entered || ui.transit !== 'none') return
+        const target = e.target as HTMLElement | null
+        if (target?.closest?.('.panel, .project-case-study')) return
+        e.preventDefault()
+        takeOver()
+        if (camera instanceof THREE.PerspectiveCamera) {
+          camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY * 0.055, 38, 82)
+          camera.updateProjectionMatrix()
+        }
+        return
+      }
       const ui = useUiStore.getState()
       if (!ui.entered || ui.transit !== 'none') return
       // a long text inside the side panel keeps its own scrolling

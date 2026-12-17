@@ -2,10 +2,17 @@ import { ArrowUpRightIcon, BookOpenTextIcon } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import type { Project } from '@/domain'
-import { ACCENT_HEX } from '../../scene/palette'
+import { ACCENT_HEX, PROJECT_ACCENT_HEX } from '../../scene/palette'
 import { useLocale } from '../../hooks/useLocale'
 import { usePortfolio } from '../../state/PortfolioContext'
 import { ProjectCaseStudy } from './ProjectCaseStudy'
+
+const PROJECT_LOGOS: Record<string, string> = {
+  'school-management': `${import.meta.env.BASE_URL}icons/schoolmng.svg`,
+  'kanz-tools': `${import.meta.env.BASE_URL}icons/kanztoolz.svg`,
+  kanbot: `${import.meta.env.BASE_URL}icons/kanbot.svg`,
+  'sakan-go': `${import.meta.env.BASE_URL}icons/sakango.svg`,
+}
 
 export function ProjectsPanel() {
   const { portfolio } = usePortfolio()
@@ -20,35 +27,55 @@ export function ProjectsPanel() {
         <motion.li
           key={p.id}
           className="card"
-          style={{ ['--accent' as string]: ACCENT_HEX[p.accent] }}
+          style={{
+            ['--accent' as string]: ACCENT_HEX[p.accent],
+            ['--project-accent' as string]: PROJECT_ACCENT_HEX[p.id] ?? '#e8b4b8',
+            ['--chip-accent' as string]: '#f1d0d2',
+          }}
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 240, damping: 24, delay: i * 0.07 }}
           whileHover={{ y: -3 }}
         >
-          <div className="card__thumb" aria-hidden />
           <div className="card__body">
-            <h3>
-              {t(p.title)} {p.year && <small>{p.year}</small>}
-            </h3>
+            <header className="project-card__header">
+              {PROJECT_LOGOS[p.id] && (
+                <img className="card__logo" src={PROJECT_LOGOS[p.id]} alt="" loading="lazy" aria-hidden="true" />
+              )}
+              <h3>
+                {t(p.title)} {p.year && <small>{p.year}</small>}
+              </h3>
+            </header>
             <p>{t(p.summary)}</p>
+            {p.highlights && p.highlights.length > 0 && (
+              <ul className="project-card__highlights">
+                {p.highlights.map((highlight) => (
+                  <li key={highlight.en}>{t(highlight)}</li>
+                ))}
+              </ul>
+            )}
             <div className="chips">
-              {p.tags.map((tag) => (
+              {p.tags.slice(0, 4).map((tag) => (
                 <span key={tag} className="chip">
                   {tag}
                 </span>
               ))}
+              {p.tags.length > 4 && <span className="chip">+{p.tags.length - 4}</span>}
             </div>
-            <div className="links">
-              {p.links.map((l) => (
-                <a key={l.href + l.label.en} href={l.href} target="_blank" rel="noreferrer">
-                  {t(l.label)} <ArrowUpRightIcon size={14} weight="bold" aria-hidden />
-                </a>
-              ))}
+            <div className="project-card__actions">
               <button type="button" className="project-case-study__open" onClick={() => setActiveProject(p)}>
                 <BookOpenTextIcon size={16} weight="duotone" aria-hidden />
                 {ui.openCaseStudy}
               </button>
+              {p.links.length > 0 && (
+                <div className="project-card__links">
+                  {p.links.map((l) => (
+                    <a key={l.href + l.label.en} href={l.href} target="_blank" rel="noreferrer">
+                      {t(l.label)} <ArrowUpRightIcon size={14} weight="bold" aria-hidden />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </motion.li>

@@ -66,10 +66,6 @@ const MEMORIES: readonly Memory[] = [
 
 export function MemoryPanel() {
   const { locale, dir } = useLocale()
-  const groups = [
-    { id: 'community', ar: 'ذكريات المجتمع', en: 'Community memories' },
-    { id: 'training', ar: 'التدريبات والشهادات', en: 'Training & certificates' },
-  ] as const
 
   return (
     <div className="memory-wall" dir={dir}>
@@ -79,46 +75,27 @@ export function MemoryPanel() {
         </h2>
       </header>
       <div className="memory-wall__gallery">
-        {groups.map((group) => {
-          const memories = MEMORIES.filter((memory) => memory.group === group.id)
-          const rows = Array.from({ length: Math.ceil(memories.length / 3) }, (_, index) =>
-            memories.slice(index * 3, index * 3 + 3),
-          )
-          return (
-            <section className="memory-wall__section" key={group.id} aria-labelledby={`memory-${group.id}`}>
-              <header className="memory-wall__section-head">
-                <span aria-hidden="true">{group.id === 'community' ? '01' : '02'}</span>
-                <h3 id={`memory-${group.id}`} lang={locale}>{locale === 'ar' ? group.ar : group.en}</h3>
-              </header>
-              {rows.map((row, rowIndex) => (
-                <div className="memory-row" key={rowIndex}>
-                  {row.map((memory, itemIndex) => {
-                    const tilt = (rowIndex + itemIndex) % 3
-                    const title = locale === 'ar' ? memory.title.ar : memory.title.en
-                    const caption = locale === 'ar' ? memory.caption.ar : memory.caption.en
-                    return (
-                      <figure className={`memory-card memory-card--tilt-${tilt}`} key={memory.image}>
-                        <span className="memory-card__hanger" aria-hidden="true" />
-                        <span className="memory-card__pin" aria-hidden="true" />
-                        <img
-                          className="memory-card__image"
-                          src={`${import.meta.env.BASE_URL}${memory.image}`}
-                          alt={title}
-                          loading="eager"
-                          decoding="async"
-                        />
-                        <figcaption className="memory-card__caption">
-                          <h3>{title}</h3>
-                          <p>{caption}</p>
-                        </figcaption>
-                      </figure>
-                    )
-                  })}
-                </div>
-              ))}
-            </section>
-          )
-        })}
+        <div className="memory-wall__grid">
+          {MEMORIES.map((memory, index) => {
+            const title = locale === 'ar' ? memory.title.ar : memory.title.en
+            const caption = locale === 'ar' ? memory.caption.ar : memory.caption.en
+            return (
+              <figure className={`memory-card memory-card--tilt-${index % 3}`} key={memory.image}>
+                <img
+                  className="memory-card__image"
+                  src={`${import.meta.env.BASE_URL}${memory.image}`}
+                  alt={title}
+                  loading="eager"
+                  decoding="async"
+                />
+                <figcaption className="memory-card__caption">
+                  <h3>{title}</h3>
+                  <p>{caption}</p>
+                </figcaption>
+              </figure>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

@@ -38,6 +38,12 @@ export const portfolioData: Portfolio = {
         ar: 'واجهة إدارية مبنية بمعمارية تعتمد على الميزات ومتكاملة مع Laravel REST API، تشمل المصادقة برمز OTP ولوحات حسب الدور والتحليلات واستيراد وتصدير PDF وExcel وإشعارات Firebase ودعم العربية والإنجليزية باتجاهي RTL وLTR.',
         en: 'Feature-based administrative frontend integrated with a Laravel REST API, including OTP authentication, role-based dashboards, analytics, PDF/Excel import and export, Firebase notifications, and Arabic/English RTL/LTR support.',
       },
+      highlights: [
+        { ar: 'لوحات حسب الدور', en: 'Role-based dashboards' },
+        { ar: 'الشؤون الأكاديمية', en: 'Academic workflows' },
+        { ar: 'الحضور والنتائج', en: 'Attendance & marks' },
+        { ar: 'دعم RTL وLTR', en: 'RTL & LTR support' },
+      ],
       tags: ['React 19', 'TypeScript', 'TanStack Query', 'Zustand', 'Tailwind CSS 4', 'Radix UI', 'Axios'],
       accent: 'pink',
       links: [],
@@ -49,6 +55,12 @@ export const portfolioData: Portfolio = {
         ar: 'تطبيق عميل عربي باتجاه RTL متصل بـ NestJS API، يتضمن تصفية المنتجات وسلة بالسحب والإفلات ومناطق التوصيل وتتبع الطلبات ومفضلات وسير عمل لمقدمي الأدوات.',
         en: 'Arabic-first RTL client connected to a NestJS API, with catalog filtering, a drag-and-drop cart, delivery zones, order tracking, favorites, and a provider workflow.',
       },
+      highlights: [
+        { ar: 'كتالوج المنتجات', en: 'Product catalog' },
+        { ar: 'سلة بالسحب والإفلات', en: 'Drag-and-drop cart' },
+        { ar: 'الحجز والدفع', en: 'Booking & payments' },
+        { ar: 'تتبّع الطلبات', en: 'Order tracking' },
+      ],
       tags: ['React 19', 'TypeScript', 'TanStack Query', 'Zustand', 'React Hook Form', 'Zod', 'i18next', 'Leaflet'],
       accent: 'lavender',
       links: [
@@ -65,13 +77,15 @@ export const portfolioData: Portfolio = {
         ar: 'عميل لإدارة المهام والسبرنتات مع لوحة Kanban ورسوم التقدم وإجراءات جماعية ومؤقت Pomodoro ومساعد ذكاء اصطناعي لإنشاء المهام وتقدير الجهد.',
         en: 'Sprint and task management client with a Kanban board, burndown charts, bulk actions, a Pomodoro timer, and an AI teammate for task generation and effort estimation.',
       },
+      highlights: [
+        { ar: 'لوحة Kanban', en: 'Kanban board' },
+        { ar: 'رسوم Burndown', en: 'Burndown charts' },
+        { ar: 'مؤقت Pomodoro', en: 'Pomodoro timer' },
+        { ar: 'مساعد ذكاء اصطناعي', en: 'AI teammate' },
+      ],
       tags: ['React 19', 'TypeScript', 'TanStack Query', 'Zustand', 'Tailwind CSS', 'Radix UI', 'React Markdown'],
       accent: 'mint',
       links: [
-        {
-          label: { ar: 'عرض مباشر', en: 'Live demo' },
-          href: 'https://aishakhairallahoio.github.io/kanbot/',
-        },
         {
           label: { ar: 'GitHub', en: 'GitHub' },
           href: 'https://github.com/AishaKhairAllahOIO/kanbot',
@@ -85,6 +99,12 @@ export const portfolioData: Portfolio = {
         ar: 'تطبيق Flutter متعدد المنصات ولوحة إدارة لتأجير العقارات والشقق، مع التحقق من الهوية وإجراءات عرض العقار وحجزه وإدارة الحالة باستخدام BLoC.',
         en: 'Cross-platform Flutter application and admin dashboard for property and apartment rentals, with identity verification, property listing and booking workflows, and BLoC state management.',
       },
+      highlights: [
+        { ar: 'استعراض العقارات', en: 'Property listings' },
+        { ar: 'التحقق من الهوية', en: 'Identity verification' },
+        { ar: 'إجراءات الحجز', en: 'Booking workflow' },
+        { ar: 'لوحة إدارة', en: 'Admin dashboard' },
+      ],
       tags: ['Flutter', 'Dart', 'BLoC', 'Laravel REST API', 'Clean Architecture'],
       accent: 'peach',
       links: [],
@@ -120,6 +140,7 @@ export const portfolioData: Portfolio = {
       role: { ar: 'متدرّبة تطوير واجهات أمامية', en: 'Frontend Developer Trainee' },
       organization: { ar: 'سند للشباب - مركز المستقلين', en: 'Sanad Youth - Freelancers Hub' },
       period: 'Sep 13 - Dec 10, 2026',
+      hours: 120,
       description: {
         ar: 'أنهيت 120 ساعة من التدريب العملي على تطوير الواجهات بالشراكة مع صندوق عبد العزيز الغرير لتعليم اللاجئين وGlocalShift. تعاونت على Kanz Tools وتوليت وحدة المستخدم، كما بنيت Kanbot بشكل مستقل.',
         en: 'Completed 120 hours of practical Frontend Development training in partnership with the Abdul Aziz Al Ghurair Refugee Education Fund and GlocalShift. Led the User-facing module for Kanz Tools and independently built Kanbot.',

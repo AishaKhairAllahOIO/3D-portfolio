@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420" role="img" aria-label="Sakan Go Logo">
+  <defs>
+    
+    <linearGradient id="brandBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+  </defs>
+
+  
+  <g transform="translate(0, 10)">
+    
+    <path d="M 155 245 L 110 245 C 95 245 86 236 86 221 L 86 140 L 68 152 C 62 156 54 154 50 148 C 46 142 48 134 54 130 L 185 40 C 194 34 206 34 215 40 L 346 130 C 352 134 354 142 350 148 C 346 154 338 156 332 152 L 314 140 L 314 221 C 314 236 305 245 290 245 L 245 245" fill="none" stroke="url(#brandBlue)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+
+    
+    <g fill="none" stroke="url(#brandBlue)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+      
+      <path d="M 188 128 C 182 117 166 113 153 121 C 141 129 138 147 146 160 C 154 173 172 177 185 168 C 191 164 194 157 194 149 L 171 149" />
+      
+      <rect x="208" y="121" width="44" height="50" rx="20" />
+    </g>
+    
+    <path d="M 164 114 L 242 114" fill="none" stroke="url(#brandBlue)" stroke-width="6" stroke-linecap="round" />
+
+    
+    <path d="M 200 184 C 173 184 153 204 153 229 C 153 261 200 302 200 302 C 200 302 247 261 247 229 C 247 204 227 184 200 184 Z" fill="url(#brandBlue)" />
+    
+    <circle cx="200" cy="228" r="24" fill="#FFFFFF" />
+    <circle cx="200" cy="228" r="10" fill="url(#brandBlue)" />
+
+    
+    <path d="M 192 294 L 192 342 L 200 352 L 208 342 L 208 332 L 218 326 L 208 320 L 208 312 L 216 306 L 208 300 L 208 294 Z" fill="url(#brandBlue)" stroke="url(#brandBlue)" stroke-width="2" stroke-linejoin="round" />
+  </g>
+
+  
+  <text x="200" y="395" text-anchor="middle" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="46" font-weight="800" letter-spacing="-1">
+    <tspan fill="#0F172A">Sakan </tspan><tspan fill="url(#brandBlue)">Go</tspan>
+  </text>
+</svg>

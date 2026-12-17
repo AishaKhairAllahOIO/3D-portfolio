@@ -37,6 +37,13 @@ export const ACCENT_HEX: Record<Accent, string> = {
   peach: C.terracotta,
 }
 
+export const PROJECT_ACCENT_HEX: Readonly<Record<string, string>> = {
+  'school-management': '#6d28d9',
+  'kanz-tools': '#ff8b00',
+  kanbot: '#4f46e5',
+  'sakan-go': '#3b82f6',
+}
+
 /** One colour per kind of agenda entry, in the wall calendar and in the panel. */
 export const AGENDA_COLORS: Record<AgendaKind, string> = {
   event: C.rose,

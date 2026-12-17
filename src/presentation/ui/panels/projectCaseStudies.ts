@@ -6,6 +6,8 @@ export interface ProjectCaseStudy {
   features: readonly LocalizedText[]
   folder?: string
   galleryLimit?: number
+  galleryImages?: readonly string[]
+  demoUrl?: string
   video?: string
   requirementsPdf?: string
 }
@@ -48,8 +50,7 @@ export const PROJECT_CASE_STUDIES: Readonly<Record<string, ProjectCaseStudy>> = 
   },
   'kanz-tools': {
     folder: 'kanz-tools',
-    galleryLimit: 30,
-    video: 'demo.mp4',
+    galleryLimit: 1,
     context: {
       ar: 'خدمة كنز تولز لتأجير الأدوات والمعدات تربط العملاء بالكتالوج والحزم والحجز والدفع وتتبع الطلبات، كما تسمح لهم بإضافة أدواتهم للايجار.',
       en: 'Kanz Tools is an equipment rental service that connects customers with the catalog, packages, booking, payment, order tracking, and tool publishing.',
@@ -69,8 +70,8 @@ export const PROJECT_CASE_STUDIES: Readonly<Record<string, ProjectCaseStudy>> = 
   },
   kanbot: {
     folder: 'kanbot',
-    galleryLimit: 30,
-    video: 'demo.mp4',
+    galleryImages: ['1.png'],
+    demoUrl: 'https://aishakhairallahoio.github.io/kanbot/',
     context: {
       ar: 'كانبوت تطبيق شخصي لإدارة المشاريع والمهام والسبرنتات، مصمم لتوفير حالة عمل واضحة وتتبع تقدّم المهام ضمن واجهة واحدة.',
       en: 'Kanbot is a personal project and sprint management application designed to provide clear work status and task progress in one interface.',
