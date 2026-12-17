@@ -1,5 +1,5 @@
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, FilePdfIcon, ImageIcon } from '@phosphor-icons/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Project } from '@/domain'
 import { useLocale } from '../../hooks/useLocale'
@@ -60,10 +60,28 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
   const galleryCount = study.galleryImages?.length ?? study.galleryLimit ?? 0
   const imageFiles = study.galleryImages ?? Array.from({ length: galleryCount }, (_, index) => `${index + 1}.webp`)
   const [availableImages, setAvailableImages] = useState<string[]>([])
+  // batch probe results into one setState instead of one per image
+  const probeRef = useRef<{ ok: Set<string>; fail: Set<string>; total: number }>({ ok: new Set(), fail: new Set(), total: 0 })
 
   useEffect(() => {
     setAvailableImages([])
-  }, [project.id, galleryCount])
+    probeRef.current = { ok: new Set(), fail: new Set(), total: imageFiles.length }
+  }, [project.id, galleryCount, imageFiles.length])
+
+  const onProbeLoad = (filename: string) => {
+    const p = probeRef.current
+    p.ok.add(filename)
+    if (p.ok.size + p.fail.size >= p.total) {
+      setAvailableImages([...p.ok].sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10)))
+    }
+  }
+  const onProbeError = (filename: string) => {
+    const p = probeRef.current
+    p.fail.add(filename)
+    if (p.ok.size + p.fail.size >= p.total) {
+      setAvailableImages([...p.ok].sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10)))
+    }
+  }
 
   return createPortal((
     <article className="project-case-study" dir={dir} style={{ ['--accent' as string]: PROJECT_ACCENT_HEX[project.id] ?? '#e8b4b8', ['--chip-accent' as string]: '#f1d0d2' }}>
@@ -137,8 +155,8 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
                   key={filename}
                   src={`${galleryBase}${filename}`}
                   alt=""
-                  onLoad={() => setAvailableImages((current) => current.includes(filename) ? current : [...current, filename].sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10)))}
-                  onError={() => setAvailableImages((current) => current.filter((name) => name !== filename))}
+                  onLoad={() => onProbeLoad(filename)}
+                  onError={() => onProbeError(filename)}
                 />
               ))}
             </div>

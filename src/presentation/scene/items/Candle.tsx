@@ -28,7 +28,8 @@ export function Candle() {
         <cylinderGeometry args={[0.004, 0.004, 0.035, 8]} />
         <Pastel color="#4a3a3a" />
       </mesh>
-      <mesh ref={flame} position={[0, 0.2, 0]}>
+      {/* flame: tiny sphere, never casts a useful shadow */}
+      <mesh ref={flame} position={[0, 0.2, 0]} userData={{ noShadow: true }}>
         <sphereGeometry args={[0.022, 16, 16]} />
         <meshBasicMaterial color="#ffd27a" toneMapped={false} />
       </mesh>

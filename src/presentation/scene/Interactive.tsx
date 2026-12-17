@@ -53,7 +53,7 @@ export function Interactive({ section, position, rotation, focusCamera = true, t
       {children}
       {entered && hovered && current !== section && (
         <Html center position={tagOffset} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-          <div className="scene-tag">
+          <div className="scene-tag" style={{ opacity: hovered ? 1 : 0, transition: 'opacity 0.1s' }}>
             <Icon size={16} weight="duotone" aria-hidden /> {ui.sections[section]}
           </div>
         </Html>

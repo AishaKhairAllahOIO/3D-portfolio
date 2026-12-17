@@ -30,15 +30,33 @@ void import('./Effects') // prefetch: keep the grading switch off the visible cr
 /** Turns shadows on for every solid mesh in the room. */
 function ShadowCasters({ children }: { children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null)
+  // empty deps: shadow flags only need to be set once after the room mounts
   useLayoutEffect(() => {
     ref.current?.traverse((o) => {
       if (!(o instanceof THREE.Mesh) || o.userData.keepShadows) return
-      if (o.userData.noShadow) {
+      // Inherit noShadow/noCast from the nearest ancestor group that declares it
+      const inheritedNoShadow = o.userData.noShadow || (() => {
+        let p = o.parent
+        while (p) {
+          if (p.userData.noShadow) return true
+          p = p.parent
+        }
+        return false
+      })()
+      const inheritedNoCast = !inheritedNoShadow && (o.userData.noCast || (() => {
+        let p = o.parent
+        while (p) {
+          if (p.userData.noCast) return true
+          p = p.parent
+        }
+        return false
+      })())
+      if (inheritedNoShadow) {
         o.castShadow = false
         o.receiveShadow = false
         return
       }
-      if (o.userData.noCast) {
+      if (inheritedNoCast) {
         o.receiveShadow = true
         return
       }
@@ -47,7 +65,7 @@ function ShadowCasters({ children }: { children: React.ReactNode }) {
       o.castShadow = solid
       o.receiveShadow = true
     })
-  })
+  }, [])
   return <group ref={ref}>{children}</group>
 }
 
@@ -67,9 +85,11 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
     dprLock.current = now + 5000
     setDpr(next)
   }
+  const entered = useUiStore((s) => s.entered)
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 820
   return (
     <Canvas
-      shadows="percentage"
+      shadows={isMobile ? 'basic' : 'percentage'}
       dpr={dpr}
       camera={{ fov: 58, near: 0.2, far: 60, position: HALLWAY_VIEW.position, rotation: HALLWAY_ROTATION }}
       gl={{ antialias: false, alpha: true, toneMapping: THREE.NoToneMapping }}
@@ -82,11 +102,29 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
         select('home')
       }}
     >
-      <PerformanceMonitor onDecline={() => stepDpr(1)} onIncline={() => stepDpr(Math.min(1.5, window.devicePixelRatio || 1))} />
+      {/*
+        Tighter bounds [0.60, 0.85] reduce how often the monitor triggers a DPR
+        step — the previous [0.65, 0.90] window was narrow enough to oscillate on
+        borderline devices. flipflops=4 adds one extra confirmation before locking
+        the direction, and the 5-second dprLock already prevents rapid re-fires.
+        factor=0.5 is kept: a full DPR step (e.g. 1.5→1.0) rather than a small
+        increment means fewer total resizes before the device settles.
+      */}
+      <PerformanceMonitor
+        bounds={[0.60, 0.85]}
+        flipflops={4}
+        factor={0.5}
+        onDecline={() => stepDpr(1)}
+        onIncline={() => stepDpr(Math.min(1.5, window.devicePixelRatio || 1))}
+      />
       <Lights />
-      <Suspense fallback={null}>
-        <Effects />
-      </Suspense>
+      {/* mount Effects only after the visitor has entered so the tone-mapping switch
+          happens while the door animation covers the canvas, not at first paint */}
+      {entered && (
+        <Suspense fallback={null}>
+          <Effects />
+        </Suspense>
+      )}
       <CameraRig />
       <Suspense fallback={null}>
         <ShadowCasters>

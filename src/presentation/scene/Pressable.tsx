@@ -48,7 +48,7 @@ export function Pressable({ action, icon: IconComp, onActivate, position, rotati
       {children}
       {entered && hovered && (
         <Html center position={tagOffset} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-          <div className="scene-tag">
+          <div className="scene-tag" style={{ opacity: hovered ? 1 : 0, transition: 'opacity 0.1s' }}>
             <IconComp size={16} weight="duotone" aria-hidden /> {ui.actions[action]}
           </div>
         </Html>

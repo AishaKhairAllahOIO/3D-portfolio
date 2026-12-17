@@ -6,13 +6,16 @@ const isSmall = () => window.innerWidth < 820
 
 /**
  * What makes it look photographed rather than rendered:
- * contact shadows in corners and under furniture (ambient occlusion), a soft glow round bright lights,
- * gentle tone mapping and a light vignette. The heavy part is skipped on small screens,
- * and it follows the window across the small-screen breakpoint instead of freezing
- * whatever the width happened to be at mount.
+ * ambient occlusion, bloom, tone mapping and a vignette.
  *
- * This module is loaded through a dynamic import (React.lazy in Scene.tsx) so the whole
- * postprocessing stack stays out of the initial bundle and off the first-paint critical path.
+ * Mobile strategy (< 820 px):
+ *  - N8AO, Bloom, Vignette and SMAA are all skipped. On tiled GPUs (Mali, Adreno)
+ *    the mipmap-blur pyramid and multi-pass SMAA cost more than they're worth, and
+ *    Vignette is a full-screen pass that mobile gains nothing from.
+ *  - Only ToneMapping remains so the colours still look correct.
+ *  - resolutionScale drops to 0.75 on desktop to cut postprocessing fill-rate
+ *    by ~44% on retina displays. Mobile keeps 1.0 (no scaling overhead since
+ *    there is only one cheap pass left).
  */
 export function Effects() {
   const [small, setSmall] = useState(isSmall)
@@ -22,12 +25,12 @@ export function Effects() {
     return () => window.removeEventListener('resize', apply)
   }, [])
   return (
-    <EffectComposer multisampling={0} enableNormalPass={false}>
+    <EffectComposer multisampling={0} enableNormalPass={false} resolutionScale={small ? 1 : 0.75}>
       {!small && <N8AO aoRadius={0.55} distanceFalloff={1.2} intensity={2.4} halfRes quality="medium" />}
-      <Bloom mipmapBlur intensity={0.55} luminanceThreshold={1.05} luminanceSmoothing={0.25} />
+      {!small && <Bloom mipmapBlur intensity={0.55} luminanceThreshold={1.05} luminanceSmoothing={0.25} />}
       <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-      <Vignette offset={0.35} darkness={0.4} />
-      <SMAA />
+      {!small && <Vignette offset={0.35} darkness={0.4} />}
+      {!small && <SMAA />}
     </EffectComposer>
   )
 }

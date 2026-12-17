@@ -16,11 +16,13 @@ export function StringLights({ from, to, count = 9, sag = 0.22 }: { from: [numbe
     [from, to, count, sag],
   )
   const wire = useMemo(() => {
-    const fine = Array.from({ length: 40 }, (_, i) => {
-      const t = i / 39
+    // 20 tubular segments for a 4 mm wire: at this thickness the rounding is
+    // invisible and we halve the vertex count vs the original 40.
+    const fine = Array.from({ length: 20 }, (_, i) => {
+      const t = i / 19
       return new THREE.Vector3(THREE.MathUtils.lerp(from[0], to[0], t), THREE.MathUtils.lerp(from[1], to[1], t) - Math.sin(t * Math.PI) * sag, THREE.MathUtils.lerp(from[2], to[2], t))
     })
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fine), 40, 0.004, 5)
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fine), 20, 0.004, 5)
   }, [from, to, sag])
   useFrame(() => {
     material.emissiveIntensity = 0.1 + lampGlow(state.current) * 1.4

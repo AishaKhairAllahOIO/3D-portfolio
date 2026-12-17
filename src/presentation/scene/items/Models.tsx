@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -101,6 +101,31 @@ function Ghost({ kind }: { kind: 'flowers' | 'plant' | 'sofa' | 'chair' | 'lamp'
 }
 
 /**
+ * Fades a group from invisible to fully opaque over `duration` seconds.
+ * Prevents the hard "snap" when the Ghost placeholder is replaced by the real model.
+ */
+function FadeIn({ children, duration = 0.5 }: { children: React.ReactNode; duration?: number }) {
+  const ref = useRef<THREE.Group>(null)
+  const elapsed = useRef(0)
+  useFrame((_, rawDt) => {
+    if (!ref.current) return
+    elapsed.current = Math.min(elapsed.current + Math.min(rawDt, 0.05), duration)
+    const t = elapsed.current / duration
+    // ease-out cubic so the pop-in is fast but not abrupt
+    const opacity = t * t * (3 - 2 * t)
+    ref.current.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return
+      const mats = Array.isArray(o.material) ? o.material : [o.material]
+      for (const m of mats) {
+        if ('opacity' in m) (m as THREE.MeshStandardMaterial).opacity = opacity
+      }
+    })
+    if (opacity >= 1) elapsed.current = duration // stop ticking once fully visible
+  })
+  return <group ref={ref}>{children}</group>
+}
+
+/**
  * Clone of a loaded model, with real-time glass swapped for a cheap see-through look.
  * (Transmission needs an extra full-scene render every frame, which makes weak GPUs stutter.)
  */
@@ -155,7 +180,7 @@ export function FlowerVase({ scale = 1 }: { scale?: number }) {
 
 function VaseInner({ scale }: { scale: number }) {
   const model = useModel(FLOWERS)
-  return <primitive object={model} scale={scale} />
+  return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
 }
 
 /** Big leafy plant in a clay pot. About 85 cm tall at scale 1. */
@@ -169,7 +194,7 @@ export function LeafyPlant({ scale = 1 }: { scale?: number }) {
 
 function PlantInner({ scale }: { scale: number }) {
   const model = useModel(PLANT)
-  return <primitive object={model} scale={scale} />
+  return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
 }
 
 /** A velvet sofa (2.2 m wide at scale 1), facing +z. */
@@ -183,7 +208,7 @@ export function VelvetSofa({ scale = 1, fabric }: { scale?: number; fabric?: str
 
 function SofaInner({ scale, fabric }: { scale: number; fabric?: string }) {
   const model = useModel(SOFA, fabric)
-  return <primitive object={model} scale={scale} />
+  return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
 }
 
 /** An upholstered accent chair with a soft sheen (about 0.83 m wide at scale 1), facing +z. */
@@ -197,7 +222,7 @@ export function AccentChair({ scale = 1, fabric }: { scale?: number; fabric?: st
 
 function ChairInner({ scale, fabric }: { scale: number; fabric?: string }) {
   const model = useModel(CHAIR, fabric)
-  return <primitive object={model} scale={scale} />
+  return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
 }
 
 /**

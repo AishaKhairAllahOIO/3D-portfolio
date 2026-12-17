@@ -37,7 +37,8 @@ export function Mug() {
         <Pastel color={C.cream} />
       </mesh>
       {Array.from({ length: PUFFS }, (_, i) => (
-        <mesh key={i} ref={(el) => void (puffs.current[i] = el)}>
+        // Steam puffs are transparent and tiny — no shadow contribution.
+        <mesh key={i} ref={(el) => void (puffs.current[i] = el)} userData={{ noShadow: true }}>
           <sphereGeometry args={[0.04, 12, 12]} />
           <meshBasicMaterial color="#ffffff" transparent opacity={0.3} depthWrite={false} />
         </mesh>

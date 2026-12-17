@@ -78,13 +78,15 @@ function FloatingHeart({ index }: { index: number }) {
 }
 
 /**
- * The cat's own loading boundary: the GLB is fetched shortly after the browser goes
- * idle (never during the first paint), and the doorstep simply stays empty until it lands.
+ * The cat's own loading boundary: the GLB is fetched well after the browser goes
+ * idle so it never competes with the room shell or the entrance animation.
+ * 800 ms gives the first paint and door-open animation time to complete before
+ * the cat parse starts; the doorstep simply stays empty until the model lands.
  * One animated cat moves between the doormat and its seat; it is never mounted twice.
  */
 export function Cat() {
   return (
-    <Deferred delay={150}>
+    <Deferred delay={800}>
       <CatRig />
     </Deferred>
   )

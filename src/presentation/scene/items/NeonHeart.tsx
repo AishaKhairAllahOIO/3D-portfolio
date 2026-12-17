@@ -17,7 +17,9 @@ export function NeonHeart({ size = 0.45 }: { size?: number }) {
       const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)
       pts.push(new THREE.Vector3((x / 17) * k, (y / 17) * k, 0))
     }
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.012, 8, true)
+    // 80 tubular segments is indistinguishable from 160 at this 45cm scale,
+    // and halves the vertex count (~1 600 → ~800 triangles).
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 80, 0.012, 8, true)
   }, [size])
   useFrame(() => {
     const g = lampGlow(state.current)

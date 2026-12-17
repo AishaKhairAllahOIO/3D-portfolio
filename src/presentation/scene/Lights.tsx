@@ -18,6 +18,7 @@ export function Lights() {
   const hemi = useRef<THREE.HemisphereLight>(null)
   const sun = useRef<THREE.DirectionalLight>(null)
   const scene = useThree((s) => s.scene)
+  const prevEnvIntensity = useRef(-1)
 
   useFrame(() => {
     const { night, daylight } = light.current
@@ -30,7 +31,11 @@ export function Lights() {
       sun.current.color.lerpColors(DAY.sun, NIGHT.sun, night)
       sun.current.intensity = THREE.MathUtils.lerp(0.2, 1.9, daylight)
     }
-    scene.environmentIntensity = THREE.MathUtils.lerp(0.22, 0.9, daylight)
+    const nextEnv = THREE.MathUtils.lerp(0.22, 0.9, daylight)
+    if (Math.abs(nextEnv - prevEnvIntensity.current) > 0.001) {
+      scene.environmentIntensity = nextEnv
+      prevEnvIntensity.current = nextEnv
+    }
   })
 
   return (
