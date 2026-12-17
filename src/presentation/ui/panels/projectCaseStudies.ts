@@ -91,7 +91,7 @@ export const PROJECT_CASE_STUDIES: Readonly<Record<string, ProjectCaseStudy>> = 
   },
   'sakan-go': {
     folder: 'sakan-go',
-    galleryImages: ['1.jpg', '2.jpg', '3.jpg', '4.jpg'],
+    galleryImages: ['1.webp', '2.webp', '3.webp', '4.webp'],
     context: {
       ar: 'رحلة استئجار العقار تحتاج إلى ربط استعراض العقارات بإجراءات التحقق والحجز وإدارة الطلب.',
       en: 'A property rental journey needs to connect property discovery with identity checks, booking, and request management.',
