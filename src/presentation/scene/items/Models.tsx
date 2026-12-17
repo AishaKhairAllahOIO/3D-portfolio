@@ -17,7 +17,7 @@ const LAMP = url('IridescenceLamp')
 // each asset is pulled by its own Deferred boundary below.
 
 /** Stagger so the big GLBs never fight each other for bandwidth or main-thread parse time. */
-const DELAYS = { cat: 150, flowers: 400, plant: 900, chair: 1400, sofa: 1900, lamp: 2400 } as const
+const DELAYS = { flowers: 400, plant: 900, chair: 1400, sofa: 1900, lamp: 2400 } as const
 
 /**
  * A stand-in that occupies the same footprint as the model it replaces, so the room
@@ -105,7 +105,9 @@ function Ghost({ kind }: { kind: 'flowers' | 'plant' | 'sofa' | 'chair' | 'lamp'
  * (Transmission needs an extra full-scene render every frame, which makes weak GPUs stutter.)
  */
 function useModel(path: string, fabric?: string) {
-  const { scene } = useGLTF(path)
+  // the GLBs are Draco-compressed (npm run compress:models); the decoder is vendored
+  // under public/draco so loading never depends on Google's CDN
+  const { scene } = useGLTF(path, `${import.meta.env.BASE_URL}draco/`)
   const clone = useMemo(() => scene.clone(true), [scene])
   useLayoutEffect(() => {
     // some files carry their own showroom light: the room has its own
@@ -200,17 +202,18 @@ function ChairInner({ scale, fabric }: { scale: number; fabric?: string }) {
 
 /**
  * A table lamp with a glass base and an iridescent shade (about 48 cm tall at scale 1).
- * `glow` (0..1) lights the shade from inside.
+ * `glowRef.current` (0..1) lights the shade from inside, read inside the frame loop
+ * so easing the brightness never re-renders React.
  */
-export function IridescentLamp({ scale = 1, glow = 0 }: { scale?: number; glow?: number }) {
+export function IridescentLamp({ scale = 1, glowRef }: { scale?: number; glowRef?: { current: number } }) {
   return (
     <Deferred delay={DELAYS.lamp} fallback={<Ghost kind="lamp" />}>
-      <LampInner scale={scale} glow={glow} />
+      <LampInner scale={scale} glowRef={glowRef} />
     </Deferred>
   )
 }
 
-function LampInner({ scale, glow }: { scale: number; glow: number }) {
+function LampInner({ scale, glowRef }: { scale: number; glowRef?: { current: number } }) {
   const model = useModel(LAMP)
   const shade = useMemo(() => {
     const found: THREE.MeshStandardMaterial[] = []
@@ -240,6 +243,7 @@ function LampInner({ scale, glow }: { scale: number; glow: number }) {
     return found
   }, [model])
   useFrame(() => {
+    const glow = glowRef?.current ?? 0
     for (const m of shade) {
       m.emissive.set('#ffd9a0')
       m.emissiveIntensity = glow * 0.55

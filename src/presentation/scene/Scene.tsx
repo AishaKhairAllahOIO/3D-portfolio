@@ -21,8 +21,11 @@ const HALLWAY_ROTATION: [number, number, number] = (() => {
 })()
 
 // The postprocessing stack is its own lazy chunk: it composes in only after it arrives,
-// while the room keeps rendering with plain tone mapping in the meantime.
+// while the room keeps rendering with plain tone mapping in the meantime. The chunk is
+// prefetched below so it is normally mounted while the opaque intro screen still covers
+// the canvas — the visitor never sees the moment tone mapping switches on.
 const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
+void import('./Effects') // prefetch: keep the grading switch off the visible critical path
 
 /** Turns shadows on for every solid mesh in the room. */
 function ShadowCasters({ children }: { children: React.ReactNode }) {
@@ -54,13 +57,22 @@ function ShadowCasters({ children }: { children: React.ReactNode }) {
 export function Scene({ skillGroups, agenda, experience }: { skillGroups: readonly SkillGroup[]; agenda: readonly AgendaItem[]; experience: readonly ExperienceItem[] }) {
   const select = useUiStore((s) => s.select)
   // Start sharp; if the device struggles, PerformanceMonitor steps the resolution down (and back up).
-  const [dpr, setDpr] = useState(1.5)
+  const [dpr, setDpr] = useState(() => Math.min(1.5, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1))
+  // Hysteresis: without it the monitor can oscillate around its threshold and the canvas
+  // visibly re-resolves (a sharpness flicker) every few seconds on borderline devices.
+  const dprLock = useRef(0)
+  const stepDpr = (next: number) => {
+    const now = performance.now()
+    if (now < dprLock.current) return
+    dprLock.current = now + 5000
+    setDpr(next)
+  }
   return (
     <Canvas
       shadows="percentage"
       dpr={dpr}
       camera={{ fov: 58, near: 0.2, far: 60, position: HALLWAY_VIEW.position, rotation: HALLWAY_ROTATION }}
-      gl={{ antialias: true, alpha: true, toneMapping: THREE.NoToneMapping }}
+      gl={{ antialias: false, alpha: true, toneMapping: THREE.NoToneMapping }}
       onCreated={({ camera }) => {
         camera.position.set(...HALLWAY_VIEW.position)
         camera.rotation.set(...HALLWAY_ROTATION, 'YXZ')
@@ -70,7 +82,7 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
         select('home')
       }}
     >
-      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(Math.min(2, window.devicePixelRatio))} />
+      <PerformanceMonitor onDecline={() => stepDpr(1)} onIncline={() => stepDpr(Math.min(1.5, window.devicePixelRatio || 1))} />
       <Lights />
       <Suspense fallback={null}>
         <Effects />

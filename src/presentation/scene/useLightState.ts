@@ -33,7 +33,9 @@ export function useLightState(speed = 1.6) {
       return { night, blind, lamps: lamps ? 1 : 0, daylight, darkness: 1 - daylight }
     })(),
   )
-  useFrame((_, dt) => {
+  useFrame((_, rawDt) => {
+    // a restored tab hands us a huge dt; clamping it keeps the lights from jumping
+    const dt = Math.min(rawDt, 0.05)
     const { theme, blindOpen, lamps } = useUiStore.getState()
     const s = ref.current
     s.night = MathUtils.damp(s.night, theme === 'night' ? 1 : 0, speed, dt)

@@ -91,7 +91,7 @@ export function Cat() {
 }
 
 function CatRig() {
-  const { scene, animations } = useGLTF(CAT_URL)
+  const { scene, animations } = useGLTF(CAT_URL, `${import.meta.env.BASE_URL}draco/`)
   const transit = useUiStore((s) => s.transit)
   const entered = useUiStore((s) => s.entered)
   const entranceStage = useUiStore((s) => s.entranceStage)

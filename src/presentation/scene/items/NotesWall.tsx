@@ -29,7 +29,12 @@ function StickyNote({ note, x, y, fresh }: { note: GuestNote; x: number; y: numb
   const age = useRef(0)
   const tilt = (seeded(note.id, 1) - 0.5) * 0.12
   const pin = seeded(note.id, 2) > 0.5
-  const { texture, repaint } = useMemo(() => makeNoteTexture(ACCENT_HEX[note.accent], note.message, note.author), [note])
+  // keyed by the note's content, not its object identity: background refreshes hand us
+  // brand-new note objects for the same notes, and rebuilding textures would flash the wall
+  const { texture, repaint } = useMemo(
+    () => makeNoteTexture(ACCENT_HEX[note.accent], note.message, note.author),
+    [note.accent, note.message, note.author],
+  )
   useEffect(() => {
     repaintWhenFontsReady(repaint)
     return () => texture.dispose()

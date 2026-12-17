@@ -30,8 +30,8 @@ export function NotesPanel() {
       setMessage('')
       setFeedback({ kind: 'ok', text: ui.notes.sent })
     } catch (err) {
-      const problem = err instanceof InvalidNoteError ? err.problem : 'too-long'
-      setFeedback({ kind: 'error', text: problem === 'empty' ? ui.notes.empty : ui.notes.tooLong })
+      const problem = err instanceof InvalidNoteError ? err.problem : null
+      setFeedback({ kind: 'error', text: problem === 'empty' ? ui.notes.empty : problem === 'too-long' ? ui.notes.tooLong : ui.notes.failed })
     } finally {
       setBusy(false)
     }

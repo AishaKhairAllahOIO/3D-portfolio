@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { useLocale } from '../hooks/useLocale'
 import { useUiStore } from '../state/uiStore'
@@ -59,15 +59,27 @@ export function Overlay() {
   return (
     <MotionConfig reducedMotion="user">
       <Intro />
-      {entered && !walking && (
-        <div className="overlay">
-          <Suspense fallback={null}>
-            <TopBar />
-            <SectionPanel />
-            <NavDock />
-          </Suspense>
-        </div>
-      )}
+      {/* The overlay stays mounted once it has appeared: hiding it with a CSS fade
+          (instead of unmount/remount) keeps the bar, panel and dock from replaying their
+          entrance animations — and popping out with no exit — on every leave/re-enter cycle. */}
+      <OverlayChrome visible={entered && !walking} />
     </MotionConfig>
+  )
+}
+
+function OverlayChrome({ visible }: { visible: boolean }) {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    if (visible) setMounted(true)
+  }, [visible])
+  if (!mounted) return null
+  return (
+    <div className={visible ? 'overlay' : 'overlay is-gone'} aria-hidden={!visible}>
+      <Suspense fallback={null}>
+        <TopBar />
+        <SectionPanel />
+        <NavDock />
+      </Suspense>
+    </div>
   )
 }

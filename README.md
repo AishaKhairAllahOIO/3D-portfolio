@@ -1,231 +1,184 @@
 # Aisha Khairallah · 3D Portfolio
 
-بورتفوليو ثلاثي الأبعاد: غرفة modern بلمسات أنثوية، وكل غرض فيها قسم من الموقع.
+> العربية: هذا الملف أيضًا متوفر بالعربية في [`README.ar.md`](README.ar.md).
+
+A three-dimensional portfolio: a modern room with feminine touches, where every object in the room is a section of the site.
 
 **React + TypeScript + Vite + Three.js (React Three Fiber) + zustand + motion + Phosphor Icons**
 
-## التشغيل
+## Running the project
 
 ```bash
 npm install
-npm run dev          # تطوير
-npm run build        # نسخة الإنتاج (مجلد dist)
-npm run typecheck    # فحص الأنواع
-npm run check:arch   # فحص الـ clean architecture
+npm run dev            # development
+npm run build          # production build (dist/)
+npm run typecheck      # type checking
+npm run check:arch     # clean-architecture rules check
+npm run compress:models  # Draco-compress public/models (originals kept in models-original/)
 ```
 
-## كيف بعبّي بياناتي؟
+## Where do I put my data?
 
-ملف واحد فقط: `src/infrastructure/data/portfolio.data.ts`
+One file: `src/infrastructure/data/portfolio.data.ts`
 
-كل نص له نسختين: `ar` و `en`. غيّري الدور، المشاريع، المهارات، الخبرات، وروابط التواصل.
+Every text has two versions: `ar` and `en`. Change the role, projects, skills, experience and contact links there.
 
-المهارات بتتحول لكتب على الرفوف تلقائياً:
+Skills turn into books on shelves automatically:
 
-- كل **category** = رف.
-- كل **skill** = كتاب باسمها على الرف.
-- **level** (من 1 لـ 5) = طول الكتاب.
+- each **category** becomes a shelf,
+- each **skill** becomes a book named after it,
+- **level** (1 to 5) becomes the book's thickness.
 
-## الأغراض والأقسام
+## Objects and sections
 
-| الغرض | القسم |
+| Object | Section |
 |---|---|
-| اللابتوب (بيفتح ويسكر مع القسم) | المشاريع |
-| رفوف الكتب (arch) | المهارات |
-| الدفتر | عنّي |
-| المجلات | الخبرات |
-| التلفون | تواصل |
+| Laptop (opens/closes with the section) | Projects |
+| Book shelves (arch) | Skills |
+| The notebook | About |
+| The magazines | Experience |
+| The phone | Contact |
 
-باقي الأغراض ديكور: مرآة arch، فوتيه bouclé، طاولة جانبية بفازة ورد، نبتة كبيرة، lamp، pampas، neon heart، وشباك بستائر شفافة.
+The remaining objects are decor: an arch mirror, a bouclé armchair, a side table with a flower vase, a large plant, a lamp, pampas grass, a neon heart, and a curtained window.
 
-## أغراض بتتحرك (ما إلها قسم)
+## Interactive objects (no section of their own)
 
-الغرفة مسكّرة وإنتِ جواها. بتلفّي بالماوس أو بإصبعك (بدون حدود). كبسة على الغرض بتعمل شي:
+The visitor stands inside the closed room and looks around with the mouse or a finger (no limits). Pressing an object does something:
 
-| الغرض | شو بيصير |
+| Object | What happens |
 |---|---|
-| سويتش الحيط (جنب الباب) | نهار / ليل: كبسة ناعمة وصوت خفيف، والإضاءة بتتبدّل تدريجياً بدون وميض |
-| الشيش على الشباك | بينزل وبيطلع، والإضاءة بتتغير |
-| المصابيح (lamp الأرض) | بتنطفي وبتنوّر |
-| الباب | بتفتح وبتمشي منه لبرا (للممر)، وبترجعك لشاشة الدخول. زر «دخول» أو مفتاح Enter بيفتح الباب وبيمشيك لجوا؛ وزر «خروج» بجانب تبديل اللغة بيطلعك لبرا |
-| الدرج | كل درج بينسحب لحاله وفيه ملابس |
-| اللابتوب | بيفتح لما تفتحي قسم المشاريع، وبيسكّر لما ترجعي |
-| القطة | الراس بيتبع الماوس. كبسة عليها: بتنداس وبتطلّع قلوب |
-| كبة الصوف على الأرض | كبسة عليها: بتتدحرج، والقطة بتنزل من مقعد الشباك، بتلحقها وبتضربها، وبعدين بترجع |
+| Wall switch (by the door) | Room lights: a soft press and lighting fades gradually, no flicker |
+| The window blind | Rolls down and up; the lighting follows |
+| The lamps | Turn off and on |
+| The front door | Opens and you walk out to the landing; it brings you back to the entrance screen. The «Enter» button or the Enter key walks you in; the «Leave» button next to the language toggle walks you out |
+| The dresser | Each drawer slides out on its own with clothes inside |
+| The laptop | Opens with the Projects section and closes when you go back |
+| The desk lamp | Press it to toggle; it shines warmer the darker the room gets |
+| The cat | Its head follows the mouse. Press it: it flattens and pops hearts |
+| The wool ball on the floor | Press it: it rolls, the cat jumps down from the window seat, chases it, bats it, then returns |
 
-حجم الغرفة بـ `presentation/scene/layout.ts`. حالة الإضاءة (نهار، شيش، مصابيح) بـ `useLightState.ts`. حركة القطة واللعبة بـ `items/Cat.tsx`.
+Room dimensions live in `presentation/scene/layout.ts`. Lighting state (day, blind, lamps) lives in `useLightState.ts`. The cat's motion and its game live in `items/Cat.tsx`.
 
-## الـ Clean Architecture
+## Clean architecture
 
 ```
 src/
-  domain/           الكيانات والقواعد. TypeScript صافي، بلا أي مكتبة.
-  application/      الـ use cases + الـ ports (interfaces).
-  infrastructure/   تنفيذ الـ ports + ملف البيانات.
-  presentation/     React: المشهد 3D + الواجهة + الـ state.
-  app/              Composition root: هون بس منركّب القطع مع بعض.
+  domain/           Entities and rules. Pure TypeScript, no libraries.
+  application/      Use cases + ports (interfaces).
+  infrastructure/   Port implementations + the data file.
+  presentation/     React: the 3D scene + UI + state.
+  app/              Composition root: the only place that wires concrete classes.
 ```
 
 ```
 presentation → application → domain
 infrastructure → application → domain
-app → الكل
+app → everything
 ```
 
-القواعد مفحوصة تلقائياً بـ `npm run check:arch`:
+The rules are checked automatically by `npm run check:arch`:
 
-- `domain` و `application` و `infrastructure` ممنوع تستورد أي package خارجي.
-- `presentation` ممنوع تستورد `infrastructure` أبداً. بتاخد كل شي من خلال الـ use cases.
+- `domain`, `application` and `infrastructure` must not import any external package.
+- `presentation` must never import `infrastructure`; it goes through the use cases only.
 
-### مثال: ربط API بدل الملف
+### Example: wiring an API instead of the file
 
-1. اكتبي `ApiPortfolioRepository implements PortfolioRepository` بمجلد `infrastructure/repositories`.
-2. بدّلي سطر واحد بـ `app/container.ts`.
-3. ما بيتغير شي بالواجهة ولا بالـ use cases.
+1. Write `ApiPortfolioRepository implements PortfolioRepository` under `infrastructure/repositories`.
+2. Change a single line in `app/container.ts`.
+3. Nothing changes in the UI or the use cases.
 
-## تعديل المشهد 3D
+## Tweaking the 3D scene
 
-- ألوان الغرفة: `presentation/scene/palette.ts`
-- مكان الكاميرا لكل قسم: `presentation/scene/cameraViews.ts`
-- ترتيب الأغراض: `presentation/scene/Room.tsx`
-- كل غرض بملف: `presentation/scene/items/*.tsx`
-- الإضاءة (نهار/ليل): `presentation/scene/Lights.tsx`
+- Room colours: `presentation/scene/palette.ts`
+- Camera placement per section: `presentation/scene/cameraViews.ts`
+- Object layout: `presentation/scene/Room.tsx`
+- One file per object: `presentation/scene/items/*.tsx`
+- Lighting (day/night): `presentation/scene/Lights.tsx`
 
-## الأيقونات
+## Icons
 
-كلها من مكتبة **Phosphor** (نمط duotone). مكان الاختيار بملف واحد: `presentation/ui/icons.tsx`.
+All icons come from **Phosphor** (duotone style), chosen in one place: `presentation/ui/icons.tsx`.
 
-## الحركات
+## Motion
 
-- الكاميرا: `smoothTime` بـ `CameraRig.tsx` (أكبر = أنعم وأبطأ).
-- الـ panels والـ dock: مكتبة `motion` (springs). وبتحترم إعداد "تقليل الحركة" بالجهاز.
-- النهار والليل: بينتقلوا تدريجياً (الإضاءة والسما والنيون).
-- الأغراض بتطلع شوي لما تمرري الماوس عليها.
-- إذا كان الجهاز ضعيف، الدقة بتنزل لحالها (`PerformanceMonitor`).
+- Camera: smooth flights between sections plus free walking (WASD, drag, wheel) in `CameraRig.tsx`.
+- Panels and dock: the `motion` library (springs), honouring the device's reduced-motion setting.
+- Day and night transition gradually (lights, sky and neon) and follow the visitor's clock (day from 6 AM to 6 PM).
+- On weak devices the resolution steps down on its own (`PerformanceMonitor`).
 
-## الموديلات الجاهزة
+## Bundled models
 
-4 موديلات من Khronos glTF Sample Assets (ترخيص CC BY 4.0): فازة الورد، النبتة الكبيرة، كنبة مخمل وكرسي. موجودين بـ `public/models/` مع التفاصيل بـ `CREDITS.md`. **لازم تبقي الـ credit** إذا نشرتي الموقع.
+Models come from the Khronos glTF Sample Assets (CC BY 4.0): the flower vase, the large plant, the velvet sofa, the sheen chair, the iridescent lamp and the cat. They live in `public/models/`, with details in `CREDITS.md`. **Keep the credit** if you publish the site.
 
-لإضافة موديل من Blender: صدّريه `.glb`، حطّيه بـ `public/models/`، وحمّليه بـ `useGLTF` متل `items/Models.tsx`.
+The models are Draco-compressed (geometry compression with no noticeable quality loss) via `npm run compress:models`, and the decoder is hosted by the site itself under `public/draco/` — loading never depends on an external CDN. If you replace a `.glb` manually, run the script once more. The full, uncompressed copies are kept in `models-original/`, which git ignores.
 
-## النشر
+To add a model from Blender: export it as `.glb`, drop it into `public/models/`, and load it with `useGLTF` the way `items/Models.tsx` does.
+
+## Deployment
 
 ### GitHub Pages
 
-ملف `.github/workflows/deploy.yml` يبني الموقع وينشره تلقائياً على GitHub Pages عند كل push إلى `main`. إعداد Vite الحالي `base: './'` مناسب لمسار المستودع على Pages، وملفات النماذج تُحمّل من المسار النسبي.
+`.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`. The current Vite setting `base: './'` fits the repository path on Pages, and model files load from the relative path.
 
-1. ارفعي المشروع إلى مستودع GitHub. إذا كان اسم المستودع مثل `cozy-desk-portfolio`، فالرابط سيكون `https://<username>.github.io/cozy-desk-portfolio/`.
-2. من المستودع افتحي **Settings → Pages**.
-3. تحت **Build and deployment** اختاري **Source: GitHub Actions**.
-4. ادفعي المشروع إلى فرع `main`، أو شغّلي **Deploy to GitHub Pages** يدوياً من تبويب **Actions**.
-5. بعد نجاح سير العمل، افتحي الرابط الظاهر في **Settings → Pages**. كل push لاحق إلى `main` سينشر التحديثات تلقائياً.
+1. Push the project to a GitHub repository. For a repo named `cozy-desk-portfolio` the URL will be `https://<username>.github.io/cozy-desk-portfolio/`.
+2. Open **Settings → Pages** in the repository.
+3. Under **Build and deployment**, choose **Source: GitHub Actions**.
+4. Push to `main`, or run **Deploy to GitHub Pages** manually from the **Actions** tab.
+5. Once the workflow succeeds, open the URL shown in **Settings → Pages**. Every later push to `main` publishes automatically.
 
-إذا كان الفرع الأساسي عندك ليس `main`، غيّري اسم الفرع في `.github/workflows/deploy.yml`.
+The shared notes wall needs its two values at build time: add `VITE_JSONBIN_BIN_ID` and `VITE_JSONBIN_KEY` under **Settings → Secrets and variables → Actions**; the workflow passes them to the build command (GitHub Pages never sees your `.env.local`).
 
-للنشر على Vercel أو Netlify: شغّلي `npm run build` ثم انشري مجلد `dist`.
+If your default branch is not `main`, change the branch name in `.github/workflows/deploy.yml`.
 
+For Vercel or Netlify: run `npm run build` and publish the `dist` folder.
 
-## التنقل بالغرفة
+## Moving around the room
 
-| الزر | الحركة |
+| Key | Action |
 |---|---|
-| W / S | مشي قدام / ورا |
-| A / D | مشي جنب |
-| السهم فوق / تحت | التنقل بين الأقسام بالترتيب |
-| السهم يمين / شمال | لفّ |
-| Shift | جري |
-| Q / E | نزول / طلوع |
-| عجلة الماوس | التنقل بين الأقسام بالترتيب |
-| سحب بالماوس | تلفّتي حوالين نفسك |
+| W / S | Walk forward / back |
+| A / D | Strafe left / right |
+| Arrow up / down | Browse sections in order |
+| Arrow left / right | Turn |
+| Shift | Run |
+| Q / E | Go lower / higher |
+| Mouse wheel | Browse sections in order |
+| Mouse drag | Turn around in place |
 
-أي حركة منك بتوقّف الطيران لقسم وبترجّعك للغرفة. التصادم بـ `walkArea.ts`، والكاميرا بـ `CameraRig.tsx`.
+Any movement of your own stops a section flight and returns control to you. Collision rules live in `walkArea.ts`, the camera in `CameraRig.tsx`.
 
-## المؤثرات
+## Post-processing
 
-`Scene.tsx` فيه `Effects`: ambient occlusion، bloom، tone mapping وvignette. القماش والسجاد والفرو بـ `Fuzzy` (`Pastel.tsx`) مع sheen وtexture ألياف. بقعة الشمس بـ `items/SunPatch.tsx`. المهارات بـ `infrastructure/data/portfolio.data.ts`، وكل فئة رف.
+`Scene.tsx` mounts `Effects`: ambient occlusion, bloom, tone mapping and vignette. Fabrics, rugs and fur use `Fuzzy` (`Pastel.tsx`) with sheen and a fibre texture. The sun patch lives in `items/SunPatch.tsx`. Skills come from `infrastructure/data/portfolio.data.ts`, one shelf per category.
 
-## جدار الملاحظات
+## The guest-notes wall
 
-الجدار الأمامي (ورا الكاميرا لما تدخلي) عليه لوح كتّان وورق ملوّن. الزائر بيفتح «جدار الملاحظات» من الشريط السفلي، بيكتب اسمه وكلمته وبيختار لون الورقة، والورقة بتنلصق على الجدار.
+The front wall (behind you as you enter) carries a linen pinboard with coloured paper. Visitors open «Notes wall» from the bottom dock, write a name and a message, pick a paper colour, and the note sticks to the wall.
 
-| الطبقة | الملف |
+| Layer | File |
 |---|---|
-| domain | `domain/entities/guestNote.ts` (الشكل والحدود: 24 حرف للاسم، 160 للملاحظة) |
-| application | `ports/GuestNoteRepository.ts`، `usecases/AddGuestNote.ts`، `usecases/ListGuestNotes.ts` |
-| infrastructure | `repositories/LocalStorageGuestNoteRepository.ts`، `data/guestNotes.seed.ts` (ملاحظات تجريبية) |
-| presentation | `ui/panels/NotesPanel.tsx`، `scene/items/NotesWall.tsx`، `state/notesStore.ts` |
+| domain | `domain/entities/guestNote.ts` (shape and limits: 24 characters for the name, 160 for the message) |
+| application | `ports/GuestNoteRepository.ts`, `usecases/AddGuestNote.ts`, `usecases/ListGuestNotes.ts` |
+| infrastructure | `repositories/JsonBinGuestNoteRepository.ts` (the shared wall), `repositories/LocalStorageGuestNoteRepository.ts` (local fallback), `data/guestNotes.seed.ts` (demo notes) |
+| presentation | `ui/panels/NotesPanel.tsx`, `scene/items/NotesWall.tsx`, `state/notesStore.ts`, `state/NotesLoader.tsx` |
 
-مهم: الملاحظات محفوظة بمتصفح كل زائر لحاله (localStorage)، يعني ما بتوصل إلك ولا بيشوفها زائر تاني. لتصير مشتركة اكتبي class جديد بيطبّق `GuestNoteRepository` (Firebase أو Supabase أو API إلك) وبدّلي سطر واحد بـ `app/container.ts`. لمسح الملاحظات التجريبية فرّغي `guestNotesSeed`.
+Important: notes are **shared between all visitors**. The current solution keeps the wall in a single bin on JSONBin:
 
-## الجدران الأربعة
+1. Create a free jsonbin.io account — use a dedicated account for this site only, because the write key ends up inside the public bundle where anyone can read it. A dedicated account limits the blast radius to the notes bin itself.
+2. Create a new Bin whose initial content is exactly `[]`.
+3. Make the Bin PUBLIC (reads then need no key) or PRIVATE if you prefer.
+4. Copy the **Bin ID** into `VITE_JSONBIN_BIN_ID` and the **Master Key** into `VITE_JSONBIN_KEY` in `.env.local` (same key names as in `.env.example`), and add the same names as secrets in the GitHub repository.
+5. Without those two variables the site degrades gracefully to per-visitor localStorage (handy for keyless development).
 
-- الخلفي: الرفوف والمكتب واللوحات والنيون.
-- اليسار: الشباك ومقعده، ماكرامية، رف صغير ولوحتين نباتيتين.
-- اليمين: الباب، ساعة حقيقية، علّاقات، الدرج والمراية والسويتش.
-- الأمامي: جدار الملاحظات ولوحتين على الجنبين.
+How the wall stays in sync: every visitor reads the same bin (`GET /v3/b/{id}/latest`), writes send the whole array back (`PUT /v3/b/{id}`), and the wall refreshes every 30 seconds or when the tab becomes visible again, so one visitor's note reaches everyone without a reload. Two caveats: JSONBin has no atomic append, so two visitors adding a note at the very same instant may lose one of them (acceptable for a portfolio demo), and the key ships to the client, so never attach an important account to it. To remove the demo notes, empty `guestNotesSeed`.
 
-## الجولة السابعة
+## The four walls
 
-- **لوح الخبرات**: انحذف. الخبرات صارت بكومة المجلات على المكتب، وبتقرا من `portfolio.experience`.
-- **الأجندة**: روزنامة على الحيط الأيسر + قسم `agenda`. الكيان `domain/entities/agenda.ts`، الـ use case `GetUpcomingAgenda`، والبيانات بـ `infrastructure/data/portfolio.data.ts` (تواريخ تجريبية، بدّليها بتواريخك بصيغة `YYYY-MM-DD`).
-- **تنقل أسلس**: الانتقال بين الأقسام صار برحلة زمنية ناعمة، والعجلة بتمشّي خطوة وحدة وحدة.
-- **لوحات واقعية**: `scene/paintings.ts` بترسم لوحات (غروب، تجريدي، نباتي) مع إطار وزجاج.
-- **القطة**: فرو بطبقات وعيون أوضح. ما استخدمت موديل جاهز؛ إذا عندك `.glb` ممكن نبدّلها.
-- **توزيع الجدران**: الخبرات خلفي يمين، الروزنامة يسار، المعرض والماكرامي أمامي، اللمبة تحركت.
+- Back: shelves, desk, paintings and the neon.
+- Left: the window with its seat, a macramé piece, a small shelf and two botanical prints.
+- Right: the door, a real clock, hooks, the dresser, the mirror and the switch.
+- Front: the notes wall with a print on each side.
 
-## الجولة الثامنة (حيط الباب)
+## Revision log
 
-- **ساعة رقمية**: `DigitalClock.tsx` بتعرض الوقت الحقيقي مع التاريخ باللغة الحالية (حلّت محل ساعة العقارب).
-- **الباب**: سادة بلا زخارف، مع 3 مفصلات ومقبض ذراع (lever) على الوجهين. الذراع بينزل شوي لما ينفتح الباب.
-- **المرايا**: `GlassMirror.tsx` عكس حقيقي للغرفة + لمعة زجاج. بتنطبق على المراية الدائرية وعلى المراية الطويلة.
-- **الدرج**: ثلاث أدراج بوجه مؤطر ومقبض بار. محتواها بـ `DrawerContents.tsx`: أدراج المجوهرات، "علبة الذكريات" (بولارويد، رسالة بختم قلب، مفتاح، برطمان يراعات مضيء)، وبطانيات مع أرنب قطيفة.
-
-## الجولة التاسعة
-
-- **الأجندة** (الروزنامة الصغيرة) صارت مكان لوح الخبرات على الحيط الخلفي يمين.
-- **اللابتوب** هو الوحيد اللي بيمثل المشاريع: بينفتح مع القسم وبيسكر لما يتسكر. الضغط عليه وهو مفتوح بسكّره.
-- **أغراض المكتب** بـ `DeskExtras.tsx`: ديسك مات، ماوس، كوستر، ملاحظات لاصقة، شرايط washi، صورة بإطار، صحن ماكرون وسكرنشي.
-
-## الجولة العاشرة
-
-- **كنبة وكرسي جاهزين** (موديلات حقيقية): `VelvetSofa` و`AccentChair` بـ `items/Models.tsx`، ومتلونين بألوان الغرفة. الكرسي حلّ محل الكنبة القديمة، والكنبة الجديدة وسط الغرفة.
-- **الحيط الأمامي**: شلت لوحات المعرض، وضل جدار الملاحظات بس.
-- **الطاولة الصغيرة**: كتب بس، بدون مزهرية.
-- **القطة**: ما لقيت موديل جاهز أقدر أحمّله. إذا عندك ملف `.glb` لقطة، ابعتيه وبركّبه.
-
-## الجولة الحادية عشرة
-
-- **ما في تكبير عند مرور الماوس**: `Interactive` صار بس مؤشر يد واسم صغير، بدون ما يتحرك أو يكبر شي.
-- **اللابتوب**: لما يكون مسكّر بيتطبق على الجسم بدون فجوة، ومعدن بلون وردي ذهبي، ولوحة المفاتيح عليها حروف حقيقية، ومنافذ جانبية.
-- **الدفتر**: صفحات منحنية مسطّرة بخط يد ورسمة قلب ونجمة، وشريط ورقي وقلم سداسي.
-- **كرسي المكتب**: نفس موديل الكرسي (`AccentChair`) بلون أخضر ناعم، مسحوب شوي عن المكتب.
-
-## الجولة الثانية عشرة
-
-- **المكتب**: شلت الأغراض الزايدة (ماوس، ماكرون، سكرنشي، شرايط، ملاحظات). بقي الديسك مات والكوستر وصورة صغيرة.
-- **شريط الإضاءة**: صار متناظر على الحيط الخلفي (نصين بنفس الشكل)، والقلب النيون فوق الروزنامة.
-- **ضو مكتبي**: `DeskLamp.tsx` بموديل جاهز (IridescenceLamp من Khronos، CC BY 4.0). بتضغطي عليه بيشتغل ويطفي، وبيقوى كل ما صارت الغرفة أغمق.
-- **موديلات اللابتوب والقطة**: ما قدرت أنزّلها لأن المواقع اللي فيها محجوبة من الشبكة عندي. إذا نزّلتيها بنفسك ابعتيها، وبركّبها.
-
-## الجولة 13: تصفح الأقسام بالسكرول
-
-- عجلة الماوس صارت تنقلك بين الأقسام بالترتيب (`SECTION_IDS`): لتحت = القسم التالي، لفوق = السابق.
-- فيه عتبة (`WHEEL_STEP`) ووقت انتظار قصير حتى ما تقفز عدة أقسام بحركة وحدة.
-- `PageUp` و`PageDown` بيعملوا نفس الشي من الكيبورد.
-- الكيبورد (WASD والأسهم) والسحب بالماوس وأزرار الشريط والضغط على الأغراض ضلوا متل ما هنن.
-- الكود كله بـ `scene/CameraRig.tsx`.
-
-## النهار والليل حسب الوقت
-
-- الغرفة بتفتح نهار من 6 الصبح لـ 6 المسا حسب ساعة جهاز الزائر، وغير هيك ليل (`domain/value-objects/dayPart.ts`).
-- بتتحقق من الساعة كل دقيقة، فإذا بقي الموقع مفتوح بيتبدل لحاله.
-- إذا الزائر ضغط زر نهار/ليل بإيده، بيوقف التبديل التلقائي لحد ما يعيد تحميل الصفحة.
-
-## الجولة 14
-
-- السكرول صار يشتغل من أي مكان بالشاشة (حتى فوق اللوحة الجانبية)، وإذا النص داخل اللوحة طويل بيسكرول هو أول.
-- شلت زر نهار/ليل من الشريط العلوي. النهار والليل حسب الساعة بس.
-- سويتش الحيط صار لإنارة الغرفة (فتح/إطفاء)، متل الأباجورة الأرضية.
-#   3 D - p o r t f o l i o  
- 
+Highlights of the later revisions: experience became the magazine pile on the desk; the agenda became a calendar on the left wall; the laptop is the single Projects object (opening with the section); the sofa, chair, desk lamp and cat are real GLB models recoloured to the room palette; scrolling browses sections (`CameraRig.tsx`); day/night follows the visitor's clock with automatic switching while the site stays open; and the wall switch controls the room lights. Full history lives in the commit log and in [`README.ar.md`](README.ar.md).

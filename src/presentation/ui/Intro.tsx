@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useUiStore } from '../state/uiStore'
+import { useLocale } from '../hooks/useLocale'
 
 /** Keeps a skip control available while the visitor walks through the door. */
 export function Intro() {
@@ -9,6 +10,7 @@ export function Intro() {
   const entranceStage = useUiStore((s) => s.entranceStage)
   const setEntranceStage = useUiStore((s) => s.setEntranceStage)
   const skipTransit = useUiStore((s) => s.skipTransit)
+  const { ui } = useLocale()
 
   useEffect(() => {
     if (entranceStage === 'ringing') {
@@ -25,7 +27,7 @@ export function Intro() {
     <div className={entered && transit === 'none' ? 'intro is-gone' : 'intro'} aria-hidden={entered && transit === 'none'}>
       {(entranceStage !== 'idle' || transit !== 'none') && (
         <button className="intro__skip" type="button" onClick={skipTransit}>
-          Skip
+          {ui.skip}
         </button>
       )}
       {transit === 'entering' && window.matchMedia('(prefers-reduced-motion: reduce)').matches && <div key="entrance-fade" className="intro__fade" />}

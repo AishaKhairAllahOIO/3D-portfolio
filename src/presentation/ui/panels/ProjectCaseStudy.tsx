@@ -22,7 +22,7 @@ const COPY = {
     requirementsOpen: 'فتح الملف',
     requirementsDownload: 'تنزيل PDF',
     galleryImage: 'لقطة من واجهة المشروع',
-    openDemo: 'فتح العرض المباشر',
+    openDemo: 'جرّبه مباشرة',
   },
   en: {
     back: 'Back to projects',
@@ -34,7 +34,7 @@ const COPY = {
     requirementsOpen: 'Open document',
     requirementsDownload: 'Download PDF',
     galleryImage: 'Project interface preview',
-    openDemo: 'Open live demo',
+    openDemo: 'Try it live',
   },
 } as const
 

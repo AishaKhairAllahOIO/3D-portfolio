@@ -8,7 +8,6 @@ export interface ProjectCaseStudy {
   galleryLimit?: number
   galleryImages?: readonly string[]
   demoUrl?: string
-  video?: string
   requirementsPdf?: string
 }
 
@@ -49,8 +48,6 @@ export const PROJECT_CASE_STUDIES: Readonly<Record<string, ProjectCaseStudy>> = 
     requirementsPdf: 'requirements.pdf',
   },
   'kanz-tools': {
-    folder: 'kanz-tools',
-    galleryLimit: 1,
     context: {
       ar: 'خدمة كنز تولز لتأجير الأدوات والمعدات تربط العملاء بالكتالوج والحزم والحجز والدفع وتتبع الطلبات، كما تسمح لهم بإضافة أدواتهم للايجار.',
       en: 'Kanz Tools is an equipment rental service that connects customers with the catalog, packages, booking, payment, order tracking, and tool publishing.',
@@ -90,9 +87,6 @@ export const PROJECT_CASE_STUDIES: Readonly<Record<string, ProjectCaseStudy>> = 
     ],
   },
   'sakan-go': {
-    folder: 'sakan-go',
-    galleryLimit: 30,
-    video: 'demo.mp4',
     context: {
       ar: 'رحلة استئجار العقار تحتاج إلى ربط استعراض العقارات بإجراءات التحقق والحجز وإدارة الطلب.',
       en: 'A property rental journey needs to connect property discovery with identity checks, booking, and request management.',

@@ -10,7 +10,7 @@ const NIGHT = { sky: new THREE.Color('#8f86ff'), ground: new THREE.Color('#3a2a6
 
 const SPAN = ROOM.x1 + 1.5
 /** The apartment is wide, so the shadow map needs to be big to stay crisp. */
-const SHADOW_MAP = typeof window !== 'undefined' && window.innerWidth < 820 ? 1024 : 2048
+const SHADOW_MAP = typeof window !== 'undefined' && window.innerWidth < 820 ? 1024 : 1536
 
 /** Studio lighting that glides between day and night. */
 export function Lights() {

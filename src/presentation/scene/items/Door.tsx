@@ -71,6 +71,7 @@ export function Door() {
   const angle = useRef(0)
   const lever = useRef<THREE.Group>(null)
   const lever2 = useRef<THREE.Group>(null)
+  const doorway = useRef<THREE.PointLight>(null)
 
   const leafGeo = useMemo(() => {
     const g = new THREE.ExtrudeGeometry(archShape(DOOR.width - 0.04, DOOR.height - 0.02), extrudeSettings(0.04, 0.3))
@@ -87,6 +88,8 @@ export function Door() {
     const dip = Math.sin(Math.min(a * 7, 1) * Math.PI) * (open ? 0.55 : 0.4)
     if (lever.current) lever.current.rotation.z = -dip
     if (lever2.current) lever2.current.rotation.z = -dip
+    // the hallway light through the open door fades with the leaf instead of popping
+    if (doorway.current) doorway.current.intensity = THREE.MathUtils.damp(doorway.current.intensity, open ? 1.6 : 0, 4.8, dt)
   })
 
   const doorLeaf = (
@@ -130,7 +133,7 @@ export function Door() {
       <FlowerPot position={[0.82, 0, -0.34]} />
       <NamePlate visible={showEntranceCards} />
       <DoorNote visible={showEntranceCards} onHover={setEntranceHover} onOpen={enter} />
-      <pointLight position={[0.48, 1.35, 0.34]} color="#ffca86" intensity={open ? 1.6 : 0} distance={3.5} decay={2} />
+      <pointLight ref={doorway} position={[0.48, 1.35, 0.34]} color="#ffca86" intensity={0} distance={3.5} decay={2} />
 
       {/* doormat outside the threshold */}
       <group position={[0, 0.012, -0.58]}>

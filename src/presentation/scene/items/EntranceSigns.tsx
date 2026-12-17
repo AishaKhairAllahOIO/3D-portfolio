@@ -4,18 +4,43 @@ import { Flower } from '@phosphor-icons/react'
 import * as THREE from 'three'
 import { Gold } from '../Pastel'
 import { repaintWhenFontsReady } from '../textTexture'
+import { useLocale } from '../../hooks/useLocale'
+
+/** The entrance card and the name-plate dialog speak the visitor's language. */
+const ENTRANCE = {
+  ar: {
+    doorLine: 'تعالي شوفي شو عم أبني',
+    doorOpen: 'افتح الباب وادخل',
+    plateLabel: 'عائشة خيرالله، مطوّرة واجهات أمامية',
+    role: 'مطوّرة واجهات أمامية',
+    line: 'بحوّل الأفكار لواجهات سهلة، دافئة، وكل واحد يقدر يستخدمها.',
+    close: 'إغلاق',
+    dir: 'rtl',
+  },
+  en: {
+    doorLine: "Come see what I've been building",
+    doorOpen: 'Open the door',
+    plateLabel: 'Aisha Khairallah, Frontend Developer',
+    role: 'Frontend Developer',
+    line: 'I turn ideas into friendly, accessible interfaces.',
+    close: 'Close',
+    dir: 'ltr',
+  },
+} as const
 
 /** The small card hanging on a nail on the door. */
 export function DoorNote({ onOpen, onHover, visible }: { onOpen: () => void; onHover: (v: boolean) => void; visible: boolean }) {
+  const { locale } = useLocale()
+  const copy = ENTRANCE[locale]
   return (
     <Html center className="door-sign-anchor" position={[0, 1.62, -0.12]} zIndexRange={[19, 0]}
-      style={{ direction: 'ltr', visibility: visible ? 'visible' : 'hidden', pointerEvents: visible ? 'auto' : 'none' }}>
+      style={{ direction: copy.dir, visibility: visible ? 'visible' : 'hidden', pointerEvents: visible ? 'auto' : 'none' }}>
       <div className="door-note" aria-hidden={!visible}>
-        <p>Come see what I've been building</p>
+        <p>{copy.doorLine}</p>
         <button type="button" onClick={onOpen}
           onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)}
           onFocus={() => onHover(true)} onBlur={() => onHover(false)}>
-          Open the door
+          {copy.doorOpen}
         </button>
       </div>
     </Html>
@@ -25,6 +50,8 @@ export function DoorNote({ onOpen, onHover, visible }: { onOpen: () => void; onH
 /** A vertical name plaque beside the door. Clicking it opens the profile card. */
 export function NamePlate({ visible }: { visible: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const { locale } = useLocale()
+  const copy = ENTRANCE[locale]
   const { texture, repaint } = useMemo(() => makeNamePlateTexture(), [])
   useEffect(() => {
     repaintWhenFontsReady(repaint)
@@ -42,18 +69,18 @@ export function NamePlate({ visible }: { visible: boolean }) {
         </mesh>
         <Html center className="door-sign-anchor" position={[0, 0, 0.04]} zIndexRange={[19, 0]}
           style={{ visibility: visible ? 'visible' : 'hidden', pointerEvents: visible ? 'auto' : 'none' }}>
-          <div aria-hidden={!visible}>
-            <button type="button" className="nameplate-hit-area" aria-label="Aisha Khairallah, Frontend Developer"
+          <div aria-hidden={!visible} dir={copy.dir}>
+            <button type="button" className="nameplate-hit-area" aria-label={copy.plateLabel}
               aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} />
             <dialog ref={dialog} className="namecard" aria-labelledby="namecard-title"
               onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
               <div>
                 <Flower size={28} weight="fill" aria-hidden />
                 <h2 id="namecard-title">Aisha Khairallah</h2>
-                <p><b>Frontend Developer</b></p>
+                <p><b>{copy.role}</b></p>
                 {/* TODO: write your own two lines, and add your GitHub and LinkedIn links */}
-                <p>I turn ideas into friendly, accessible interfaces.</p>
-                <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+                <p>{copy.line}</p>
+                <button type="button" onClick={() => dialog.current?.close()}>{copy.close}</button>
               </div>
             </dialog>
           </div>

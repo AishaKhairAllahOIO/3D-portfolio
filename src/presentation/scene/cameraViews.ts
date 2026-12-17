@@ -9,7 +9,7 @@ export interface CameraView {
 
 export const DOOR_ENTRY_SECONDS = 2.25
 export const ENTRY_HOP_SECONDS = 0.45
-export const DOOR_EXIT_SECONDS = 3.8
+export const DOOR_EXIT_SECONDS = 3.1
 
 /** Where the camera stands for each section. Tweak the numbers to taste. */
 export const CAMERA_VIEWS: Record<SectionId, CameraView> = {
@@ -19,7 +19,9 @@ export const CAMERA_VIEWS: Record<SectionId, CameraView> = {
   about: { position: [2.95, 2.15, 0.1], target: [2.95, 2.0, -2.57] },
   experience: { position: [1.95, 2.75, -0.75], target: [1.95, 2.5, 3.8] },
   contact: { position: [2.2, 1.95, -0.75], target: [3.58, 1.08, -0.75] },
-  memory: { position: [2.1, 2.2, 0.0], target: [2.65, 2.2, -2.6] },
+  // the wall calendar on the left wall opens the memory gallery, so this view stands
+  // in front of that calendar (the agenda), not by the name board on the right wall
+  memory: { position: [-0.9, 2.1, -1.25], target: [-3.95, 2.25, -1.25] },
   notes: { position: [-1.95, 2.75, -0.75], target: [-1.95, 2.5, 3.8] },
 }
 

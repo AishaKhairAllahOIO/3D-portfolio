@@ -17,8 +17,8 @@ import { dragState } from './dragState'
 
 const EYE_MIN = 0.9
 const EYE_MAX = 3.3
-const WALK = 2.2
-const RUN = 4.2
+const WALK = 2.6
+const RUN = 4.8
 
 /** Where the camera should stand for a view, adjusted for the screen and the side panel. */
 function fitToScreen(view: CameraView, isHome: boolean): CameraView {
@@ -85,11 +85,14 @@ function makeFlight(from: { pos: THREE.Vector3; yaw: number; pitch: number }, vi
   const dist = from.pos.distanceTo(to)
   const turn = Math.abs(Math.atan2(Math.sin(lookAngles(view).yaw - from.yaw), Math.cos(lookAngles(view).yaw - from.yaw)))
   if (dist < 0.03 && turn < 0.02) return null
-  const seconds = THREE.MathUtils.clamp(1.3 + dist * 0.3 + turn * 0.45, 1.6, 3.4)
+  // snappy, not teleporty: shorter trips and turns than before, still eased both ends
+  const seconds = THREE.MathUtils.clamp(0.85 + dist * 0.22 + turn * 0.3, 1.0, 2.1)
   return makeRoute(from, [view], 0, seconds)
 }
 
 const WHEEL_STEP = 70 // wheel distance that counts as one step
+/** How long section browsing stays locked between steps. Short keeps browsing feeling quick. */
+const STEP_LOCK_MS = 600
 
 // Reused every frame instead of allocating a fresh Vector3 sixty times a second.
 const wish = new THREE.Vector3()
@@ -119,6 +122,8 @@ export function CameraRig() {
   const keys = useRef(new Set<string>())
   const wheel = useRef({ sum: 0, last: 0, lockUntil: 0 })
   const skipFly = useRef(false)
+  // the lens glides between the intro and the in-room width instead of popping
+  const fovTarget = useRef<number | null>(null)
 
   useEffect(() => {
     if (transit === 'skipping') {
@@ -215,7 +220,7 @@ export function CameraRig() {
         const i = NAV_SECTION_IDS.indexOf(current as (typeof NAV_SECTION_IDS)[number])
         const next = NAV_SECTION_IDS[i + (k === 'arrowdown' ? 1 : -1)]
         if (!next) return
-        wheel.current.lockUntil = now + 900
+        wheel.current.lockUntil = now + STEP_LOCK_MS
         ui.select(next)
         return
       }
@@ -272,8 +277,8 @@ export function CameraRig() {
         e.preventDefault()
         takeOver()
         if (camera instanceof THREE.PerspectiveCamera) {
-          camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY * 0.055, 38, 82)
-          camera.updateProjectionMatrix()
+          // the per-frame damp below eases the lens toward the new target
+          fovTarget.current = THREE.MathUtils.clamp((fovTarget.current ?? camera.fov) + e.deltaY * 0.055, 38, 82)
         }
         return
       }
@@ -299,7 +304,7 @@ export function CameraRig() {
       const i = NAV_SECTION_IDS.indexOf(current as (typeof NAV_SECTION_IDS)[number])
       const next = NAV_SECTION_IDS[i + dir]
       if (!next) return
-      wheel.current.lockUntil = now + 900
+      wheel.current.lockUntil = now + STEP_LOCK_MS
       ui.select(next)
     }
 
@@ -322,21 +327,33 @@ export function CameraRig() {
   }, [gl, camera])
 
   // The door needs extra room in the intro; tall screens keep a wider lens afterward too.
+  // Only the target is set here; the frame loop eases the lens to it, so finishing the
+  // entrance (or leaving the room) never snaps the zoom.
   useEffect(() => {
-    const apply = () => {
-      const cam = camera as THREE.PerspectiveCamera
+    const apply = (instant: boolean) => {
       const tall = window.innerWidth / window.innerHeight < 1.2
       const intro = !entered || transit === 'entering'
-      cam.fov = tall ? (intro ? 84 : 78) : (intro ? 70 : 58)
-      cam.updateProjectionMatrix()
+      fovTarget.current = tall ? (intro ? 84 : 78) : (intro ? 70 : 58)
+      if (instant && camera instanceof THREE.PerspectiveCamera) {
+        camera.fov = fovTarget.current
+        camera.updateProjectionMatrix()
+      }
     }
-    apply()
-    window.addEventListener('resize', apply)
-    return () => window.removeEventListener('resize', apply)
+    apply(fovTarget.current === null)
+    const onResize = () => apply(false)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   }, [camera, entered, transit])
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
+    if (fovTarget.current !== null && camera instanceof THREE.PerspectiveCamera) {
+      const next = THREE.MathUtils.damp(camera.fov, fovTarget.current, 6, dt)
+      if (Math.abs(next - camera.fov) > 1e-3) {
+        camera.fov = next
+        camera.updateProjectionMatrix()
+      }
+    }
     const K = keys.current
     const p = pos.current
     const L = look.current
@@ -387,15 +404,16 @@ export function CameraRig() {
     wish.multiplyScalar(speed)
     wish.x = THREE.MathUtils.clamp(wish.x, -RUN * 1.5, RUN * 1.5)
     wish.z = THREE.MathUtils.clamp(wish.z, -RUN * 1.5, RUN * 1.5)
-    const ease = 1 - Math.exp(-6 * dt)
+    const ease = 1 - Math.exp(-8 * dt)
     vel.current.lerp(wish, ease)
 
     if (vel.current.lengthSq() > 1e-5) p.addScaledVector(vel.current, dt)
     p.y = THREE.MathUtils.clamp(p.y, EYE_MIN, EYE_MAX)
     keepInside(p)
     tpos.current.copy(p)
-    L.yaw = dampAngle(L.yaw, T.yaw, 9, dt)
-    L.pitch = THREE.MathUtils.damp(L.pitch, T.pitch, 9, dt)
+    // a touch quicker to follow the mouse and the turn keys, so roaming feels responsive
+    L.yaw = dampAngle(L.yaw, T.yaw, 12, dt)
+    L.pitch = THREE.MathUtils.damp(L.pitch, T.pitch, 12, dt)
 
     camera.position.copy(p)
     camera.rotation.set(L.pitch, L.yaw, 0, 'YXZ')

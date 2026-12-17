@@ -4,6 +4,7 @@ interface Strings {
   sections: Record<SectionId, string>
   skillCategories: Record<SkillCategory, string>
   enter: string
+  skip: string
   welcome: string
   previousSection: string
   nextSection: string
@@ -42,6 +43,7 @@ interface NotesStrings {
   sent: string
   empty: string
   tooLong: string
+  failed: string
   latest: string
   anonymous: string
   none: string
@@ -65,13 +67,14 @@ export const STRINGS: Record<Locale, Strings> = {
     skillCategories: {
       frontend: 'الواجهات الأمامية',
       mobile: 'تطوير تطبيقات الموبايل',
-      data: 'إدارة الحالة وواجهات API والبيانات',
+      data: 'إدارة الحالة والـ API والبيانات',
       architecture: 'المعمارية وحل المشكلات',
       programming: 'لغات البرمجة',
       tools: 'أدوات وسير العمل',
       creative: 'التصميم والويب ثلاثي الأبعاد',
     },
     enter: 'دخول',
+    skip: 'تخطّي',
     welcome: 'أهلاً فيكم بغرفتي',
     previousSection: 'القسم السابق',
     nextSection: 'القسم التالي',
@@ -82,11 +85,11 @@ export const STRINGS: Record<Locale, Strings> = {
     language: 'English',
     level: 'المستوى',
     shelfLegend: 'مهارات وتقنيات أستخدمها في تطوير الويب والتطبيقات.',
-    contactIntro: 'يسعدني تواصلكم معي',
-    noProjects: 'لا يوجد مشاريع بعد',
-    openCaseStudy: 'عرض دراسة الحالة',
+    contactIntro: 'يسعدني تواصلك معي، بأي وقت',
+    noProjects: 'ما في مشاريع لسا — قريباً',
+    openCaseStudy: 'شوف تفاصيل المشروع',
     viewCv: 'عرض السيرة الذاتية',
-    downloadCv: 'تحميل السيرة الذاتية',
+    downloadCv: 'تنزيل السيرة الذاتية',
     agenda: {
       upcoming: 'المواعيد القادمة',
       none: 'ما في مواعيد قريبة',
@@ -101,12 +104,13 @@ export const STRINGS: Record<Locale, Strings> = {
       messagePlaceholder: 'شو بدك تقول؟',
       color: 'لون الورقة',
       submit: 'الصقها على الجدار',
-      sent: 'انلصقت ملاحظتك على الجدار',
+      sent: 'علقت ملاحظتك على الجدار',
       empty: 'اكتب شي أول',
-      tooLong: 'الملاحظة طويلة شوي',
+      tooLong: 'الملاحظة طويلة شوي — الحد 160 حرف',
+      failed: 'ما قدرنا نلصق الملاحظة، جرّب كمان مرة',
       latest: 'آخر الملاحظات',
       anonymous: 'زائر',
-      none: 'الجدار فاضي، كون أول واحد',
+      none: 'الجدار لسا فاضي — كون أول واحد يعلّق ورقة',
     },
     actions: {
       light: 'إنارة الغرفة',
@@ -114,7 +118,7 @@ export const STRINGS: Record<Locale, Strings> = {
       deskLamp: 'ضو المكتب',
       blind: 'الشيش',
       door: 'خروج',
-      drawer: 'الدرج',
+      drawer: 'افتح الدرج',
       cat: 'القطة',
       toy: 'العبي معها',
     },
@@ -140,6 +144,7 @@ export const STRINGS: Record<Locale, Strings> = {
       creative: 'Design & 3D',
     },
     enter: 'Enter',
+    skip: 'Skip the intro',
     welcome: 'Welcome to my room',
     previousSection: 'Previous section',
     nextSection: 'Next section',
@@ -150,9 +155,9 @@ export const STRINGS: Record<Locale, Strings> = {
     language: 'العربية',
     level: 'Level',
     shelfLegend: 'Skills and technologies I use to build web and mobile applications.',
-    contactIntro: "I'd love to hear from you",
-    noProjects: 'No projects yet',
-    openCaseStudy: 'View case study',
+    contactIntro: "I'd love to hear from you — any time",
+    noProjects: 'No projects here yet — coming soon',
+    openCaseStudy: 'See the project details',
     viewCv: 'View CV',
     downloadCv: 'Download CV',
     agenda: {
@@ -169,12 +174,13 @@ export const STRINGS: Record<Locale, Strings> = {
       messagePlaceholder: 'What would you like to say?',
       color: 'Paper colour',
       submit: 'Stick it on the wall',
-      sent: 'Your note is on the wall',
+      sent: 'Pinned — your note is on the wall',
       empty: 'Write something first',
-      tooLong: 'That note is a bit long',
+      tooLong: "That's a bit long — up to 160 characters, please",
+      failed: 'Could not stick the note. Please try again.',
       latest: 'Latest notes',
       anonymous: 'Visitor',
-      none: 'The wall is empty. Be the first.',
+      none: 'The wall is still empty — be the first to pin a note',
     },
     actions: {
       light: 'Room lights',
@@ -182,7 +188,7 @@ export const STRINGS: Record<Locale, Strings> = {
       deskLamp: 'Desk lamp',
       blind: 'Blind',
       door: 'Leave',
-      drawer: 'Drawer',
+      drawer: 'Open the drawer',
       cat: 'Cat',
       toy: 'Play',
     },

@@ -33,6 +33,10 @@ jobs:
 
       - name: Build site
         run: npm run build
+        env:
+          # shared guest-notes wall (GitHub secrets: Settings → Secrets → Actions)
+          VITE_JSONBIN_BIN_ID: ${{ secrets.VITE_JSONBIN_BIN_ID }}
+          VITE_JSONBIN_KEY: ${{ secrets.VITE_JSONBIN_KEY }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -200,9 +200,17 @@ svg {
   inset: 0;
   pointer-events: none;
   z-index: 5;
+  transition: opacity 0.5s ease;
 }
 .overlay > * {
   pointer-events: auto;
+}
+/* hidden between door transits: fades instead of unmounting, and never eats clicks */
+.overlay.is-gone {
+  opacity: 0;
+}
+.overlay.is-gone > * {
+  pointer-events: none;
 }
 .topbar {
   position: absolute;

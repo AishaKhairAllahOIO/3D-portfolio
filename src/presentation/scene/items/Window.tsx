@@ -21,7 +21,7 @@ export function Window() {
   const sky = useRef<THREE.MeshBasicMaterial>(null)
   const sun = useRef<THREE.Mesh>(null)
   const moon = useRef<THREE.Mesh>(null)
-  const stars = useRef<THREE.MeshBasicMaterial>(null)
+  const starMats = useRef<(THREE.MeshBasicMaterial | null)[]>([])
 
   const glass = useMemo(() => new THREE.ShapeGeometry(archShape(W - 0.1, H - 0.05), 48), [])
   const frame = useMemo(() => new THREE.ExtrudeGeometry(archFrameShape(W, H, 0.06), extrudeSettings(0.05, 0.25)), [])
@@ -42,7 +42,8 @@ export function Window() {
     sky.current?.color.lerpColors(DAY_SKY, NIGHT_SKY, n)
     sun.current?.scale.setScalar(Math.max(0.001, 1 - n))
     moon.current?.scale.setScalar(Math.max(0.001, n))
-    if (stars.current) stars.current.opacity = n
+    // every star fades with the night, not just the first one
+    for (const m of starMats.current) if (m) m.opacity = n
   })
 
   return (
@@ -62,7 +63,7 @@ export function Window() {
       {starPoints.map((s, i) => (
         <mesh key={i} position={[s.x, s.y, 0.02]}>
           <circleGeometry args={[0.012 + (i % 3) * 0.006, 8]} />
-          <meshBasicMaterial ref={i === 0 ? stars : undefined} color="#ffffff" transparent opacity={0} toneMapped={false} />
+          <meshBasicMaterial ref={(m) => { starMats.current[i] = m }} color="#ffffff" transparent opacity={0} toneMapped={false} />
         </mesh>
       ))}
 
