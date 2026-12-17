@@ -111,7 +111,7 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
         increment means fewer total resizes before the device settles.
       */}
       <PerformanceMonitor
-        bounds={[0.60, 0.85]}
+        bounds={() => [0.60, 0.85]}
         flipflops={4}
         factor={0.5}
         onDecline={() => stepDpr(1)}
