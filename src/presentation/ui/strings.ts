@@ -16,6 +16,7 @@ interface Strings {
   shelfLegend: string
   contactIntro: string
   noProjects: string
+  openCaseStudy: string
   viewCv: string
   downloadCv: string
   notes: NotesStrings
@@ -63,9 +64,12 @@ export const STRINGS: Record<Locale, Strings> = {
     },
     skillCategories: {
       frontend: 'الواجهات الأمامية',
-      three: 'ثلاثي الأبعاد',
-      design: 'التصميم',
-      tools: 'أدوات',
+      mobile: 'تطوير تطبيقات الموبايل',
+      data: 'إدارة الحالة وواجهات API والبيانات',
+      architecture: 'المعمارية وحل المشكلات',
+      programming: 'لغات البرمجة',
+      tools: 'أدوات وسير العمل',
+      creative: 'التصميم والويب ثلاثي الأبعاد',
     },
     enter: 'دخول',
     welcome: 'أهلاً فيكم بغرفتي',
@@ -77,9 +81,10 @@ export const STRINGS: Record<Locale, Strings> = {
     leave: 'خروج',
     language: 'English',
     level: 'المستوى',
-    shelfLegend: 'كل كتاب يمثّل مهارة مذكورة في السيرة الذاتية',
+    shelfLegend: 'مهارات وتقنيات أستخدمها في تطوير الويب والتطبيقات.',
     contactIntro: 'يسعدني تواصلكم معي',
     noProjects: 'لا يوجد مشاريع بعد',
+    openCaseStudy: 'عرض دراسة الحالة',
     viewCv: 'عرض السيرة الذاتية',
     downloadCv: 'تحميل السيرة الذاتية',
     agenda: {
@@ -126,10 +131,13 @@ export const STRINGS: Record<Locale, Strings> = {
       notes: 'Notes wall',
     },
     skillCategories: {
-      frontend: 'Frontend',
-      three: '3D & Creative',
-      design: 'Design',
-      tools: 'Tools',
+      frontend: 'Frontend Development',
+      mobile: 'Mobile Development',
+      data: 'State, APIs & Data',
+      architecture: 'Architecture & Problem Solving',
+      programming: 'Programming Languages',
+      tools: 'Tools & Workflow',
+      creative: 'Design & 3D',
     },
     enter: 'Enter',
     welcome: 'Welcome to my room',
@@ -141,9 +149,10 @@ export const STRINGS: Record<Locale, Strings> = {
     leave: 'Leave',
     language: 'العربية',
     level: 'Level',
-    shelfLegend: 'Each book represents a skill listed on the CV.',
+    shelfLegend: 'Skills and technologies I use to build web and mobile applications.',
     contactIntro: "I'd love to hear from you",
     noProjects: 'No projects yet',
+    openCaseStudy: 'View case study',
     viewCv: 'View CV',
     downloadCv: 'Download CV',
     agenda: {

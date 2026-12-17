@@ -1,13 +1,19 @@
-import { ArrowUpRightIcon } from '@phosphor-icons/react'
+import { ArrowUpRightIcon, BookOpenTextIcon } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
+import { useState } from 'react'
+import type { Project } from '@/domain'
 import { ACCENT_HEX } from '../../scene/palette'
 import { useLocale } from '../../hooks/useLocale'
 import { usePortfolio } from '../../state/PortfolioContext'
+import { ProjectCaseStudy } from './ProjectCaseStudy'
 
 export function ProjectsPanel() {
   const { portfolio } = usePortfolio()
   const { t, ui } = useLocale()
+  const [activeProject, setActiveProject] = useState<Project | null>(null)
   if (portfolio.projects.length === 0) return <p className="muted">{ui.noProjects}</p>
+  if (activeProject) return <ProjectCaseStudy project={activeProject} onBack={() => setActiveProject(null)} />
+
   return (
     <ul className="cards">
       {portfolio.projects.map((p, i) => (
@@ -39,6 +45,10 @@ export function ProjectsPanel() {
                   {t(l.label)} <ArrowUpRightIcon size={14} weight="bold" aria-hidden />
                 </a>
               ))}
+              <button type="button" className="project-case-study__open" onClick={() => setActiveProject(p)}>
+                <BookOpenTextIcon size={16} weight="duotone" aria-hidden />
+                {ui.openCaseStudy}
+              </button>
             </div>
           </div>
         </motion.li>

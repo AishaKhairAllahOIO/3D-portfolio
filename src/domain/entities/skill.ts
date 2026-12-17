@@ -1,4 +1,4 @@
-export const SKILL_CATEGORIES = ['frontend', 'three', 'design', 'tools'] as const
+export const SKILL_CATEGORIES = ['frontend', 'mobile', 'data', 'architecture', 'programming', 'tools', 'creative'] as const
 export type SkillCategory = (typeof SKILL_CATEGORIES)[number]
 
 export interface Skill {
