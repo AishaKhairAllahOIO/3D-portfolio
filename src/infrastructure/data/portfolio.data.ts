@@ -51,7 +51,12 @@ export const portfolioData: Portfolio = {
       },
       tags: ['React 19', 'TypeScript', 'TanStack Query', 'Zustand', 'React Hook Form', 'Zod', 'i18next', 'Leaflet'],
       accent: 'lavender',
-      links: [],
+      links: [
+        {
+          label: { ar: 'GitHub', en: 'GitHub' },
+          href: 'https://github.com/AishaKhairAllahOIO/kanz-tools-user',
+        },
+      ],
     },
     {
       id: 'kanbot',
@@ -62,7 +67,16 @@ export const portfolioData: Portfolio = {
       },
       tags: ['React 19', 'TypeScript', 'TanStack Query', 'Zustand', 'Tailwind CSS', 'Radix UI', 'React Markdown'],
       accent: 'mint',
-      links: [],
+      links: [
+        {
+          label: { ar: 'عرض مباشر', en: 'Live demo' },
+          href: 'https://aishakhairallahoio.github.io/kanbot/',
+        },
+        {
+          label: { ar: 'GitHub', en: 'GitHub' },
+          href: 'https://github.com/AishaKhairAllahOIO/kanbot',
+        },
+      ],
     },
     {
       id: 'sakan-go',

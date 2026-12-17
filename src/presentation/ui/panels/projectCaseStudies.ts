@@ -4,7 +4,9 @@ export interface ProjectCaseStudy {
   context: LocalizedText
   approach: LocalizedText
   features: readonly LocalizedText[]
-  gallery?: readonly string[]
+  folder?: string
+  galleryLimit?: number
+  video?: string
   requirementsPdf?: string
 }
 
@@ -40,53 +42,56 @@ export const PROJECT_CASE_STUDIES: Readonly<Record<string, ProjectCaseStudy>> = 
         en: 'Experience and integrations: Arabic and English with RTL/LTR layouts, OTP authentication, route guards, API requests using a Bearer token, and a notification center with Firebase support when configured.',
       },
     ],
-    gallery: [
-      '01-login.webp',
-      '02-dashboard.webp',
-      '03-users.webp',
-      '04-students.webp',
-      '05-academics.webp',
-      '06-attendance.webp',
-      '07-schedules.webp',
-      '08-finance.webp',
-      '09-reports.webp',
-      '10-settings.webp',
-    ],
+    folder: 'school-management',
+    galleryLimit: 10,
     requirementsPdf: 'requirements.pdf',
   },
   'kanz-tools': {
+    folder: 'kanz-tools',
+    galleryLimit: 30,
+    video: 'demo.mp4',
     context: {
-      ar: 'يحتاج العميل العربي للتسوّق إلى تجربة RTL واضحة تربط استكشاف الأدوات بسلة الطلب ومعلومات التوصيل ومتابعة حالة الطلب.',
-      en: 'An Arabic-first shopping experience needs clear RTL navigation connecting product discovery with the cart, delivery details, and order tracking.',
+      ar: 'خدمة كنز تولز لتأجير الأدوات والمعدات تربط العملاء بالكتالوج والحزم والحجز والدفع وتتبع الطلبات، كما تسمح لهم بإضافة أدواتهم للايجار.',
+      en: 'Kanz Tools is an equipment rental service that connects customers with the catalog, packages, booking, payment, order tracking, and tool publishing.',
     },
     approach: {
-      ar: 'تطبيق عميل بـ React وTypeScript يتصل بـ NestJS API، ويجمع التصفية والمفضّلات وإجراءات الطلب ضمن تجربة واحدة.',
-      en: 'A React and TypeScript client connected to a NestJS API, bringing catalog filtering, favorites, and order workflows into one experience.',
+      ar: 'تطبيق عربي كامل RTL مبني بـ React وTypeScript وVite، يعتمد React Router للمسارات وTanStack Query للبيانات وZustand للحالة وAxios للـAPI. يدعم وضع mock كامل دون backend عند الحاجة.',
+      en: 'A full Arabic RTL application built with React, TypeScript, and Vite, using React Router, TanStack Query, Zustand, and Axios. It includes a complete mock mode that runs without a backend.',
     },
     features: [
-      { ar: 'تصفية المنتجات واستكشاف الكتالوج.', en: 'Product filtering and catalog browsing.' },
-      { ar: 'سلة مشتريات تدعم السحب والإفلات.', en: 'A cart with drag-and-drop interactions.' },
-      { ar: 'إدارة مناطق التوصيل وتتبع الطلبات والمفضّلات.', en: 'Delivery zones, order tracking, and favorites.' },
-      { ar: 'سير عمل لمقدّمي الأدوات.', en: 'A workflow for tool providers.' },
+      { ar: 'صفحة رئيسية، كتالوج بتصفية وبحث وترقيم، صفحات تفاصيل للمنتجات والنسخ والوحدات، وحزم جاهزة.', en: 'Landing page, searchable and paginated catalog, product/variant/unit details, and curated packages.' },
+      { ar: 'تسجيل برمز OTP وتسجيل دخول واستعادة كلمة المرور، مع مسارات محمية وعودة إلى الصفحة المطلوبة بعد الدخول.', en: 'Phone OTP registration and sign-in, password recovery, protected routes, and redirect-back after authentication.' },
+      { ar: 'سلة بالسحب والإفلات، وحجز بمواعيد الاستلام والإرجاع والعنوان والتقني الاختياري، مع تقدير السعر والدفع.', en: 'Drag-and-drop cart, booking with rental dates, address and optional technician, price quotation, confirmation, and payment.' },
+      { ar: 'تتبع دورة الطلب من الانتظار حتى الإغلاق أو الإلغاء، مع التقييمات والمفضلات والإشعارات.', en: 'Order lifecycle tracking from pending through closed or cancelled, plus reviews, favorites, and notifications.' },
+      { ar: 'إضافة الأدوات للنشر ومتابعة المراجعة والتسليم والإيرادات، مع عناوين وحزم مخصصة.', en: 'Publish personal tools and track review, handover and earnings, alongside addresses and custom packages.' },
+      { ar: 'خرائط Leaflet وإشعارات Firebase اختيارية، مع Responsive كامل للهاتف والتابلت والديسكتوب.', en: 'Leaflet maps and optional Firebase push notifications, with responsive layouts for mobile, tablet, and desktop.' },
     ],
   },
   kanbot: {
+    folder: 'kanbot',
+    galleryLimit: 30,
+    video: 'demo.mp4',
     context: {
-      ar: 'تنظيم العمل على شكل مهام وسبرنتات يحتاج إلى متابعة الحالة والتقدم اليومي مع أدوات تركّز على إنجاز العمل.',
-      en: 'Task- and sprint-based work benefits from clear status tracking, progress visibility, and tools that support focused execution.',
+      ar: 'كانبوت تطبيق شخصي لإدارة المشاريع والمهام والسبرنتات، مصمم لتوفير حالة عمل واضحة وتتبع تقدّم المهام ضمن واجهة واحدة.',
+      en: 'Kanbot is a personal project and sprint management application designed to provide clear work status and task progress in one interface.',
     },
     approach: {
-      ar: 'تطبيق لإدارة المهام والسبرنتات يجمع لوحة Kanban ومؤشرات التقدم وأدوات التركيز ومساعداً لإنشاء المهام وتقدير الجهد.',
-      en: 'A task and sprint management app combining a Kanban board, progress indicators, focus tools, and an assistant for task generation and effort estimation.',
+      ar: 'واجهة React وTypeScript مبنية بـ Vite، مع React Router وTanStack Query وAxios وZustand. يدعم التطبيق API حقيقياً ووضع mock كامل داخل الواجهة، ويستخدم feature-based structure.',
+      en: 'A React and TypeScript interface built with Vite, React Router, TanStack Query, Axios, and Zustand. It supports both a real API and a complete in-client mock mode with a feature-based structure.',
     },
     features: [
-      { ar: 'لوحة Kanban وإجراءات جماعية للمهام.', en: 'A Kanban board with bulk task actions.' },
-      { ar: 'رسوم لمتابعة تقدم السبرنت.', en: 'Charts for tracking sprint progress.' },
-      { ar: 'مؤقت Pomodoro لدعم جلسات التركيز.', en: 'A Pomodoro timer to support focused work sessions.' },
-      { ar: 'مساعد ذكاء اصطناعي لإنشاء المهام وتقدير الجهد.', en: 'An AI assistant for task generation and effort estimation.' },
+      { ar: 'مشاريع وBacklog وSprints وسجل السبرنتات، مع إنشاء وتعديل وحذف المهام وأولوياتها ونقاط Story Point والمواعيد والتصنيفات.', en: 'Projects, backlog, planned and active sprints, and sprint history, with task create/edit/delete, priorities, story points, dates, and labels.' },
+      { ar: 'لوحة Kanban من أربع أعمدة تدعم السحب والإفلات، والإجراءات الجماعية، وإعادة ترتيب المهام، والعرض المتجاوب على الجوال.', en: 'A four-column Kanban board supporting drag and drop, bulk actions, task reordering, and mobile navigation.' },
+      { ar: 'بدء وإكمال السبرنت، حركة المهام غير المنجزة، تقارير التقدم ومخطط Burndown وتصدير ملخصات Markdown وCSV.', en: 'Start and complete sprints, move unfinished work, view progress and burndown charts, and export Markdown or CSV summaries.' },
+      { ar: 'مساعد AI لإنشاء مهام ومسودة خطط سبرنت وتلخيص السبرنت، مع مراجعة المحتوى قبل الحفظ أو التطبيق.', en: 'An AI assistant for task drafts, sprint planning, and sprint summaries, with review before saving or applying generated content.' },
+      { ar: 'مؤقت Pomodoro، إشعارات المتصفح، My Week، صفحة ملف شخصي، حالة مخصصة، ووضع داكن مع تفضيلات محفوظة.', en: 'A Pomodoro timer, browser reminders, My Week, profile controls, custom status, and persistent dark-mode preferences.' },
+      { ar: 'لوحة أوامر واختصارات لوحة مفاتيح، وقوائم Jumps للمشاريع والمهام والصفحات والإجراءات ووضع تنقل متجاوب للجوال.', en: 'Command palette, keyboard shortcuts, project/todo/page/action search, and responsive navigation for mobile.' },
     ],
   },
   'sakan-go': {
+    folder: 'sakan-go',
+    galleryLimit: 30,
+    video: 'demo.mp4',
     context: {
       ar: 'رحلة استئجار العقار تحتاج إلى ربط استعراض العقارات بإجراءات التحقق والحجز وإدارة الطلب.',
       en: 'A property rental journey needs to connect property discovery with identity checks, booking, and request management.',
