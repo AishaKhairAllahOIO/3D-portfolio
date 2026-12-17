@@ -88,12 +88,30 @@ export const useUiStore = create<UiState>()(
     }),
     {
       name: 'cozy-desk-ui-v2',
-      // only remember preferences, never the navigation state
-      partialize: (s) => ({ locale: s.locale }),
+      // persist preferences + last open section so a reload lands back where the visitor was
+      partialize: (s) => ({
+        locale: s.locale,
+        // only save section state when actually inside the room
+        ...(s.entered ? { _savedSection: s.section, _savedEntered: true } : {}),
+      }),
       merge: (persistedState, currentState) => {
-        const saved = persistedState as { locale?: unknown } | null
+        const saved = persistedState as { locale?: unknown; _savedSection?: unknown; _savedEntered?: unknown } | null
         const locale = saved?.locale === 'ar' || saved?.locale === 'en' ? saved.locale : currentState.locale
-        return { ...currentState, locale }
+        // If the visitor was inside the room, skip the entrance and restore their section
+        const wasInside = saved?._savedEntered === true
+        const savedSection = (typeof saved?._savedSection === 'string' ? saved._savedSection : 'home') as SectionId
+        return {
+          ...currentState,
+          locale,
+          ...(wasInside ? {
+            entered: true,
+            transit: 'skipping' as Transit,
+            section: savedSection,
+            cameraSection: savedSection,
+            doorOpen: false,
+            entranceStage: 'opening' as const,
+          } : {}),
+        }
       },
     },
   ),

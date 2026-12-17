@@ -14,72 +14,115 @@ const PROJECT_LOGOS: Record<string, string> = {
   'sakan-go': `${import.meta.env.BASE_URL}icons/sakango.svg`,
 }
 
+type Tab = 'frontend' | 'engineering'
+
+function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: (p: Project) => void }) {
+  const { t, ui } = useLocale()
+  return (
+    <motion.li
+      key={p.id}
+      className="card"
+      style={{
+        ['--accent' as string]: ACCENT_HEX[p.accent],
+        ['--project-accent' as string]: PROJECT_ACCENT_HEX[p.id] ?? '#e8b4b8',
+        ['--chip-accent' as string]: '#f1d0d2',
+      }}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 240, damping: 24, delay: index * 0.07 }}
+      whileHover={{ y: -3 }}
+    >
+      <div className="card__body">
+        <header className="project-card__header">
+          {PROJECT_LOGOS[p.id] && (
+            <img className="card__logo" src={PROJECT_LOGOS[p.id]} alt="" loading="lazy" aria-hidden="true" />
+          )}
+          <h3>
+            {t(p.title)} {p.year && <small>{p.year}</small>}
+          </h3>
+        </header>
+        <p>{t(p.summary)}</p>
+        {p.highlights && p.highlights.length > 0 && (
+          <ul className="project-card__highlights">
+            {p.highlights.map((highlight) => (
+              <li key={highlight.en}>{t(highlight)}</li>
+            ))}
+          </ul>
+        )}
+        <div className="chips">
+          {p.tags.slice(0, 4).map((tag) => (
+            <span key={tag} className="chip">
+              {tag}
+            </span>
+          ))}
+          {p.tags.length > 4 && <span className="chip">+{p.tags.length - 4}</span>}
+        </div>
+        <div className="project-card__actions">
+          <button type="button" className="project-case-study__open" onClick={() => onOpen(p)}>
+            <BookOpenTextIcon size={16} weight="duotone" aria-hidden />
+            {ui.openCaseStudy}
+          </button>
+          {p.links.length > 0 && (
+            <div className="project-card__links">
+              {p.links.map((l) => (
+                <a key={l.href + l.label.en} href={l.href} target="_blank" rel="noreferrer">
+                  {t(l.label)} <ArrowUpRightIcon size={14} weight="bold" aria-hidden />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.li>
+  )
+}
+
 export function ProjectsPanel() {
   const { portfolio } = usePortfolio()
-  const { t, ui } = useLocale()
+  const { ui } = useLocale()
   const [activeProject, setActiveProject] = useState<Project | null>(null)
+  const [activeTab, setActiveTab] = useState<Tab>('frontend')
+
   if (portfolio.projects.length === 0) return <p className="muted">{ui.noProjects}</p>
   if (activeProject) return <ProjectCaseStudy project={activeProject} onBack={() => setActiveProject(null)} />
 
+  // Show tabs only when there are projects in both categories
+  const frontendProjects = portfolio.projects.filter((p) => (p.category ?? 'frontend') === 'frontend')
+  const engineeringProjects = portfolio.projects.filter((p) => p.category === 'engineering')
+  const hasBothTabs = frontendProjects.length > 0 && engineeringProjects.length > 0
+  const visibleProjects = hasBothTabs
+    ? (activeTab === 'frontend' ? frontendProjects : engineeringProjects)
+    : portfolio.projects
+
   return (
-    <ul className="cards">
-      {portfolio.projects.map((p, i) => (
-        <motion.li
-          key={p.id}
-          className="card"
-          style={{
-            ['--accent' as string]: ACCENT_HEX[p.accent],
-            ['--project-accent' as string]: PROJECT_ACCENT_HEX[p.id] ?? '#e8b4b8',
-            ['--chip-accent' as string]: '#f1d0d2',
-          }}
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 240, damping: 24, delay: i * 0.07 }}
-          whileHover={{ y: -3 }}
-        >
-          <div className="card__body">
-            <header className="project-card__header">
-              {PROJECT_LOGOS[p.id] && (
-                <img className="card__logo" src={PROJECT_LOGOS[p.id]} alt="" loading="lazy" aria-hidden="true" />
-              )}
-              <h3>
-                {t(p.title)} {p.year && <small>{p.year}</small>}
-              </h3>
-            </header>
-            <p>{t(p.summary)}</p>
-            {p.highlights && p.highlights.length > 0 && (
-              <ul className="project-card__highlights">
-                {p.highlights.map((highlight) => (
-                  <li key={highlight.en}>{t(highlight)}</li>
-                ))}
-              </ul>
-            )}
-            <div className="chips">
-              {p.tags.slice(0, 4).map((tag) => (
-                <span key={tag} className="chip">
-                  {tag}
-                </span>
-              ))}
-              {p.tags.length > 4 && <span className="chip">+{p.tags.length - 4}</span>}
-            </div>
-            <div className="project-card__actions">
-              <button type="button" className="project-case-study__open" onClick={() => setActiveProject(p)}>
-                <BookOpenTextIcon size={16} weight="duotone" aria-hidden />
-                {ui.openCaseStudy}
-              </button>
-              {p.links.length > 0 && (
-                <div className="project-card__links">
-                  {p.links.map((l) => (
-                    <a key={l.href + l.label.en} href={l.href} target="_blank" rel="noreferrer">
-                      {t(l.label)} <ArrowUpRightIcon size={14} weight="bold" aria-hidden />
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </motion.li>
-      ))}
-    </ul>
+    <div className="projects-panel">
+      {hasBothTabs && (
+        <div className="projects-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'frontend'}
+            className={`projects-tab${activeTab === 'frontend' ? ' projects-tab--active' : ''}`}
+            onClick={() => setActiveTab('frontend')}
+          >
+            {ui.tabFrontend}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'engineering'}
+            className={`projects-tab${activeTab === 'engineering' ? ' projects-tab--active' : ''}`}
+            onClick={() => setActiveTab('engineering')}
+          >
+            {ui.tabEngineering}
+          </button>
+        </div>
+      )}
+      <ul className="cards">
+        {visibleProjects.map((p, i) => (
+          <ProjectCard key={p.id} p={p} index={i} onOpen={setActiveProject} />
+        ))}
+      </ul>
+    </div>
   )
 }

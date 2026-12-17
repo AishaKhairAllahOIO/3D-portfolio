@@ -407,6 +407,45 @@ svg {
   color: var(--ink-soft);
 }
 
+.projects-panel {
+  display: grid;
+  gap: 0;
+}
+
+.projects-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 4px;
+}
+
+.projects-tab {
+  flex: 1;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+  background: transparent;
+  color: #d8b4c8;
+}
+
+.projects-tab--active {
+  background: #fff6f5;
+  color: #4a334b;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.projects-tab:not(.projects-tab--active):hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff6f5;
+}
+
 .cards,
 .contacts,
 .highlights,

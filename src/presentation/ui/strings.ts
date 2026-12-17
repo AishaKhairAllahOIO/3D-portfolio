@@ -18,6 +18,8 @@ interface Strings {
   contactIntro: string
   noProjects: string
   openCaseStudy: string
+  tabFrontend: string
+  tabEngineering: string
   viewCv: string
   downloadCv: string
   notes: NotesStrings
@@ -88,6 +90,8 @@ export const STRINGS: Record<Locale, Strings> = {
     contactIntro: 'يسعدني تواصلك معي، بأي وقت',
     noProjects: 'ما في مشاريع لسا — قريباً',
     openCaseStudy: 'شوف تفاصيل المشروع',
+    tabFrontend: 'الواجهات',
+    tabEngineering: 'الهندسة',
     viewCv: 'عرض السيرة الذاتية',
     downloadCv: 'تنزيل السيرة الذاتية',
     agenda: {
@@ -158,6 +162,8 @@ export const STRINGS: Record<Locale, Strings> = {
     contactIntro: "I'd love to hear from you — any time",
     noProjects: 'No projects here yet — coming soon',
     openCaseStudy: 'See the project details',
+    tabFrontend: 'Frontend',
+    tabEngineering: 'Engineering',
     viewCv: 'View CV',
     downloadCv: 'Download CV',
     agenda: {

@@ -42,6 +42,7 @@ export const PROJECT_ACCENT_HEX: Readonly<Record<string, string>> = {
   'kanz-tools': '#ff8b00',
   kanbot: '#4f46e5',
   'sakan-go': '#3b82f6',
+  'steady-sphere': '#059669',
 }
 
 /** One colour per kind of agenda entry, in the wall calendar and in the panel. */

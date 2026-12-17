@@ -109,6 +109,30 @@ export const portfolioData: Portfolio = {
       accent: 'peach',
       links: [],
     },
+    {
+      id: 'steady-sphere',
+      category: 'engineering',
+      title: { ar: 'ستيدي سفير', en: 'SteadySphere' },
+      summary: {
+        ar: 'نظام موازنة كرة وملاحة متاهة في الوقت الفعلي على منصة ذات محورين، يعتمد على رؤية حاسوبية بـ OpenCV للكشف عن الكرة، ومتحكمَي PID مستقلين، وخوارزمية BFS للتخطيط، مع اتصال تسلسلي بأردوينو.',
+        en: 'Real-time ball balancing and maze navigation on a 2-axis gimbal platform using OpenCV computer vision for ball detection, dual independent PID controllers, BFS path planning, and serial communication with Arduino.',
+      },
+      highlights: [
+        { ar: 'كشف الكرة بالرؤية الحاسوبية', en: 'CV ball detection' },
+        { ar: 'تحكم PID مزدوج', en: 'Dual PID control' },
+        { ar: 'ملاحة المتاهة بـ BFS', en: 'BFS maze navigation' },
+        { ar: 'اتصال Arduino', en: 'Arduino serial link' },
+      ],
+      tags: ['Python', 'OpenCV', 'NumPy', 'PID Control', 'BFS', 'PyQt5', 'Arduino', 'pyserial'],
+      year: '2024',
+      accent: 'mint',
+      links: [
+        {
+          label: { ar: 'GitHub', en: 'GitHub' },
+          href: 'https://github.com/AishaKhairAllahOIO/SteadySphere',
+        },
+      ],
+    },
   ],
 
   skills: [

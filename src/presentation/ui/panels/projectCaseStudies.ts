@@ -107,4 +107,39 @@ export const PROJECT_CASE_STUDIES: Readonly<Record<string, ProjectCaseStudy>> = 
       { ar: 'تطبيق متعدد المنصات مع لوحة للإدارة.', en: 'A cross-platform app with an administration dashboard.' },
     ],
   },
+
+  'steady-sphere': {
+    folder: 'steady-sphere',
+    galleryImages: ['1.webp', '2.webp', '3.svg'],
+    context: {
+      ar: 'موازنة كرة على منصة متحركة تتطلب حلقة تغذية راجعة بصرية سريعة وتصفية للضوضاء وأوامر محدودة للمحركات. أي اهتزاز في الموضع أو تأخر في الاتصال التسلسلي أو تحولات مفاجئة بين نقاط المسار قد يتسبب في فقدان السيطرة. المشروع يفصل الإدراك البصري وتخطيط المسار عن التحكم والتشغيل الفعلي.',
+      en: 'Balancing a ball on a moving platform demands fast visual feedback, noise filtering, and bounded actuator commands. Position jitter, serial latency, or abrupt waypoint transitions can cause the system to lose control. The project separates visual perception and path planning from control and actuation.',
+    },
+    approach: {
+      ar: 'المشروع مكتوب بالكامل بـ Python. تلتقط كاميرا USB مشهد 640×480، يُعادَل فيه التعريض الضوئي عبر قناة V في HSV ثم تُطبَّق فلترة ثنائية المحاور وعمليات مورفولوجية لعزل الكرة الصفراء والحد الأزرق للمتاهة بدقة. يُرسم مخطط الشبكة بـ BFS على شبكة 20×20، ويُحسب الخطأ في المحورين X وY ثم يُمرَّر عبر متحكمَي PID مستقلَّين، وتُمَوَّه مخرجاتهما إلى زوايا آمنة للسيرفو ترسَل إلى أردوينو عبر منفذ تسلسلي.',
+      en: 'The entire system is written in Python. A USB camera captures 640×480 frames; HSV Value-channel equalization and bilateral filtering followed by morphological operations isolate the yellow ball and blue maze border reliably. BFS path-plans on a 20×20 grid, X/Y positional error is fed into two independent PID controllers, and their outputs are linearly mapped to safe servo angles sent to an Arduino over serial.',
+    },
+    features: [
+      {
+        ar: 'الكشف البصري عن الكرة: تحويل BGR→HSV وتسوية الهيستوغرام وفلترة ثنائية المحاور وعمليات MORPH_OPEN/CLOSE، ثم حساب المسافة الدائرية والمركز باستخدام لحظات الصورة.',
+        en: 'Ball detection pipeline: BGR→HSV conversion, histogram equalisation, bilateral filtering, MORPH_OPEN/CLOSE, circularity metric C=4πA/P², and centroid from image moments.',
+      },
+      {
+        ar: 'تحويل المنظور: تحديد تلقائي لأركان المتاهة الأربعة بالمضلعات التقريبية وتحويل perspectiveTransform لاستخراج صورة علوية مسطحة خالية من تشوه العدسة.',
+        en: 'Perspective warp: automatic four-corner detection via quadrilateral approximation and getPerspectiveTransform/warpPerspective to produce a distortion-free top-down maze view.',
+      },
+      {
+        ar: 'تخطيط المسار: تحويل صورة المتاهة إلى شبكة ثنائية 40×40 مضغوطة إلى 20×20، ثم BFS من الزاوية إلى المركز مع تحريك نقاط المسار فور وصول الكرة ضمن 5 بكسل من الهدف.',
+        en: 'Path planning: maze image converted to a 40×40 binary grid downsampled to 20×20, BFS from corner to centre, waypoints advanced when the ball is within 5 px of the current target on both axes.',
+      },
+      {
+        ar: 'تحكم PID مزدوج: متحكمان مستقلان (pid_x وpid_y) مع منطقة ميتة 5 بكسل في وضع الموازنة، وضبط مباشر للمعاملات بلوحة المفاتيح وحفظها في ملف.',
+        en: 'Dual PID control: independent pid_x and pid_y with a 5 px dead-zone in balance mode, live keyboard tuning of Kp/Ki/Kd, and parameter persistence to file.',
+      },
+      {
+        ar: 'التعيين الخطي لزوايا السيرفو: مخرجات PID محدودة ثم معيَّنة خطياً إلى نطاق 125°–155° للمحور X و140°–180° للمحور Y، مع واجهة PyQt5 لاختيار الوضع واتصال تسلسلي بأردوينو.',
+        en: 'Servo angle mapping: clamped PID outputs linearly interpolated to 125°–155° (X axis) and 140°–180° (Y axis), with a PyQt5 mode-selection launcher and Arduino serial communication at 9600 baud.',
+      },
+    ],
+  },
 }
