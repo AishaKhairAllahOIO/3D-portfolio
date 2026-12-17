@@ -27,6 +27,36 @@ const MEMORIES: readonly Memory[] = [
     caption: { ar: 'لحظات حماس وشغف.', en: 'Moments filled with excitement and passion.' },
   },
   {
+    image: '5.jpg',
+    group: 'community',
+    title: { ar: 'مع الفريق', en: 'With the team' },
+    caption: { ar: 'أيام جمعتنا على هدف واحد.', en: 'Days that brought us together around one goal.' },
+  },
+  {
+    image: '6.jpg',
+    group: 'community',
+    title: { ar: 'أفكار صارت مشاريع', en: 'Ideas turning into projects' },
+    caption: { ar: 'من نقاش صغير لفكرة نطمح نحققها.', en: 'From a small discussion to an idea worth building.' },
+  },
+  {
+    image: '7.jpg',
+    group: 'community',
+    title: { ar: 'يوم عمل ومتعة', en: 'A day of work and fun' },
+    caption: { ar: 'الجد والضحكة سوا.', en: 'Hard work with a smile.' },
+  },
+  {
+    image: '8.jpg',
+    group: 'community',
+    title: { ar: 'تعلّم مشترك', en: 'Learning together' },
+    caption: { ar: 'كل جلسة كانت فرصة نتعلم شي جديد.', en: 'Every session was a chance to learn something new.' },
+  },
+  {
+    image: '9.jpg',
+    group: 'community',
+    title: { ar: 'لحظة إنجاز', en: 'A moment of achievement' },
+    caption: { ar: 'فرحة نتيجة جهد مشترك.', en: 'The joy of a shared effort paying off.' },
+  },
+  {
     image: 'badge.webp',
     group: 'training',
     title: { ar: 'شارة مطوّرة واجهات أمامية', en: 'Frontend Developer badge' },
@@ -62,6 +92,12 @@ const MEMORIES: readonly Memory[] = [
     title: { ar: 'ورشة تصميم قواعد البيانات', en: 'Database Design Workshop' },
     caption: { ar: 'شهادة ورشة Design Your First Database، أغسطس 2025.', en: 'Design Your First Database workshop certificate, August 2025.' },
   },
+  {
+    image: 'robotic.jpg',
+    group: 'training',
+    title: { ar: 'ورشة الروبوتيك', en: 'Robotics workshop' },
+    caption: { ar: 'لمسة من شغفي بالتقنية والابتكار.', en: 'A glimpse of my love for technology and making.' },
+  },
 ]
 
 export function MemoryPanel() {
@@ -83,9 +119,9 @@ export function MemoryPanel() {
               <figure className={`memory-card memory-card--tilt-${index % 3}`} key={memory.image}>
                 <img
                   className="memory-card__image"
-                  src={`${import.meta.env.BASE_URL}${memory.image}`}
+                  src={`${import.meta.env.BASE_URL}memories/${memory.image}`}
                   alt={title}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                 />
                 <figcaption className="memory-card__caption">

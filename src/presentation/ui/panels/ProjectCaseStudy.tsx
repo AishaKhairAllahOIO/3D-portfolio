@@ -23,6 +23,7 @@ const COPY = {
     requirementsDownload: 'تنزيل PDF',
     galleryImage: 'لقطة من واجهة المشروع',
     openDemo: 'جرّبه مباشرة',
+    video: 'فيديو المشروع',
   },
   en: {
     back: 'Back to projects',
@@ -35,6 +36,7 @@ const COPY = {
     requirementsDownload: 'Download PDF',
     galleryImage: 'Project interface preview',
     openDemo: 'Try it live',
+    video: 'Project video',
   },
 } as const
 
@@ -54,13 +56,14 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
   if (!study) throw new Error(`Missing case study content for project "${project.id}"`)
 
   const galleryBase = `${import.meta.env.BASE_URL}projects/${study.folder ?? project.id}/`
-  const galleryLimit = study.galleryLimit ?? 30
-  const imageFiles = study.galleryImages ?? Array.from({ length: galleryLimit }, (_, index) => `${index + 1}.webp`)
+  // images only when the study actually declares them; a video-only project skips the gallery
+  const galleryCount = study.galleryImages?.length ?? study.galleryLimit ?? 0
+  const imageFiles = study.galleryImages ?? Array.from({ length: galleryCount }, (_, index) => `${index + 1}.webp`)
   const [availableImages, setAvailableImages] = useState<string[]>([])
 
   useEffect(() => {
     setAvailableImages([])
-  }, [project.id, galleryLimit])
+  }, [project.id, galleryCount])
 
   return createPortal((
     <article className="project-case-study" dir={dir} style={{ ['--accent' as string]: PROJECT_ACCENT_HEX[project.id] ?? '#e8b4b8', ['--chip-accent' as string]: '#f1d0d2' }}>
@@ -120,8 +123,10 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
           </ol>
         </section>
 
-        {study.folder && (
+        {(study.folder && (imageFiles.length > 0 || study.video)) && (
           <section className="project-case-study__media">
+            {imageFiles.length > 0 && (
+            <>
             <header className="project-case-study__gallery-head">
               <span><ImageIcon size={22} weight="duotone" aria-hidden /></span>
               <h2>{copy.gallery}</h2>
@@ -164,6 +169,14 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
                 <ImageIcon size={34} weight="duotone" aria-hidden />
                 <span>{copy.gallery}</span>
               </div>
+            )}
+            </>
+            )}
+            {study.video && (
+              <figure className="project-case-study__video">
+                <video controls preload="metadata" playsInline src={`${galleryBase}${study.video}`} aria-label={copy.video} />
+                <figcaption>{copy.video}</figcaption>
+              </figure>
             )}
             {study.demoUrl && (
               <a className="project-case-study__gallery-demo" href={study.demoUrl} target="_blank" rel="noreferrer">
