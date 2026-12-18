@@ -1,7 +1,6 @@
 import type { GuestNote } from '@/domain'
 import type { GuestNoteRepository } from '../ports/GuestNoteRepository'
 
-/** All notes on the wall, newest first. */
 export class ListGuestNotes {
   constructor(private readonly repository: GuestNoteRepository) {}
 

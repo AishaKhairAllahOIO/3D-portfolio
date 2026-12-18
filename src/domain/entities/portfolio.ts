@@ -6,7 +6,6 @@ import type { Profile } from './profile'
 import type { Project } from './project'
 import type { Skill } from './skill'
 
-/** The aggregate root: everything the portfolio shows. */
 export interface Portfolio {
   readonly profile: Profile
   readonly about: About

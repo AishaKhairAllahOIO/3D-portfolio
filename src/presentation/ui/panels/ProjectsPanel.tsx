@@ -8,10 +8,11 @@ import { usePortfolio } from '../../state/PortfolioContext'
 import { ProjectCaseStudy } from './ProjectCaseStudy'
 
 const PROJECT_LOGOS: Record<string, string> = {
-  'school-management': `${import.meta.env.BASE_URL}icons/schoolmng.svg`,
+  'school-management': `${import.meta.env.BASE_URL}icons/school.svg`,
   'kanz-tools': `${import.meta.env.BASE_URL}icons/kanztoolz.svg`,
   kanbot: `${import.meta.env.BASE_URL}icons/kanbot.svg`,
   'sakan-go': `${import.meta.env.BASE_URL}icons/sakango.svg`,
+  'steady-sphere': `${import.meta.env.BASE_URL}icons/steadysphere.svg`,
 }
 
 type Tab = 'frontend' | 'engineering'

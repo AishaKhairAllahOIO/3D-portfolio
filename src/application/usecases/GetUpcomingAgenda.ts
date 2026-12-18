@@ -1,7 +1,6 @@
 import type { AgendaItem } from '@/domain'
 import type { PortfolioRepository } from '../ports/PortfolioRepository'
 
-/** Agenda entries from `today` on (YYYY-MM-DD), soonest first. */
 export class GetUpcomingAgenda {
   constructor(private readonly repository: PortfolioRepository) {}
 

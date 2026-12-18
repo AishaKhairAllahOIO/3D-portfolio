@@ -15,8 +15,5 @@ export interface Project {
   readonly year?: string
   readonly accent: Accent
   readonly links: readonly ProjectLink[]
-  /** Broad grouping shown as tabs in the Projects panel.
-   *  `frontend` = web/mobile UI work; `engineering` = systems, robotics, CV, etc.
-   *  Defaults to `frontend` when omitted so all existing entries are unaffected. */
   readonly category?: 'frontend' | 'engineering'
 }

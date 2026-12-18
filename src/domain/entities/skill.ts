@@ -5,7 +5,6 @@ export interface Skill {
   readonly id: string
   readonly name: string
   readonly category: SkillCategory
-  /** 1 (learning) .. 5 (confident) */
   readonly level: 1 | 2 | 3 | 4 | 5
 }
 

@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, FilePdfIcon, ImageIcon } from '@phosphor-icons/react'
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, DownloadSimpleIcon, FilePdfIcon, ImageIcon, PlayIcon, XIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Project } from '@/domain'
@@ -24,6 +24,8 @@ const COPY = {
     galleryImage: 'لقطة من واجهة المشروع',
     openDemo: 'جرّبه مباشرة',
     video: 'فيديو المشروع',
+    playVideo: 'تشغيل الفيديو',
+    close: 'إغلاق',
   },
   en: {
     back: 'Back to projects',
@@ -37,6 +39,8 @@ const COPY = {
     galleryImage: 'Project interface preview',
     openDemo: 'Try it live',
     video: 'Project video',
+    playVideo: 'Play video',
+    close: 'Close',
   },
 } as const
 
@@ -45,22 +49,32 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
   const copy = COPY[locale]
   const study = PROJECT_CASE_STUDIES[project.id]
 
+  // video player state
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(false)
+
+  // PDF modal
+  const pdfDialog = useRef<HTMLDialogElement>(null)
+
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onBack()
+      if (event.key === 'Escape' && !pdfDialog.current?.open) onBack()
     }
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [onBack])
 
+  // reset video state when project changes
+  useEffect(() => {
+    setPlaying(false)
+  }, [project.id])
+
   if (!study) throw new Error(`Missing case study content for project "${project.id}"`)
 
   const galleryBase = `${import.meta.env.BASE_URL}projects/${study.folder ?? project.id}/`
-  // images only when the study actually declares them; a video-only project skips the gallery
   const galleryCount = study.galleryImages?.length ?? study.galleryLimit ?? 0
   const imageFiles = study.galleryImages ?? Array.from({ length: galleryCount }, (_, index) => `${index + 1}.webp`)
   const [availableImages, setAvailableImages] = useState<string[]>([])
-  // batch probe results into one setState instead of one per image
   const probeRef = useRef<{ ok: Set<string>; fail: Set<string>; total: number }>({ ok: new Set(), fail: new Set(), total: 0 })
 
   useEffect(() => {
@@ -82,6 +96,13 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
       setAvailableImages([...p.ok].sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10)))
     }
   }
+
+  const handlePlay = () => {
+    setPlaying(true)
+    videoRef.current?.play()
+  }
+
+  const pdfUrl = study.requirementsPdf ? `${galleryBase}${study.requirementsPdf}` : null
 
   return createPortal((
     <article className="project-case-study" dir={dir} style={{ ['--accent' as string]: PROJECT_ACCENT_HEX[project.id] ?? '#e8b4b8', ['--chip-accent' as string]: '#f1d0d2' }}>
@@ -190,12 +211,41 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
             )}
             </>
             )}
+
             {study.video && (
-              <figure className="project-case-study__video">
-                <video controls preload="metadata" playsInline src={`${galleryBase}${study.video}`} aria-label={copy.video} />
-                <figcaption>{copy.video}</figcaption>
+              <figure className={`project-case-study__video${playing ? ' is-playing' : ''}`}>
+                {!playing && (
+                  <div className="project-case-study__video-cover" aria-hidden="true">
+                    {/* first frame shown via preload="metadata" on the video below */}
+                  </div>
+                )}
+                <video
+                  ref={videoRef}
+                  preload="metadata"
+                  playsInline
+                  controls={playing}
+                  src={`${galleryBase}${study.video}`}
+                  aria-label={copy.video}
+                  onEnded={() => setPlaying(false)}
+                  onPause={() => { if (videoRef.current?.currentTime === 0) setPlaying(false) }}
+                />
+                {!playing && (
+                  <button
+                    type="button"
+                    className="project-case-study__play-btn"
+                    aria-label={copy.playVideo}
+                    onClick={handlePlay}
+                  >
+                    <span className="project-case-study__play-ring" aria-hidden="true">
+                      <PlayIcon size={28} weight="fill" aria-hidden />
+                    </span>
+                    <span className="project-case-study__play-label">{copy.video}</span>
+                  </button>
+                )}
+                <figcaption className={playing ? 'visually-hidden' : ''}>{copy.video}</figcaption>
               </figure>
             )}
+
             {study.demoUrl && (
               <a className="project-case-study__gallery-demo" href={study.demoUrl} target="_blank" rel="noreferrer">
                 {copy.openDemo}
@@ -205,31 +255,64 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
           </section>
         )}
 
-        {study.requirementsPdf && (
+        {pdfUrl && (
           <section className="project-case-study__requirements">
             <header className="project-case-study__requirements-head">
               <div>
                 <h2><FilePdfIcon size={22} weight="duotone" aria-hidden /> {copy.requirements}</h2>
               </div>
               <div className="project-case-study__requirements-actions">
-                <a href={`${galleryBase}${study.requirementsPdf}`} target="_blank" rel="noreferrer">
+                <button
+                  type="button"
+                  className="project-case-study__requirements-open-btn"
+                  onClick={() => pdfDialog.current?.showModal()}
+                >
                   {copy.requirementsOpen}
-                  <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
-                </a>
-                <a href={`${galleryBase}${study.requirementsPdf}`} download>
+                  <FilePdfIcon size={15} weight="bold" aria-hidden />
+                </button>
+                <a href={pdfUrl} download>
                   {copy.requirementsDownload}
+                  <DownloadSimpleIcon size={15} weight="bold" aria-hidden />
                 </a>
               </div>
             </header>
-            <iframe
-              className="project-case-study__pdf"
-              src={`${galleryBase}${study.requirementsPdf}#view=FitH`}
-              title={copy.requirements}
-              loading="lazy"
-            />
           </section>
         )}
       </div>
+
+      {/* PDF modal — same style as CV viewer */}
+      {pdfUrl && (
+        <dialog
+          ref={pdfDialog}
+          className="cv-modal"
+          aria-labelledby="pdf-modal-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) pdfDialog.current?.close()
+          }}
+        >
+          <section className="cv-modal__card">
+            <header className="cv-modal__header">
+              <h2 id="pdf-modal-title">{copy.requirements}</h2>
+              <button
+                className="cv-modal__close"
+                type="button"
+                aria-label={copy.close}
+                onClick={() => pdfDialog.current?.close()}
+              >
+                <XIcon size={20} aria-hidden />
+              </button>
+            </header>
+            <iframe
+              className="cv-modal__preview"
+              src={`${pdfUrl}#view=FitH`}
+              title={copy.requirements}
+            />
+            <a className="cv-download" href={pdfUrl} download>
+              <DownloadSimpleIcon size={17} weight="bold" aria-hidden /> {copy.requirementsDownload}
+            </a>
+          </section>
+        </dialog>
+      )}
     </article>
   ), document.body)
 }

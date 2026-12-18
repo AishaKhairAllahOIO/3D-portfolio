@@ -70,7 +70,7 @@ export const PROJECT_CASE_STUDIES: Readonly<Record<string, ProjectCaseStudy>> = 
   },
   kanbot: {
     folder: 'kanbot',
-    galleryImages: ['1.png'],
+    galleryImages: ['1.webp'],
     demoUrl: 'https://aishakhairallahoio.github.io/kanbot/',
     context: {
       ar: 'كانبوت تطبيق شخصي لإدارة المشاريع والمهام والسبرنتات، مصمم لتوفير حالة عمل واضحة وتتبع تقدّم المهام ضمن واجهة واحدة.',
@@ -91,7 +91,7 @@ export const PROJECT_CASE_STUDIES: Readonly<Record<string, ProjectCaseStudy>> = 
   },
   'sakan-go': {
     folder: 'sakan-go',
-    galleryImages: ['1.webp', '2.webp', '3.webp', '4.webp'],
+    galleryImages: ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp', '6.webp', '7.webp', '8.webp'],
     context: {
       ar: 'رحلة استئجار العقار تحتاج إلى ربط استعراض العقارات بإجراءات التحقق والحجز وإدارة الطلب.',
       en: 'A property rental journey needs to connect property discovery with identity checks, booking, and request management.',

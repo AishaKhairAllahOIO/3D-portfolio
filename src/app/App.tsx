@@ -3,7 +3,6 @@ import { PortfolioProvider, usePortfolio } from '@/presentation/state/PortfolioC
 import { Scene } from '@/presentation/scene/Scene'
 import { Overlay } from '@/presentation/ui/Overlay'
 
-/** The canvas lives in another React tree, so it gets its data through props. */
 function Stage() {
   const { skillGroups, portfolio } = usePortfolio()
   return (

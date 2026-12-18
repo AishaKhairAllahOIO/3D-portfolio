@@ -1,14 +1,12 @@
 import { checkNoteDraft, type GuestNote, type GuestNoteDraft, type NoteProblem } from '@/domain'
 import type { GuestNoteRepository } from '../ports/GuestNoteRepository'
 
-/** Thrown when a draft cannot become a note. `problem` says why. */
 export class InvalidNoteError extends Error {
   constructor(readonly problem: NoteProblem) {
     super(`Invalid note: ${problem}`)
   }
 }
 
-/** Validates what the visitor wrote, turns it into a note and stores it. */
 export class AddGuestNote {
   constructor(
     private readonly repository: GuestNoteRepository,
