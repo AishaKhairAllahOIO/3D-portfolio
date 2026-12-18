@@ -1,11 +1,16 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { Pastel } from '../Pastel'
 import { C } from '../palette'
 import { archFrameShape, archShape, extrudeSettings } from '../shapes'
 import { useLightState } from '../useLightState'
 import { Gold } from '../Pastel'
+import { useUiStore } from '../../state/uiStore'
+import { useLocale } from '../../hooks/useLocale'
+import { useState } from 'react'
+import type { ThreeEvent } from '@react-three/fiber'
 
 const DAY_SKY = new THREE.Color('#d8ecf5')
 const NIGHT_SKY = new THREE.Color('#2a2360')
@@ -14,14 +19,25 @@ const H = 1.9
 /** Height of the point where the arch starts to curve. */
 const SHOULDER = H - W / 2
 
-/** Arched window with sheer curtains. The sky fades between day and night. Local +z points into the room. */
+const BLIND_LABEL = {
+  ar: { open: 'افتح الجلالة', close: 'أسكر الجلالة' },
+  en: { open: 'Open blind',   close: 'Close blind'  },
+} as const
+
+/** Arched window with sheer curtains and a clickable roller blind. */
 export function Window() {
-  const state = useLightState()
-  const fabric = useRef<THREE.Group>(null)
-  const sky = useRef<THREE.MeshBasicMaterial>(null)
-  const sun = useRef<THREE.Mesh>(null)
-  const moon = useRef<THREE.Mesh>(null)
-  const starMats = useRef<(THREE.MeshBasicMaterial | null)[]>([])
+  const state        = useLightState()
+  const blindOpen    = useUiStore((s) => s.blindOpen)
+  const toggleBlind  = useUiStore((s) => s.toggleBlind)
+  const { locale }   = useLocale()
+  const copy         = BLIND_LABEL[locale]
+  const [hovered, setHovered] = useState(false)
+
+  const fabric  = useRef<THREE.Group>(null)
+  const sky     = useRef<THREE.MeshBasicMaterial>(null)
+  const sun     = useRef<THREE.Mesh>(null)
+  const moon    = useRef<THREE.Mesh>(null)
+  const starMats= useRef<(THREE.MeshBasicMaterial | null)[]>([])
 
   const glass = useMemo(() => new THREE.ShapeGeometry(archShape(W - 0.1, H - 0.05), 48), [])
   const frame = useMemo(() => new THREE.ExtrudeGeometry(archFrameShape(W, H, 0.06), extrudeSettings(0.05, 0.25)), [])
@@ -36,15 +52,18 @@ export function Window() {
 
   useFrame(() => {
     const { night: n, blind } = state.current
-    // the blind rolls down from the shoulder of the arch
-    fabric.current?.scale.setScalar(1)
     fabric.current?.scale.set(1, Math.max(0.04, 1 - blind), 1)
     sky.current?.color.lerpColors(DAY_SKY, NIGHT_SKY, n)
     sun.current?.scale.setScalar(Math.max(0.001, 1 - n))
     moon.current?.scale.setScalar(Math.max(0.001, n))
-    // every star fades with the night, not just the first one
     for (const m of starMats.current) if (m) m.opacity = n
   })
+
+  const handleBlindClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation()
+    if (e.delta > 6) return
+    toggleBlind()
+  }
 
   return (
     <group>
@@ -67,7 +86,7 @@ export function Window() {
         </mesh>
       ))}
 
-      {/* frame and a single cross bar */}
+      {/* frame and cross bars */}
       <mesh geometry={frame}>
         <Pastel color={C.trim} />
       </mesh>
@@ -80,27 +99,57 @@ export function Window() {
         <Pastel color={C.trim} />
       </mesh>
 
-      {/* sill with a small plant */}
+      {/* sill */}
       <mesh position={[0, -0.02, 0.1]}>
         <boxGeometry args={[1.5, 0.05, 0.24]} />
         <Pastel color={C.trim} />
       </mesh>
 
-      {/* roller blind: hangs from a roller at the shoulder of the arch */}
+      {/* roller blind — clickable */}
       <group position={[0, SHOULDER, 0.09]}>
+        {/* roller tube */}
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.035, 0.035, W - 0.06, 20]} />
           <Pastel color={C.cream} />
         </mesh>
-        <group ref={fabric}>
+        {/* fabric + pull-bar — the interactive part */}
+        <group
+          ref={fabric}
+          onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHovered(true) }}
+          onPointerOut={() => setHovered(false)}
+          onClick={handleBlindClick}
+        >
           <mesh position={[0, -SHOULDER / 2, 0.012]}>
             <boxGeometry args={[W - 0.08, SHOULDER, 0.012]} />
-            <meshStandardMaterial color="#fbf1e8" roughness={1} side={THREE.DoubleSide} />
+            <meshStandardMaterial
+              color={hovered ? '#ede2d4' : '#fbf1e8'}
+              roughness={1}
+              side={THREE.DoubleSide}
+            />
           </mesh>
+          {/* pull bar */}
           <mesh position={[0, -SHOULDER + 0.02, 0.02]}>
             <boxGeometry args={[W - 0.06, 0.04, 0.03]} />
             <Gold />
           </mesh>
+          {/* pull cord knob */}
+          <mesh position={[0, -SHOULDER + 0.055, 0.025]}>
+            <sphereGeometry args={[0.018, 10, 10]} />
+            <Gold />
+          </mesh>
+          {/* tooltip */}
+          {hovered && (
+            <Html
+              center
+              position={[0, -SHOULDER / 2 - 0.1, 0.08]}
+              zIndexRange={[18, 0]}
+              style={{ pointerEvents: 'none' }}
+            >
+              <div className="scene-tag" style={{ fontSize: 13, padding: '5px 11px', cursor: 'pointer' }}>
+                {blindOpen ? copy.close : copy.open}
+              </div>
+            </Html>
+          )}
         </group>
       </group>
 

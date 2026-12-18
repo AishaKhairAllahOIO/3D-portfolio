@@ -39,7 +39,6 @@ import { BotanicalFrame } from './items/BotanicalFrame'
 import { FloatingShelf } from './items/FloatingShelf'
 import { Pressable } from './Pressable'
 import { useUiStore } from '../state/uiStore'
-import { Sun } from '@phosphor-icons/react'
 
 /** Thin vertical wooden slats, drawn as one instanced mesh. */
 function Slats({ count, spacing, height, position, rotation }: { count: number; spacing: number; height: number; position: [number, number, number]; rotation?: [number, number, number] }) {
@@ -227,19 +226,25 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       <Interactive section="projects" position={[0, 1, -1.9]} tagOffset={[0, 1.3, 0]}>
         <Laptop />
       </Interactive>
-      <group position={[-1.15, 1, -2.2]}>
-        <Mug />
-      </group>
-      <group position={[-0.8, 1, -2.28]}>
+
+      {/* left cluster: candle behind, mug in front — cosy corner */}
+      <group position={[-1.05, 1, -2.32]}>
         <Candle />
       </group>
-      <group position={[0.8, 1, -2.28]}>
+      <group position={[-1.38, 1, -2.1]} rotation={[0, 0.3, 0]}>
+        <Mug />
+      </group>
+
+      {/* right cluster: pencil cup tucked behind the plant */}
+      <group position={[1.0, 1, -2.3]}>
         <PencilHolder />
       </group>
-      <group position={[1.15, 1, -2.3]}>
+      <group position={[1.38, 1, -2.14]} rotation={[0, -0.4, 0]}>
         <Plant />
       </group>
-      <group position={[1.7, 1, -2.25]} rotation={[0, -0.6, 0]}>
+
+      {/* desk lamp — back-right corner, angled toward the laptop */}
+      <group position={[1.72, 1, -2.3]} rotation={[0, -0.5, 0]}>
         <DeskLamp />
       </group>
 
@@ -266,9 +271,9 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       <group position={[ROOM.x1 - 0.45, 0, ROOM.z1 - 0.45]}>
         <FloorLamp />
       </group>
-      {/* left wall: the window (press it for the blind) and a seat under it */}
+      {/* left wall: the window with its own clickable blind */}
       <group position={[ROOM.x0 + 0.03, 1.2, 0.6]} rotation={[0, Math.PI / 2, 0]}>
-        <WindowWithBlind />
+        <Window />
       </group>
 
       {/* reading corner */}
