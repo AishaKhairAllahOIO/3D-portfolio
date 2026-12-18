@@ -15,6 +15,8 @@ interface Strings {
   language: string
   level: string
   shelfLegend: string
+  resetSkills: string
+  sortByCategory: string
   contactIntro: string
   noProjects: string
   openCaseStudy: string
@@ -87,6 +89,8 @@ export const STRINGS: Record<Locale, Strings> = {
     language: 'English',
     level: 'المستوى',
     shelfLegend: 'مهارات وتقنيات أستخدمها في تطوير الويب والتطبيقات.',
+    resetSkills: 'إعادة الترتيب',
+    sortByCategory: 'ترتيب حسب الصنف',
     contactIntro: 'يسعدني تواصلك معي، بأي وقت',
     noProjects: 'ما في مشاريع لسا — قريباً',
     openCaseStudy: 'شوف تفاصيل المشروع',
@@ -159,6 +163,8 @@ export const STRINGS: Record<Locale, Strings> = {
     language: 'العربية',
     level: 'Level',
     shelfLegend: 'Skills and technologies I use to build web and mobile applications.',
+    resetSkills: 'Reset order',
+    sortByCategory: 'Sort by category',
     contactIntro: "I'd love to hear from you — any time",
     noProjects: 'No projects here yet — coming soon',
     openCaseStudy: 'See the project details',

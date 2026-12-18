@@ -1,18 +1,93 @@
+import { useEffect, useRef, useState } from 'react'
 import { RoundedBox } from '@react-three/drei'
-import { Gold, Pastel } from '../Pastel'
+import * as THREE from 'three'
+import { Pastel } from '../Pastel'
 import { C } from '../palette'
 import { ArtPrint } from './ArtPrint'
 
-const TOP = 1 // the desk surface
+const TOP = 1 // desk surface y
 
-/**
- * Only what a real desk needs: a desk mat under the laptop, a coaster under the mug and a framed photo.
- * World coordinates; the desk top is y = 1.
- */
-export function DeskExtras() {
+const PHOTO_URL = `${import.meta.env.BASE_URL}desk-photo.webp`
+
+
+
+/** Wall outlet with a charger plugged into it. */
+export function DeskOutlet({ plugged }: { plugged: boolean }) {
   return (
     <group>
-      {/* desk mat with a stitched border */}
+      {/* outlet plate */}
+      <RoundedBox args={[0.1, 0.1, 0.012]} radius={0.015} smoothness={4} position={[0, 0, 0]}>
+        <Pastel color={C.trim} roughness={0.5} />
+      </RoundedBox>
+      {/* two socket holes */}
+      {[-0.018, 0.018].map((ox) => (
+        <mesh key={ox} position={[ox, 0, 0.007]}>
+          <boxGeometry args={[0.01, 0.022, 0.006]} />
+          <meshStandardMaterial color="#c5b4b0" roughness={0.9} />
+        </mesh>
+      ))}
+      {/* plug prongs when plugged */}
+      {plugged && [-0.018, 0.018].map((ox) => (
+        <mesh key={ox} position={[ox, 0, 0.004]}>
+          <boxGeometry args={[0.008, 0.018, 0.01]} />
+          <meshStandardMaterial color={C.charcoal} roughness={0.6} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** Desk photo frame — loads desk-photo.webp from public/. */
+function DeskPhoto() {
+  const [loaded, setLoaded] = useState(false)
+  const texRef = useRef<THREE.Texture | null>(null)
+  const meshRef = useRef<THREE.Mesh>(null)
+
+  useEffect(() => {
+    const loader = new THREE.TextureLoader()
+    loader.load(
+      PHOTO_URL,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace
+        texRef.current = tex
+        if (meshRef.current) {
+          (meshRef.current.material as THREE.MeshStandardMaterial).map = tex;
+          (meshRef.current.material as THREE.MeshStandardMaterial).needsUpdate = true
+        }
+        setLoaded(true)
+      },
+      undefined,
+      () => { /* photo not found — show placeholder */ },
+    )
+    return () => { texRef.current?.dispose() }
+  }, [])
+
+  return (
+    <group rotation={[-0.18, -0.15, 0]}>
+      {/* gold frame */}
+      <ArtPrint w={0.18} h={0.22} kind="sunset" palette="rose" seed={42} />
+      {/* photo overlay once loaded */}
+      {loaded && (
+        <mesh ref={meshRef} position={[0, 0, 0.016]}>
+          <planeGeometry args={[0.13, 0.17]} />
+          <meshStandardMaterial roughness={0.85} emissiveIntensity={0.18} />
+        </mesh>
+      )}
+    </group>
+  )
+}
+
+/**
+ * Everything extra on the desk:
+ *  - desk mat
+ *  - laptop charger (interactive: plug / unplug)
+ *  - memorial photo frame
+ */
+export function DeskExtras() {
+
+  return (
+    <group>
+      {/* desk mat */}
       <group position={[0, TOP + 0.003, -1.82]}>
         <RoundedBox args={[1.4, 0.006, 0.78]} radius={0.003} smoothness={3}>
           <Pastel color="#e2b5b6" roughness={0.95} />
@@ -22,27 +97,10 @@ export function DeskExtras() {
         </RoundedBox>
       </group>
 
-      {/* coaster under the mug */}
-      <group position={[-1.5, TOP + 0.004, -2.2]}>
-        <mesh>
-          <cylinderGeometry args={[0.075, 0.075, 0.008, 32]} />
-          <Pastel color={C.cream} roughness={0.9} />
-        </mesh>
-        <mesh position={[0, 0.0045, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.065, 0.0025, 6, 40]} />
-          <Gold />
-        </mesh>
+      {/* memorial photo frame — back-left of the desk */}
+      <group position={[-1.45, TOP + 0.1, -2.3]}>
+        <DeskPhoto />
       </group>
-
-      {/* a framed photo standing at the back */}
-      <group position={[-1.05, TOP + 0.1, -2.36]} rotation={[-0.2, 0.12, 0]}>
-        <ArtPrint w={0.17} h={0.2} kind="sunset" palette="rose" seed={21} />
-        <mesh position={[0, -0.03, -0.03]} rotation={[0.45, 0, 0]}>
-          <boxGeometry args={[0.012, 0.15, 0.006]} />
-          <Gold />
-        </mesh>
-      </group>
-
     </group>
   )
 }

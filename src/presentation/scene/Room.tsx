@@ -11,9 +11,6 @@ import { SunPatch } from './items/SunPatch'
 import { Desk } from './items/Desk'
 import { Laptop } from './items/Laptop'
 import { BookShelf } from './items/BookShelf'
-import { Mug } from './items/Mug'
-import { Candle } from './items/Candle'
-import { PencilHolder } from './items/PencilHolder'
 import { SideTable } from './items/SideTable'
 import { ArchMirror } from './items/ArchMirror'
 import { FloorLamp } from './items/FloorLamp'
@@ -31,7 +28,7 @@ import { NotesWall } from './items/NotesWall'
 import { ExperienceWall } from './items/ExperienceWall'
 import { WallCalendar } from './items/WallCalendar'
 import { ProfileBoard } from './items/ArtPrint'
-import { DeskExtras } from './items/DeskExtras'
+import { DeskExtras, DeskOutlet } from './items/DeskExtras'
 import { DeskLamp } from './items/DeskLamp'
 import { DigitalClock } from './items/DigitalClock'
 import { BotanicalFrame } from './items/BotanicalFrame'
@@ -215,22 +212,14 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
         <Laptop />
       </Interactive>
 
-      {/* left cluster: candle behind, mug in front — cosy corner */}
-      <group position={[-1.05, 1, -2.32]}>
-        <Candle />
-      </group>
-      <group position={[-1.38, 1, -2.1]} rotation={[0, 0.3, 0]}>
-        <Mug />
-      </group>
-
-      {/* right cluster: pencil cup */}
-      <group position={[1.0, 1, -2.3]}>
-        <PencilHolder />
-      </group>
-
       {/* desk lamp — back-right corner, angled toward the laptop */}
       <group position={[1.72, 1, -2.3]} rotation={[0, -0.5, 0]}>
         <DeskLamp />
+      </group>
+
+      {/* charging outlet on the back wall — behind the left side of the desk */}
+      <group position={[-0.85, 0.32, -2.595]}>
+        <DeskOutlet plugged={false} />
       </group>
 
       {/* back wall: skills as books on arched shelves */}
