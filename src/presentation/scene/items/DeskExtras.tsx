@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { RoundedBox } from '@react-three/drei'
+import { RoundedBox, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
-import { Pastel } from '../Pastel'
+import { Gold, Pastel } from '../Pastel'
 import { C } from '../palette'
 import { ArtPrint } from './ArtPrint'
 
@@ -38,7 +38,7 @@ export function DeskOutlet({ plugged }: { plugged: boolean }) {
 }
 
 /** Desk photo frame — loads desk-photo.webp from public/. */
-function DeskPhoto() {
+export function DeskPhoto() {
   const [loaded, setLoaded] = useState(false)
   const texRef = useRef<THREE.Texture | null>(null)
   const meshRef = useRef<THREE.Mesh>(null)
@@ -74,6 +74,64 @@ function DeskPhoto() {
         </mesh>
       )}
     </group>
+  )
+}
+
+/**
+ * A larger framed photo meant to hang on a wall.
+ * Uses useTexture (Suspense-safe) so the image always shows inside the frame.
+ */
+function WallPhotoInner() {
+  const tex = useTexture(PHOTO_URL)
+  tex.colorSpace = THREE.SRGBColorSpace
+
+  const FW = 0.38   // frame outer width
+  const FH = 0.50   // frame outer height
+  const border = 0.032
+  const iw = FW - border * 2  // inner photo width
+  const ih = FH - border * 2  // inner photo height
+
+  return (
+    <group rotation={[-0.05, 0, 0]}>
+      {/* frame top */}
+      <mesh position={[0, FH / 2 - border / 2, 0]}>
+        <boxGeometry args={[FW, border, 0.025]} />
+        <Gold />
+      </mesh>
+      {/* frame bottom */}
+      <mesh position={[0, -(FH / 2 - border / 2), 0]}>
+        <boxGeometry args={[FW, border, 0.025]} />
+        <Gold />
+      </mesh>
+      {/* frame left */}
+      <mesh position={[-(FW / 2 - border / 2), 0, 0]}>
+        <boxGeometry args={[border, FH - border * 2, 0.025]} />
+        <Gold />
+      </mesh>
+      {/* frame right */}
+      <mesh position={[FW / 2 - border / 2, 0, 0]}>
+        <boxGeometry args={[border, FH - border * 2, 0.025]} />
+        <Gold />
+      </mesh>
+      {/* photo */}
+      <mesh position={[0, 0, 0.004]}>
+        <planeGeometry args={[iw, ih]} />
+        <meshStandardMaterial
+          map={tex}
+          roughness={0.8}
+          emissive="#ffffff"
+          emissiveMap={tex}
+          emissiveIntensity={0.25}
+        />
+      </mesh>
+    </group>
+  )
+}
+
+/** Wall-hung photo frame with desk-photo.webp. Suspense wrapper included. */
+export function WallPhotoFrame() {
+  return (
+    <WallPhotoInner />
   )
 }
 

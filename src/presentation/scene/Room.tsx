@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { Suspense, useLayoutEffect, useMemo, useRef } from 'react'
 import { Sparkles } from '@react-three/drei'
 import * as THREE from 'three'
 import type { AgendaItem, ExperienceItem, SkillGroup } from '@/domain'
@@ -28,7 +28,7 @@ import { NotesWall } from './items/NotesWall'
 import { ExperienceWall } from './items/ExperienceWall'
 import { WallCalendar } from './items/WallCalendar'
 import { ProfileBoard } from './items/ArtPrint'
-import { DeskExtras, DeskOutlet } from './items/DeskExtras'
+import { DeskExtras, DeskOutlet, WallPhotoFrame } from './items/DeskExtras'
 import { DeskLamp } from './items/DeskLamp'
 import { DigitalClock } from './items/DigitalClock'
 import { BotanicalFrame } from './items/BotanicalFrame'
@@ -264,6 +264,12 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       {/* right wall: dresser with drawers, a round mirror, the front door and the light switch */}
       <group position={[ROOM.x1 - 0.34, 0, -0.75]} rotation={[0, -Math.PI / 2, 0]}>
         <Dresser />
+      </group>
+      {/* photo frame sitting on top of the dresser, leaning back slightly */}
+      <group position={[ROOM.x1 - 0.42, 1.26, -1.18]} rotation={[0, -Math.PI / 2, 0]}>
+        <Suspense fallback={null}>
+          <WallPhotoFrame />
+        </Suspense>
       </group>
       <group position={[ROOM.x1 - 0.02, 2.0, -0.75]} rotation={[0, -Math.PI / 2, 0]}>
         <RoundMirror />
