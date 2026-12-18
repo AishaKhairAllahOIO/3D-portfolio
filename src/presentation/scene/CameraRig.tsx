@@ -124,6 +124,10 @@ export function CameraRig() {
   const skipFly = useRef(false)
   // the lens glides between the intro and the in-room width instead of popping
   const fovTarget = useRef<number | null>(null)
+  // subtle mouse parallax: normalised -1..1 mouse position, damped
+  const reducedMotion = useRef(false)
+  const mouseNorm = useRef({ x: 0, y: 0 })
+  const parallax = useRef({ x: 0, y: 0 })
 
   useEffect(() => {
     if (transit === 'skipping') {
@@ -327,7 +331,22 @@ export function CameraRig() {
   }, [gl, camera])
 
   // The door needs extra room in the intro; tall screens keep a wider lens afterward too.
-  // Only the target is set here; the frame loop eases the lens to it, so finishing the
+  // Mouse parallax: track normalised mouse position, respect prefers-reduced-motion
+  useEffect(() => {
+    reducedMotion.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onMqChange = (e: MediaQueryListEvent) => { reducedMotion.current = e.matches }
+    mq.addEventListener('change', onMqChange)
+    const onMouseMove = (e: MouseEvent) => {
+      mouseNorm.current.x = (e.clientX / window.innerWidth) * 2 - 1
+      mouseNorm.current.y = -((e.clientY / window.innerHeight) * 2 - 1)
+    }
+    window.addEventListener('mousemove', onMouseMove)
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove)
+      mq.removeEventListener('change', onMqChange)
+    }
+  }, [])  // Only the target is set here; the frame loop eases the lens to it, so finishing the
   // entrance (or leaving the room) never snaps the zoom.
   useEffect(() => {
     const apply = (instant: boolean) => {
@@ -417,6 +436,19 @@ export function CameraRig() {
 
     camera.position.copy(p)
     camera.rotation.set(L.pitch, L.yaw, 0, 'YXZ')
+
+    // subtle mouse parallax — only when resting on a section view, not while walking/dragging
+    const MAX_PAR = THREE.MathUtils.degToRad(2)
+    if (!reducedMotion.current && entered && !route.current) {
+      const par = parallax.current
+      par.x = THREE.MathUtils.damp(par.x, mouseNorm.current.x * MAX_PAR, 3.5, dt)
+      par.y = THREE.MathUtils.damp(par.y, mouseNorm.current.y * MAX_PAR * 0.6, 3.5, dt)
+      camera.rotation.y += par.x
+      camera.rotation.x += par.y
+    } else {
+      parallax.current.x = THREE.MathUtils.damp(parallax.current.x, 0, 6, dt)
+      parallax.current.y = THREE.MathUtils.damp(parallax.current.y, 0, 6, dt)
+    }
   })
 
   return null

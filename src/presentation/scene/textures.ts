@@ -86,51 +86,96 @@ export function makeFloorTexture(repeat: [number, number] = [4, 3]) {
   )
 }
 
-/** What the laptop shows: a calm portfolio page. */
+/** What the laptop shows: a mini-browser with project thumbnails. */
 export function makeLaptopScreenTexture() {
   return makeTexture(640, 400, (ctx) => {
-    const g = ctx.createLinearGradient(0, 0, 640, 400)
-    g.addColorStop(0, '#fbeee9')
-    g.addColorStop(1, '#ecd0d2')
-    ctx.fillStyle = g
+    // ── background ───────────────────────────────────────────
+    ctx.fillStyle = '#faf4f1'
     ctx.fillRect(0, 0, 640, 400)
 
-    // top bar
-    ctx.fillStyle = 'rgba(255,255,255,0.75)'
-    ctx.fillRect(0, 0, 640, 46)
-    ctx.fillStyle = C.charcoal
-    ctx.font = `600 24px ${FONT_DISPLAY}`
-    ctx.fillText('Aisha Khairallah', 28, 31)
-    ctx.fillStyle = C.roseDeep
-    for (let i = 0; i < 3; i++) {
-      roundRect(ctx, 440 + i * 62, 20, 44, 7, 3.5)
-      ctx.fill()
-    }
+    // ── browser chrome bar ───────────────────────────────────
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, 640, 52)
+    // bottom border of chrome
+    ctx.fillStyle = '#f0d3d6'
+    ctx.fillRect(0, 51, 640, 1)
 
-    // headline
-    ctx.fillStyle = C.charcoal
-    ctx.font = `600 38px ${FONT_DISPLAY}`
-    ctx.fillText('Selected work', 36, 108)
-
-    // three arch thumbnails
-    ;[C.rose, C.sage, C.sand].forEach((c, i) => {
-      const x = 40 + i * 196
-      ctx.fillStyle = '#ffffff'
-      roundRect(ctx, x - 6, 136, 172, 232, 18)
-      ctx.fill()
-      ctx.fillStyle = c
-      arch(ctx, x + 12, 152, 124, 150)
-      ctx.fill()
-      ctx.fillStyle = 'rgba(255,255,255,0.55)'
+    // 3 traffic-light dots
+    const dots = ['#ff6058', '#febc2e', '#28c840'] as const
+    dots.forEach((color, i) => {
+      ctx.fillStyle = color
       ctx.beginPath()
-      ctx.arc(x + 74, 232, 22, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#e7cfd0'
-      roundRect(ctx, x + 10, 318, 96, 10, 5)
-      ctx.fill()
-      roundRect(ctx, x + 10, 338, 64, 10, 5)
+      ctx.arc(20 + i * 22, 26, 7, 0, Math.PI * 2)
       ctx.fill()
     })
+
+    // URL pill
+    ctx.fillStyle = '#f5eaec'
+    roundRect(ctx, 108, 13, 320, 26, 13)
+    ctx.fill()
+    ctx.fillStyle = '#9e7080'
+    ctx.font = `500 14px ${FONT_BODY}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('aisha.dev/selected-work', 268, 26)
+    ctx.textAlign = 'start'
+    ctx.textBaseline = 'alphabetic'
+
+    // ── page content ─────────────────────────────────────────
+
+    // title + blinking caret (drawn as a static rect; it "blinks" on first render)
+    ctx.fillStyle = '#4a2b3a'
+    ctx.font = `700 42px ${FONT_DISPLAY}`
+    ctx.textBaseline = 'alphabetic'
+    ctx.fillText('Selected work', 36, 118)
+    // caret
+    const titleWidth = ctx.measureText('Selected work').width
+    ctx.fillStyle = '#c45a78'
+    ctx.fillRect(36 + titleWidth + 4, 80, 4, 38)
+
+    // ── 3 project thumbnail cards ────────────────────────────
+    const cards: Array<{ label: string; bg: string }> = [
+      { label: 'School Management', bg: '#fce4e8' },
+      { label: 'Kanbot', bg: '#e8e0f5' },
+      { label: 'Sakan Go', bg: '#d9f0e3' },
+    ]
+    cards.forEach(({ label, bg }, i) => {
+      const x = 36 + i * 196
+      const y = 140
+      const w = 172
+      const h = 160
+
+      // card shadow
+      ctx.fillStyle = 'rgba(160,90,100,0.08)'
+      roundRect(ctx, x + 3, y + 5, w, h, 16)
+      ctx.fill()
+
+      // card body
+      ctx.fillStyle = bg
+      roundRect(ctx, x, y, w, h, 16)
+      ctx.fill()
+
+      // project name
+      ctx.fillStyle = '#4a2b3a'
+      ctx.font = `600 17px ${FONT_BODY}`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(label, x + w / 2, y + h / 2)
+    })
+    ctx.textAlign = 'start'
+    ctx.textBaseline = 'alphabetic'
+
+    // ── "Open projects" button ───────────────────────────────
+    ctx.fillStyle = '#c45a78'
+    roundRect(ctx, 36, 322, 164, 46, 23)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `700 18px ${FONT_BODY}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('Open projects', 36 + 82, 345)
+    ctx.textAlign = 'start'
+    ctx.textBaseline = 'alphabetic'
   })
 }
 

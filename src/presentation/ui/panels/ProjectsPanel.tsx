@@ -19,6 +19,8 @@ type Tab = 'frontend' | 'engineering'
 
 function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: (p: Project) => void }) {
   const { t, ui } = useLocale()
+  const logo = PROJECT_LOGOS[p.id]
+
   return (
     <motion.li
       key={p.id}
@@ -35,14 +37,16 @@ function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: 
     >
       <div className="card__body">
         <header className="project-card__header">
-          {PROJECT_LOGOS[p.id] && (
-            <img className="card__logo" src={PROJECT_LOGOS[p.id]} alt="" loading="lazy" aria-hidden="true" />
+          {logo && (
+            <img className="card__logo" src={logo} alt="" loading="lazy" aria-hidden="true" />
           )}
           <h3>
             {t(p.title)} {p.year && <small>{p.year}</small>}
           </h3>
         </header>
+
         <p>{t(p.summary)}</p>
+
         {p.highlights && p.highlights.length > 0 && (
           <ul className="project-card__highlights">
             {p.highlights.map((highlight) => (
@@ -50,14 +54,14 @@ function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: 
             ))}
           </ul>
         )}
+
         <div className="chips">
           {p.tags.slice(0, 4).map((tag) => (
-            <span key={tag} className="chip">
-              {tag}
-            </span>
+            <span key={tag} className="chip">{tag}</span>
           ))}
           {p.tags.length > 4 && <span className="chip">+{p.tags.length - 4}</span>}
         </div>
+
         <div className="project-card__actions">
           <button type="button" className="project-case-study__open" onClick={() => onOpen(p)}>
             <BookOpenTextIcon size={16} weight="duotone" aria-hidden />
