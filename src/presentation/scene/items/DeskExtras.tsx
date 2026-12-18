@@ -26,7 +26,7 @@ export function DeskExtras() {
       <group position={[-1.5, TOP + 0.004, -2.2]}>
         <mesh>
           <cylinderGeometry args={[0.075, 0.075, 0.008, 32]} />
-          <Pastel color={C.sage} roughness={0.9} />
+          <Pastel color={C.cream} roughness={0.9} />
         </mesh>
         <mesh position={[0, 0.0045, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.065, 0.0025, 6, 40]} />

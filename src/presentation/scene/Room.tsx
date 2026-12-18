@@ -13,7 +13,6 @@ import { Laptop } from './items/Laptop'
 import { BookShelf } from './items/BookShelf'
 import { Mug } from './items/Mug'
 import { Candle } from './items/Candle'
-import { Plant } from './items/Plant'
 import { PencilHolder } from './items/PencilHolder'
 import { SideTable } from './items/SideTable'
 import { ArchMirror } from './items/ArchMirror'
@@ -224,12 +223,9 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
         <Mug />
       </group>
 
-      {/* right cluster: pencil cup tucked behind the plant */}
+      {/* right cluster: pencil cup */}
       <group position={[1.0, 1, -2.3]}>
         <PencilHolder />
-      </group>
-      <group position={[1.38, 1, -2.14]} rotation={[0, -0.4, 0]}>
-        <Plant />
       </group>
 
       {/* desk lamp — back-right corner, angled toward the laptop */}

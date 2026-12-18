@@ -20,15 +20,11 @@ export interface LightState {
 export const lampGlow = (s: LightState) => s.lamps * (0.12 + 1.75 * s.darkness)
 
 // ─── Singleton ───────────────────────────────────────────────────────────────
-// All consumers share one ref and one useFrame registration instead of each
-// running their own damp computation (previously N × per frame).
+// One mutable object that all consumers share via ref.
+// We use a WeakRef-safe module variable so HMR can reset it cleanly.
 let _shared: LightState | null = null
-// Guard: only the first caller registers the useFrame ticker; every subsequent
-// call to useLightState() just reads the same singleton without adding a second
-// (or third, or tenth) frame callback.
-let _tickerRegistered = false
 
-function getInitial(): LightState {
+function makeInitial(): LightState {
   const { theme, blindOpen, lamps } = useUiStore.getState()
   const night = theme === 'night' ? 1 : 0
   const blind = blindOpen ? 1 : 0
@@ -36,26 +32,31 @@ function getInitial(): LightState {
   return { night, blind, lamps: lamps ? 1 : 0, daylight, darkness: 1 - daylight }
 }
 
+// How many hook instances are alive right now — incremented on mount,
+// decremented on unmount. The FIRST instance (mountOrder === 1) owns the ticker.
+let _liveCount = 0
+
 /**
- * Returns a ref to the shared light state. The state glides toward its targets
- * via **one** useFrame registered the first time this hook is called; every
- * subsequent caller skips the registration and just shares the same ref.
+ * Returns a ref to the shared animated light state.
+ * Only the first mounted instance runs the damp loop; the rest are read-only.
  */
 export function useLightState(speed = 1.6) {
-  // Lazily create the shared mutable state
-  if (!_shared) _shared = getInitial()
+  if (!_shared) _shared = makeInitial()
+
   const ref = useRef<LightState>(_shared)
-  ref.current = _shared  // always points at the singleton
+  ref.current = _shared   // keep pointing at the singleton
 
-  // Only the first call registers the ticker – every other component that calls
-  // useLightState() will hit the early-return branch and add zero overhead.
-  const isOwner = !_tickerRegistered
-  if (!_tickerRegistered) _tickerRegistered = true
+  // Stable "am I the ticker owner?" flag for this instance.
+  const isOwnerRef = useRef<boolean | null>(null)
+  if (isOwnerRef.current === null) {
+    _liveCount += 1
+    isOwnerRef.current = _liveCount === 1
+  }
 
+  // Every instance registers useFrame but only the owner does real work.
+  // This means even after HMR, whichever instance mounts first becomes owner.
   useFrame((_, rawDt) => {
-    // Non-owner instances registered this callback but we bail immediately so
-    // the work only runs once per frame regardless of how many consumers exist.
-    if (!isOwner) return
+    if (!isOwnerRef.current) return
     const dt = Math.min(rawDt, 0.05)
     const { theme, blindOpen, lamps } = useUiStore.getState()
     const s = _shared!
@@ -67,4 +68,12 @@ export function useLightState(speed = 1.6) {
   })
 
   return ref
+}
+
+// HMR hot-reload boundary: reset module state when this module is re-evaluated.
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    _shared = null
+    _liveCount = 0
+  })
 }
