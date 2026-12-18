@@ -38,6 +38,7 @@ import { DigitalClock } from './items/DigitalClock'
 import { BotanicalFrame } from './items/BotanicalFrame'
 import { FloatingShelf } from './items/FloatingShelf'
 import { Pressable } from './Pressable'
+import { Sun } from '@phosphor-icons/react'
 import { useUiStore } from '../state/uiStore'
 
 /** Thin vertical wooden slats, drawn as one instanced mesh. */
@@ -273,7 +274,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </group>
       {/* left wall: the window with its own clickable blind */}
       <group position={[ROOM.x0 + 0.03, 1.2, 0.6]} rotation={[0, Math.PI / 2, 0]}>
-        <Window />
+        <WindowWithBlind />
       </group>
 
       {/* reading corner */}
