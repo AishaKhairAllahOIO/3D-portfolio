@@ -361,6 +361,7 @@ svg {
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow);
   backdrop-filter: blur(16px);
+  overflow: hidden;
 }
 .panel__head {
   display: flex;
@@ -458,12 +459,17 @@ svg {
 .card {
   display: block;
   margin-bottom: 16px;
-  border-radius: 26px;
-  border: 2px solid #F0D3D6;
-  background: #FFF8F4;
+  border-radius: 22px;
+  border: 1.5px solid rgba(240, 211, 214, 0.7);
+  background: rgba(255, 248, 244, 0.72);
   overflow: hidden;
-  box-shadow: 0 4px 18px rgba(160, 90, 100, 0.10), 0 1px 4px rgba(160, 90, 100, 0.06);
+  box-shadow: 0 2px 12px rgba(160, 90, 100, 0.08);
   transition: box-shadow 200ms ease, transform 200ms ease;
+  backdrop-filter: blur(4px);
+}
+:root[data-theme='night'] .card {
+  background: rgba(55, 32, 50, 0.65);
+  border-color: rgba(255, 180, 190, 0.14);
 }
 .card__body {
   display: grid;
@@ -600,10 +606,6 @@ svg {
   transform: translateY(-1px);
 }
 /* night-mode adjustments */
-:root[data-theme='night'] .card {
-  background: rgba(60, 38, 55, 0.88);
-  border-color: rgba(255, 180, 190, 0.18);
-}
 :root[data-theme='night'] .project-card__header h3 { color: #fbeee9; }
 :root[data-theme='night'] .card__body > p { color: #d4b8c4; }
 :root[data-theme='night'] .project-card__highlights li {
