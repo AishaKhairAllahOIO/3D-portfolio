@@ -1,4 +1,4 @@
-import { Suspense, lazy, type ComponentType } from 'react'
+import { Suspense, lazy, useEffect, type ComponentType } from 'react'
 import { XIcon } from '@phosphor-icons/react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { ContentSectionId } from '@/domain'
@@ -8,13 +8,37 @@ import { SECTION_ICONS } from './icons'
 
 // Each panel is its own chunk: only the section the visitor actually opens is downloaded.
 const PANELS: Record<ContentSectionId, ComponentType> = {
-  projects: lazy(() => import('./panels/ProjectsPanel').then((m) => ({ default: m.ProjectsPanel }))),
-  skills: lazy(() => import('./panels/SkillsPanel').then((m) => ({ default: m.SkillsPanel }))),
-  about: lazy(() => import('./panels/AboutPanel').then((m) => ({ default: m.AboutPanel }))),
+  projects:   lazy(() => import('./panels/ProjectsPanel').then((m) => ({ default: m.ProjectsPanel }))),
+  skills:     lazy(() => import('./panels/SkillsPanel').then((m) => ({ default: m.SkillsPanel }))),
+  about:      lazy(() => import('./panels/AboutPanel').then((m) => ({ default: m.AboutPanel }))),
   experience: lazy(() => import('./panels/ExperiencePanel').then((m) => ({ default: m.ExperiencePanel }))),
-  contact: lazy(() => import('./panels/ContactPanel').then((m) => ({ default: m.ContactPanel }))),
-  memory: lazy(() => import('./panels/MemoryPanel').then((m) => ({ default: m.MemoryPanel }))),
-  notes: lazy(() => import('./panels/NotesPanel').then((m) => ({ default: m.NotesPanel }))),
+  contact:    lazy(() => import('./panels/ContactPanel').then((m) => ({ default: m.ContactPanel }))),
+  memory:     lazy(() => import('./panels/MemoryPanel').then((m) => ({ default: m.MemoryPanel }))),
+  notes:      lazy(() => import('./panels/NotesPanel').then((m) => ({ default: m.NotesPanel }))),
+}
+
+// Prefetch all panel chunks in the background after the user enters the room,
+// so every section opens instantly on first click instead of waiting for a network round-trip.
+function usePrefetchPanels() {
+  const entered = useUiStore((s) => s.entered)
+  useEffect(() => {
+    if (!entered) return
+    const prefetch = () => {
+      void import('./panels/ProjectsPanel')
+      void import('./panels/SkillsPanel')
+      void import('./panels/AboutPanel')
+      void import('./panels/ExperiencePanel')
+      void import('./panels/ContactPanel')
+      void import('./panels/MemoryPanel')
+      void import('./panels/NotesPanel')
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(prefetch, { timeout: 3000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const t = window.setTimeout(prefetch, 1000)
+    return () => window.clearTimeout(t)
+  }, [entered])
 }
 
 /** The glass card that glides in when a section is open and glides out when it closes. */
@@ -22,6 +46,7 @@ export function SectionPanel() {
   const section = useUiStore((s) => s.section)
   const select = useUiStore((s) => s.select)
   const { ui } = useLocale()
+  usePrefetchPanels()
   return (
     <AnimatePresence mode="wait">
       {section !== 'home' && <PanelCard key={section} section={section} onClose={() => select('home')} title={ui.sections[section]} closeLabel={ui.back} />}

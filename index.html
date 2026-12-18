@@ -20,6 +20,49 @@
         overflow: hidden;
         background: radial-gradient(circle at 18% 12%, #fff4ef 0, #f6dcd7 48%, #e3d3e6 100%);
       }
+      /* Inline splash: visible immediately, before any JS executes.
+         React removes #app-splash on first render via the script below. */
+      #app-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: radial-gradient(circle at 18% 12%, #fff4ef 0, #f6dcd7 48%, #e3d3e6 100%);
+        transition: opacity 0.5s ease, visibility 0.5s;
+      }
+      #app-splash.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .app-splash__dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #e8b4b8;
+        animation: splash-pulse 1.2s ease-in-out infinite;
+      }
+      .app-splash__dot:nth-child(2) { animation-delay: 0.2s; background: #cdbfe3; }
+      .app-splash__dot:nth-child(3) { animation-delay: 0.4s; background: #b9cdb3; }
+      .app-splash__dots {
+        display: flex;
+        gap: 10px;
+      }
+      .app-splash__label {
+        font-family: Georgia, serif;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        color: #9b6a8a;
+        opacity: 0.8;
+      }
+      @keyframes splash-pulse {
+        0%, 100% { transform: scale(0.7); opacity: 0.4; }
+        50%       { transform: scale(1.2); opacity: 1;   }
+      }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,6 +84,15 @@
     </noscript>
   </head>
   <body>
+    <!-- Inline splash shown before any JS runs. main.tsx hides it on first render. -->
+    <div id="app-splash" aria-hidden="true">
+      <div class="app-splash__dots">
+        <div class="app-splash__dot"></div>
+        <div class="app-splash__dot"></div>
+        <div class="app-splash__dot"></div>
+      </div>
+      <span class="app-splash__label">Aisha Khairallah</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

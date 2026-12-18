@@ -143,6 +143,19 @@ export function CameraRig() {
       useUiStore.getState().finishTransit()
       return
     }
+    // Restored from persisted state: entered=true, transit=none — jump straight to home view.
+    if (entered && transit === 'none' && pos.current.distanceTo(new THREE.Vector3(...HALLWAY_VIEW.position)) < 0.1) {
+      const view = fitToScreen(CAMERA_VIEWS.home, true)
+      pos.current.set(...view.position)
+      tpos.current.copy(pos.current)
+      look.current = lookAngles(view)
+      tlook.current = { ...look.current }
+      route.current = null
+      vel.current.set(0, 0, 0)
+      camera.position.copy(pos.current)
+      camera.rotation.set(look.current.pitch, look.current.yaw, 0, 'YXZ')
+      return
+    }
     if (entered || transit !== 'none') return
     pos.current.set(...HALLWAY_VIEW.position)
     tpos.current.copy(pos.current)

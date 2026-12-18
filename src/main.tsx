@@ -7,10 +7,20 @@ import '@/presentation/styles/global.css'
 
 const useCases = createUseCases()
 
-createRoot(document.getElementById('root')!).render(
+const root = createRoot(document.getElementById('root')!)
+root.render(
   <StrictMode>
     <UseCasesProvider value={useCases}>
       <App />
     </UseCasesProvider>
   </StrictMode>,
+)
+
+// Hide the inline splash screen once React has painted its first frame.
+// rAF twice = after paint, not just after commit.
+requestAnimationFrame(() =>
+  requestAnimationFrame(() => {
+    const splash = document.getElementById('app-splash')
+    if (splash) splash.classList.add('is-hidden')
+  }),
 )

@@ -87,7 +87,8 @@ export const useUiStore = create<UiState>()(
       toggleDoor: () => set((s) => ({ doorOpen: !s.doorOpen })),
     }),
     {
-      name: 'cozy-desk-ui-v2',
+      name: 'cozy-desk-ui-v3',
+      version: 1,
       // persist preferences + last open section so a reload lands back where the visitor was
       partialize: (s) => ({
         locale: s.locale,
@@ -104,12 +105,13 @@ export const useUiStore = create<UiState>()(
           ...currentState,
           locale,
           ...(wasInside ? {
+            // start fully inside — no transit at all, so there's no skipping glitch
             entered: true,
-            transit: 'skipping' as Transit,
+            transit: 'none' as Transit,
             section: savedSection,
             cameraSection: savedSection,
             doorOpen: false,
-            entranceStage: 'opening' as const,
+            entranceStage: 'idle' as const,
           } : {}),
         }
       },

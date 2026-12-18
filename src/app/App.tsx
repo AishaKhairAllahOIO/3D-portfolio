@@ -4,10 +4,16 @@ import { Scene } from '@/presentation/scene/Scene'
 import { Overlay } from '@/presentation/ui/Overlay'
 
 function Stage() {
-  const { skillGroups, portfolio } = usePortfolio()
+  const { skillGroups, portfolio, loading } = usePortfolio()
+  // Pass empty arrays while loading so the Scene/Canvas mounts immediately.
+  // The Room renders its content once real data arrives (loading flips to false).
   return (
     <div className="stage">
-      <Scene skillGroups={skillGroups} agenda={portfolio.agenda} experience={portfolio.experience} />
+      <Scene
+        skillGroups={loading ? [] : skillGroups}
+        agenda={loading ? [] : portfolio.agenda}
+        experience={loading ? [] : portfolio.experience}
+      />
     </div>
   )
 }
