@@ -45,7 +45,7 @@ const COPY = {
 } as const
 
 export function ProjectCaseStudy({ project, onBack }: Props) {
-  const { locale, dir, t } = useLocale()
+  const { locale, dir } = useLocale()
   const copy = COPY[locale]
   const study = PROJECT_CASE_STUDIES[project.id]
 
@@ -113,8 +113,8 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
         </button>
 
         <header className="project-case-study__hero" style={{ ['--accent' as string]: PROJECT_ACCENT_HEX[project.id] ?? '#e8b4b8', ['--chip-accent' as string]: '#f1d0d2' }}>
-          <h1>{t(project.title)}</h1>
-          <p>{t(project.summary)}</p>
+          <h1>{project.title.en}</h1>
+          <p>{project.summary.en}</p>
           <div className="chips">
             {project.tags.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
           </div>
@@ -122,7 +122,7 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
             <div className="links project-case-study__links">
               {project.links.map((link) => (
                 <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                  {t(link.label)}
+                  {link.label.en}
                   <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
                 </a>
               ))}
@@ -134,13 +134,13 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
           <section className="project-case-study__section project-case-study__section--context">
             <span>01</span>
             <h2>{copy.overview}</h2>
-            <p>{t(study.context)}</p>
+            <p>{study.context.en}</p>
           </section>
 
           <section className="project-case-study__section project-case-study__section--approach">
             <span>02</span>
             <h2>{copy.approach}</h2>
-            <p>{t(study.approach)}</p>
+            <p>{study.approach.en}</p>
           </section>
         </div>
 
@@ -148,7 +148,7 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
           <h2>{copy.features}</h2>
           <ol className="project-case-study__features">
             {study.features.map((feature) => {
-              const text = t(feature)
+              const text = feature.en
               const separator = text.indexOf(':')
               const label = separator >= 0 ? text.slice(0, separator) : text
               const description = separator >= 0 ? text.slice(separator + 1).trim() : ''
@@ -195,10 +195,10 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
                         aria-label={copy.openDemo}
                         className="project-case-study__preview-link"
                       >
-                        <img src={`${galleryBase}${filename}`} alt={`${t(project.title)} — ${copy.galleryImage}`} loading="lazy" />
+                        <img src={`${galleryBase}${filename}`} alt={`${project.title.en} — ${copy.galleryImage}`} loading="lazy" />
                       </a>
                     ) : (
-                      <img src={`${galleryBase}${filename}`} alt={`${t(project.title)} — ${copy.galleryImage}`} loading="lazy" />
+                      <img src={`${galleryBase}${filename}`} alt={`${project.title.en} — ${copy.galleryImage}`} loading="lazy" />
                     )}
                   </figure>
                 ))}

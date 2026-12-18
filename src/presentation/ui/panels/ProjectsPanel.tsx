@@ -41,16 +41,16 @@ function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: 
             <img className="card__logo" src={logo} alt="" loading="lazy" aria-hidden="true" />
           )}
           <h3>
-            {t(p.title)} {p.year && <small>{p.year}</small>}
+            {p.title.en} {p.year && <small>{p.year}</small>}
           </h3>
         </header>
 
-        <p>{t(p.summary)}</p>
+        <p>{p.summary.en}</p>
 
         {p.highlights && p.highlights.length > 0 && (
           <ul className="project-card__highlights">
             {p.highlights.map((highlight) => (
-              <li key={highlight.en}>{t(highlight)}</li>
+              <li key={highlight.en}>{highlight.en}</li>
             ))}
           </ul>
         )}

@@ -2241,7 +2241,7 @@ svg {
 }
 .exp__meta-row {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 10px;
   padding: 10px 0;
   border-bottom: 1px dashed #e8cac8;
@@ -2249,11 +2249,10 @@ svg {
 .exp__meta-row:last-child { border-bottom: none; }
 .exp__meta-row dt {
   flex: none;
-  min-width: 60px;
+  min-width: 80px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.03em;
   color: #a07080;
 }
 .exp__meta-row dd {

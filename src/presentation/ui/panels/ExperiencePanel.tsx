@@ -22,7 +22,7 @@ const COPY = {
 
 export function ExperiencePanel() {
   const { portfolio } = usePortfolio()
-  const { locale, dir, t } = useLocale()
+  const { locale, dir } = useLocale()
   const copy = COPY[locale]
 
   return (
@@ -31,7 +31,7 @@ export function ExperiencePanel() {
         <div className="exp__card" key={item.id}>
 
           {/* ── header strip ── */}
-          <div className="exp__org">{t(item.organization)}</div>
+          <div className="exp__org">{item.organization.en}</div>
 
           {/* ── hours hero ── */}
           <div className="exp__hero">
@@ -43,7 +43,7 @@ export function ExperiencePanel() {
           <dl className="exp__meta">
             <div className="exp__meta-row">
               <dt>{copy.role}</dt>
-              <dd>{t(item.role)}</dd>
+              <dd>{item.role.en}</dd>
             </div>
             <div className="exp__meta-row">
               <dt>{copy.period}</dt>
