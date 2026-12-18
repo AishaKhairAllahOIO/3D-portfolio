@@ -37,9 +37,6 @@ import { DeskLamp } from './items/DeskLamp'
 import { DigitalClock } from './items/DigitalClock'
 import { BotanicalFrame } from './items/BotanicalFrame'
 import { FloatingShelf } from './items/FloatingShelf'
-import { Pressable } from './Pressable'
-import { Sun } from '@phosphor-icons/react'
-import { useUiStore } from '../state/uiStore'
 
 /** Thin vertical wooden slats, drawn as one instanced mesh. */
 function Slats({ count, spacing, height, position, rotation }: { count: number; spacing: number; height: number; position: [number, number, number]; rotation?: [number, number, number] }) {
@@ -198,15 +195,6 @@ function Shell() {
   )
 }
 
-/** The window: press the blind to roll it up and down. */
-function WindowWithBlind() {
-  const toggle = useUiStore((s) => s.toggleBlind)
-  return (
-    <Pressable action="blind" icon={Sun} onActivate={toggle} tagOffset={[0, 2.35, 0.3]}>
-      <Window />
-    </Pressable>
-  )
-}
 
 export function Room({ skillGroups, agenda, experience }: { skillGroups: readonly SkillGroup[]; agenda: readonly AgendaItem[]; experience: readonly ExperienceItem[] }) {
   return (
@@ -274,7 +262,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </group>
       {/* left wall: the window with its own clickable blind */}
       <group position={[ROOM.x0 + 0.03, 1.2, 0.6]} rotation={[0, Math.PI / 2, 0]}>
-        <WindowWithBlind />
+        <Window />
       </group>
 
       {/* reading corner */}

@@ -91,7 +91,7 @@ export const STRINGS: Record<Locale, Strings> = {
     noProjects: 'ما في مشاريع لسا — قريباً',
     openCaseStudy: 'شوف تفاصيل المشروع',
     tabFrontend: 'الواجهات',
-    tabEngineering: 'الهندسة',
+    tabEngineering: 'الذكاء الاصطناعي',
     viewCv: 'عرض السيرة الذاتية',
     downloadCv: 'تنزيل السيرة الذاتية',
     agenda: {
@@ -163,7 +163,7 @@ export const STRINGS: Record<Locale, Strings> = {
     noProjects: 'No projects here yet — coming soon',
     openCaseStudy: 'See the project details',
     tabFrontend: 'Frontend',
-    tabEngineering: 'Engineering',
+    tabEngineering: 'AI',
     viewCv: 'View CV',
     downloadCv: 'Download CV',
     agenda: {

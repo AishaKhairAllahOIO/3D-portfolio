@@ -433,7 +433,7 @@ svg {
   cursor: pointer;
   transition: background 0.18s, color 0.18s;
   background: transparent;
-  color: #d8b4c8;
+  color: #9b6a8a;
 }
 
 .projects-tab--active {
