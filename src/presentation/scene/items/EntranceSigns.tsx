@@ -12,7 +12,7 @@ const CV_URL = `${import.meta.env.BASE_URL}${encodeURIComponent('Aisha Khairalla
 /** The entrance card and the name-plate dialog speak the visitor's language. */
 const ENTRANCE = {
   ar: {
-    doorLine: 'تعالي شوفي شو عم أبني',
+    doorLine: 'ادخلوا إلى عالمي ✨',
     doorOpen: 'افتح الباب وادخل',
     plateLabel: 'عائشة خيرالله، مطوّرة واجهات أمامية',
     role: 'مطوّرة واجهات أمامية',

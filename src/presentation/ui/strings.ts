@@ -124,7 +124,7 @@ export const STRINGS: Record<Locale, Strings> = {
       door: 'خروج',
       drawer: 'افتح الدرج',
       cat: 'القطة',
-      toy: 'العبي معها',
+      toy: 'العبوا معها',
     },
   },
   en: {
