@@ -1,4 +1,4 @@
-import type { Portfolio, SkillCategory } from '@/domain'
+﻿import type { Portfolio, SkillCategory } from '@/domain'
 
 const cvSkill = (id: string, name: string, category: SkillCategory) => ({ id, name, category, level: 3 as const })
 
@@ -11,7 +11,7 @@ export const portfolioData: Portfolio = {
     name: { ar: 'عائشة خيرالله', en: 'Aisha Khairallah' },
     role: { ar: 'مطوّرة واجهات أمامية', en: 'Frontend Developer' },
     tagline: {
-      ar: 'أحبّ أن أجعل الأفكار أقرب للناس، بتجارب رقمية واضحة ودافئة.',
+      ar: 'أسعى إلى جعل التقنية أكثر إنسانية، من خلال تجارب رقمية واضحة وسهلة الوصول.',
       en: 'I love bringing ideas closer to people through clear, welcoming digital experiences.',
     },
     location: { ar: 'دمشق، سوريا', en: 'Damascus, Syria' },
@@ -20,11 +20,11 @@ export const portfolioData: Portfolio = {
   about: {
     paragraphs: [
       {
-        ar: 'أنا عائشة، طالبة هندسة ذكاء اصطناعي ومطوّرة واجهات أمامية من دمشق. بالنسبة إليّ، الواجهة الحلوة مو بس ألوان وأزرار؛ هي ترحيب صغير يخلّي الناس يحسّوا إنهم بالمكان الصح.',
+        ar: 'أنا عائشة خيرالله، طالبة هندسة الذكاء الاصطناعي ومطوّرة واجهات أمامية من دمشق. أؤمن بأن الواجهة الجيدة ليست مجرد ألوان وأزرار، بل هي تجربة ترحيبية تجعل المستخدم يشعر أنه في المكان الصحيح.',
         en: 'I’m Aisha, an Artificial Intelligence Engineering student and frontend developer from Damascus. To me, a lovely interface is more than colors and buttons; it’s a small welcome that helps people feel at ease.',
       },
       {
-        ar: 'أحبّ رحلة تحويل فكرة مبعثرة إلى تجربة واضحة ومريحة؛ أجرّب، أتعلم، وأهتمّ بتفاصيل صغيرة مثل حركة زر أو مساحة تخلّي الصفحة تتنفّس. أستخدم React وTypeScript للويب وFlutter للموبايل، وأفرح لما تصير التقنية أسهل وأقرب للناس.',
+        ar: 'أهتمّ بتحويل الأفكار إلى تجارب واضحة ومريحة؛ أجرّب، أتعلم باستمرار، وأعتني بالتفاصيل الدقيقة من حركة الأزرار إلى مساحات التصميم التي تمنح الصفحة توازنها. أعمل بـ React وTypeScript في تطوير الويب، وFlutter في تطبيقات الجوّال.',
         en: 'I love turning a scattered idea into a clear, comfortable experience. I experiment, keep learning, and care about little things—a button’s motion, or enough space for a page to breathe. I use React and TypeScript for the web and Flutter for mobile, and love making technology feel a little more human.',
       },
     ],
