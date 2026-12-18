@@ -74,8 +74,13 @@ function ShadowCasters({ children }: { children: React.ReactNode }) {
  */
 export function Scene({ skillGroups, agenda, experience }: { skillGroups: readonly SkillGroup[]; agenda: readonly AgendaItem[]; experience: readonly ExperienceItem[] }) {
   const select = useUiStore((s) => s.select)
-  // Start sharp; if the device struggles, PerformanceMonitor steps the resolution down (and back up).
-  const [dpr, setDpr] = useState(() => Math.min(1.5, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1))
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 820
+  // Mobile: cap at 1.0 (retina 3× screens cause huge fill-rate cost for little gain).
+  // Desktop: cap at 1.5 so retina monitors don't render at 3×.
+  const dprCap = isMobile ? 1.0 : 1.5
+  const [dpr, setDpr] = useState(() =>
+    Math.min(dprCap, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1),
+  )
   // Hysteresis: without it the monitor can oscillate around its threshold and the canvas
   // visibly re-resolves (a sharpness flicker) every few seconds on borderline devices.
   const dprLock = useRef(0)
@@ -86,11 +91,11 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
     setDpr(next)
   }
   const entered = useUiStore((s) => s.entered)
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 820
   return (
     <Canvas
       shadows={isMobile ? 'basic' : 'percentage'}
       dpr={dpr}
+
       camera={{ fov: 58, near: 0.2, far: 60, position: HALLWAY_VIEW.position, rotation: HALLWAY_ROTATION }}
       gl={{ antialias: false, alpha: true, toneMapping: THREE.NoToneMapping }}
       onCreated={({ camera }) => {

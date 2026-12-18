@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Skill, SkillGroup } from '@/domain'
@@ -30,6 +30,8 @@ function rowWidth(boardY: number): number {
 
 function Book({ skill, color, x, w, h, tilt = 0 }: { skill: Skill; color: string; x: number; w: number; h: number; tilt?: number }) {
   const spine = useMemo(() => makeSpineTexture(skill.name, color), [skill.name, color])
+  // Free the GPU texture when this book unmounts or the skill/color changes.
+  useEffect(() => () => spine.dispose(), [spine])
   // box faces: +x, -x, +y, -y, +z (the spine, facing the room), -z
   return (
     <group position={[x, 0.02 + h / 2, 0]} rotation={[0, 0, tilt]}>

@@ -10,7 +10,7 @@ const NIGHT = { sky: new THREE.Color('#8f86ff'), ground: new THREE.Color('#3a2a6
 
 const SPAN = ROOM.x1 + 1.5
 /** The apartment is wide, so the shadow map needs to be big to stay crisp. */
-const SHADOW_MAP = typeof window !== 'undefined' && window.innerWidth < 820 ? 1024 : 1536
+const SHADOW_MAP = typeof window !== 'undefined' && window.innerWidth < 820 ? 512 : 1024
 
 /** Studio lighting that glides between day and night. */
 export function Lights() {
@@ -56,11 +56,11 @@ export function Lights() {
         shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
         shadow-camera-left={-SPAN}
         shadow-camera-right={SPAN}
-        shadow-camera-top={6}
-        shadow-camera-bottom={-6}
-        shadow-camera-near={0.5}
-        shadow-camera-far={28}
-        shadow-bias={-0.0004}
+        shadow-camera-top={5}
+        shadow-camera-bottom={-4}
+        shadow-camera-near={1}
+        shadow-camera-far={22}
+        shadow-bias={-0.0005}
         shadow-normalBias={0.03}
       />
     </>

@@ -103,12 +103,14 @@ function Ghost({ kind }: { kind: 'flowers' | 'plant' | 'sofa' | 'chair' | 'lamp'
 /**
  * Fades a group from invisible to fully opaque over `duration` seconds.
  * Prevents the hard "snap" when the Ghost placeholder is replaced by the real model.
+ * The useFrame ticker unregisters itself once the fade is complete.
  */
 function FadeIn({ children, duration = 0.5 }: { children: React.ReactNode; duration?: number }) {
   const ref = useRef<THREE.Group>(null)
   const elapsed = useRef(0)
+  const done = useRef(false)
   useFrame((_, rawDt) => {
-    if (!ref.current) return
+    if (done.current || !ref.current) return
     elapsed.current = Math.min(elapsed.current + Math.min(rawDt, 0.05), duration)
     const t = elapsed.current / duration
     // ease-out cubic so the pop-in is fast but not abrupt
@@ -120,7 +122,7 @@ function FadeIn({ children, duration = 0.5 }: { children: React.ReactNode; durat
         if ('opacity' in m) (m as THREE.MeshStandardMaterial).opacity = opacity
       }
     })
-    if (opacity >= 1) elapsed.current = duration // stop ticking once fully visible
+    if (opacity >= 1) done.current = true // stop ticking — no more per-frame work needed
   })
   return <group ref={ref}>{children}</group>
 }
