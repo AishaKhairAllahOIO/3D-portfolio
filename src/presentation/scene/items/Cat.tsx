@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { useAnimations, useGLTF } from '@react-three/drei'
+import { Html, useAnimations, useGLTF } from '@react-three/drei'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import * as THREE from 'three'
 import { DOOR_ENTRY_SECONDS, DOOR_EXIT_SECONDS, ENTRY_HOP_SECONDS } from '../cameraViews'
@@ -101,6 +101,9 @@ function CatRig() {
   const [petting, setPetting] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [heartBurst, setHeartBurst] = useState(0)
+  const [showBubble, setShowBubble] = useState(false)
+  const bubbleTimer = useRef<number | null>(null)
+  const reducedMotion = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const reacting = petting || entranceHover || entranceStage === 'ringing' || entranceStage === 'stretching'
   const modelRoot = useRef<THREE.Group>(null)
   const catRoot = useRef<THREE.Group>(null)
@@ -200,6 +203,25 @@ function CatRig() {
     return () => window.clearTimeout(timeout)
   }, [heartBurst])
 
+  // show welcome bubble — on mount (first load) and on every click
+  const triggerBubble = () => {
+    setShowBubble(true)
+    if (bubbleTimer.current !== null) window.clearTimeout(bubbleTimer.current)
+    if (!reducedMotion.current) {
+      bubbleTimer.current = window.setTimeout(() => setShowBubble(false), 2200)
+    }
+  }
+
+  // bubble on first mount
+  useEffect(() => {
+    const delay = window.setTimeout(triggerBubble, 1200)
+    return () => {
+      window.clearTimeout(delay)
+      if (bubbleTimer.current !== null) window.clearTimeout(bubbleTimer.current)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   useEffect(() => {
     const clip: ClipName =
       pose === 'walking-in' || pose === 'walking-out'
@@ -291,6 +313,7 @@ function CatRig() {
         if (event.delta > 6) return
         setHeartBurst((current) => current + 1)
         setPetting(true)
+        triggerBubble()
         window.setTimeout(() => setPetting(false), 850)
       }}
     >
@@ -303,6 +326,18 @@ function CatRig() {
             <FloatingHeart key={index} index={index} />
           ))}
         </group>
+      )}
+      {showBubble && (
+        <Html
+          center
+          position={[0, CAT_HEIGHT + 0.38, 0]}
+          zIndexRange={[18, 0]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <div className={`cat-bubble${reducedMotion.current ? ' cat-bubble--static' : ''}`} role="status" aria-live="polite">
+            Welcome ♡
+          </div>
+        </Html>
       )}
     </group>
   )

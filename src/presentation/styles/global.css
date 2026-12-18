@@ -2009,23 +2009,121 @@ svg {
 .door-note::after { content: ''; position: absolute; bottom: calc(100% + 17px); left: calc(50% - 5px); width: 10px; height: 10px;
   border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe7b0, #8d6a35); }
 .door-note p { margin: 0 0 8px; font-size: 11px; line-height: 1.35; }
-.door-note button, .namecard button { width: 100%; padding: 8px; border: 0; border-radius: 999px; background: #9e3f5a; color: #fff; font-weight: 700; font-size: 11px; }
-.namecard { padding: 0; width: min(340px, calc(100vw - 32px)); border: 2px solid #c99a55; border-radius: 170px 170px 24px 24px;
-  background: #fbf4ea; color: #4a2f38; text-align: center; font-family: var(--font-body); pointer-events: auto; }
-.namecard > div { padding: 56px 28px 24px; }
-.namecard h2 { margin: 8px 0 0; }
-.namecard button { font-size: 14px; }
+.door-note button { width: 100%; padding: 8px; border: 0; border-radius: 999px; background: #9e3f5a; color: #fff; font-weight: 700; font-size: 11px; }
+
+/* ── namecard dialog ───────────────────────────────────── */
+.namecard {
+  padding: 0;
+  width: min(300px, calc(100vw - 32px));
+  border: 2px solid #c99a55;
+  border-radius: 24px;
+  background: #FFF8F4;
+  color: #4A2B3A;
+  text-align: center;
+  font-family: var(--font-body);
+  pointer-events: auto;
+  box-shadow: 0 20px 50px rgba(74, 43, 58, 0.22);
+}
+.namecard > div {
+  position: relative;
+  padding: 28px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.namecard__flower { color: #B0456A; margin-bottom: 2px; }
+.namecard h2 { margin: 0; font-size: 20px; font-family: var(--font-display); color: #4A2B3A; }
+.namecard__role { margin: 0; font-size: 12px; font-weight: 600; color: #B0456A; letter-spacing: 0.03em; }
+.namecard__bio { margin: 4px 0 8px; font-size: 12px; line-height: 1.5; color: #7a4f5e; }
+/* action buttons row */
+.namecard__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+.namecard__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  font: 600 12px var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.namecard__btn:hover { transform: translateY(-1px); }
+.namecard__btn--primary {
+  background: #B0456A;
+  color: #fff;
+  border: 0;
+}
+.namecard__btn--primary:hover { background: #9a3a5c; }
+.namecard__btn--secondary {
+  background: transparent;
+  color: #4A2B3A;
+  border: 1.5px solid #c99a55;
+}
+.namecard__btn--secondary:hover { background: #fdf0e4; }
+/* close × button top-right */
+.namecard__close {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(74,43,58,0.08);
+  color: #4A2B3A;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.namecard__close:hover { background: rgba(74,43,58,0.16); }
 .namecard[open] { animation: card-in .35s var(--ease); }
 .namecard::backdrop { background: rgba(74,47,56,.4); backdrop-filter: blur(4px); }
 @keyframes card-in { from { opacity: 0; transform: translateY(18px) scale(.9); } }
-.nameplate:focus-visible, .door-note button:focus-visible, .namecard button:focus-visible { outline: 3px solid #4a2f38; outline-offset: 3px; }
+.nameplate-hit-area:focus-visible,
+.door-note button:focus-visible,
+.namecard__btn:focus-visible,
+.namecard__close:focus-visible { outline: 3px solid #4a2f38; outline-offset: 3px; }
 
-/* entrance fix 2 */
-.namecard { width: min(250px, calc(100vw - 32px)); border-radius: 110px 110px 18px 18px; }
-.namecard > div { padding: 26px 18px 16px; }
-.namecard h2 { font-size: 19px; }
-.namecard p { margin: 8px 0; font-size: 12.5px; }
-.namecard button { padding: 7px; font-size: 12px; }
+/* ── cat speech bubble ─────────────────────────────────── */
+.cat-bubble {
+  padding: 7px 14px;
+  border-radius: 20px 20px 20px 4px;
+  background: #fff8f4;
+  color: #4A2B3A;
+  font: 600 13px var(--font-body);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(160,90,100,0.22);
+  border: 1.5px solid #f0d3d6;
+  animation: bubble-in 0.25s var(--ease) both, bubble-out 0.3s var(--ease) 1.9s both;
+  pointer-events: none;
+  user-select: none;
+}
+.cat-bubble--static {
+  animation: bubble-in 0.25s var(--ease) both;
+}
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.88); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bubble-out {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: translateY(-4px) scale(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-bubble { animation: none !important; opacity: 1; }
+}
 
 /* ---------- lazy panel content ---------- */
 .panel__loading {

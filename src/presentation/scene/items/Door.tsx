@@ -1,4 +1,4 @@
-import { useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Door as DoorIcon } from '@phosphor-icons/react'
 import * as THREE from 'three'
@@ -9,6 +9,7 @@ import { archShape, extrudeSettings } from '../shapes'
 import { HALL } from '../layout'
 import { DoorNote, NamePlate } from './EntranceSigns'
 import { useUiStore } from '../../state/uiStore'
+import { repaintWhenFontsReady } from '../textTexture'
 
 export const DOOR = { width: 1.05, height: 2.35 } as const
 
@@ -136,25 +137,193 @@ export function Door() {
       <pointLight ref={doorway} position={[0.48, 1.35, 0.34]} color="#ffca86" intensity={0} distance={3.5} decay={2} />
 
       {/* doormat outside the threshold */}
-      <group position={[0, 0.012, -0.58]}>
-        <mesh>
-          <boxGeometry args={[0.95, 0.022, 0.55]} />
-          <Pastel color={C.sand} roughness={1} />
-        </mesh>
-        {[-0.25, 0, 0.25].map((x) => (
-          <mesh key={x} position={[x, 0.012, 0]}>
-            <boxGeometry args={[0.07, 0.004, 0.5]} />
-            <Pastel color={C.rose} roughness={1} />
-          </mesh>
-        ))}
-      </group>
+      <Doormat />
+      <PawPrints />
     </group>
   )
 }
 
-/** A lever door handle: round rose, short neck, a rounded lever pointing at the hinge. Plus a keyhole plate. */
-function Handle({ x, y, z, side, leverRef }: { x: number; y: number; z: number; side: 1 | -1; leverRef: RefObject<THREE.Group | null> }) {
+// ── Doormat with "Welcome" canvas texture ───────────────────────────────────
+
+function makeDoomatTexture() {
+  const W = 512
+  const H = 290
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return new THREE.CanvasTexture(canvas)
+
+  const paint = () => {
+    // mat base — warm sand
+    const bg = ctx.createLinearGradient(0, 0, W, H)
+    bg.addColorStop(0, '#d9c09a')
+    bg.addColorStop(1, '#c8a87a')
+    ctx.fillStyle = bg
+    ctx.roundRect(0, 0, W, H, 18)
+    ctx.fill()
+
+    // subtle woven lines
+    ctx.strokeStyle = 'rgba(255,240,210,0.18)'
+    ctx.lineWidth = 2
+    for (let y = 14; y < H; y += 18) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke()
+    }
+
+    // rose border stripe top + bottom
+    ctx.fillStyle = '#e8b4b8'
+    ctx.fillRect(0, 0, W, 16)
+    ctx.fillRect(0, H - 16, W, 16)
+
+    // rose border stripe left + right
+    ctx.fillRect(0, 0, 16, H)
+    ctx.fillRect(W - 16, 0, 16, H)
+
+    // inner thin accent line
+    ctx.strokeStyle = 'rgba(232,180,184,0.5)'
+    ctx.lineWidth = 2
+    ctx.strokeRect(24, 24, W - 48, H - 48)
+
+    // "Welcome" text
+    ctx.fillStyle = '#4A2B3A'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.direction = 'ltr'
+    ctx.font = '700 86px "Fraunces","Cormorant Garamond",Georgia,serif'
+    // soft shadow
+    ctx.shadowColor = 'rgba(74,43,58,0.18)'
+    ctx.shadowBlur = 6
+    ctx.shadowOffsetY = 3
+    ctx.fillText('Welcome', W / 2, H / 2)
+    ctx.shadowColor = 'transparent'
+
+    // small rose petal dot accents on each side of the text
+    const tw = ctx.measureText('Welcome').width
+    ;[-(tw / 2 + 22), tw / 2 + 22].forEach((dx) => {
+      ctx.fillStyle = '#e8b4b8'
+      ctx.beginPath()
+      ctx.arc(W / 2 + dx, H / 2, 7, 0, Math.PI * 2)
+      ctx.fill()
+    })
+  }
+
+  paint()
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
+  repaintWhenFontsReady(() => { paint(); tex.needsUpdate = true })
+  return tex
+}
+
+function Doormat() {
+  const texture = useMemo(makeDoomatTexture, [])
+  useEffect(() => () => texture.dispose(), [texture])
   return (
+    <group position={[0, 0.012, -0.58]}>
+      {/* mat body */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
+        <planeGeometry args={[0.95, 0.55]} />
+        <meshStandardMaterial map={texture} roughness={0.95} />
+      </mesh>
+      {/* slight thickness slab under */}
+      <mesh>
+        <boxGeometry args={[0.95, 0.022, 0.55]} />
+        <meshStandardMaterial color={C.sand} roughness={1} />
+      </mesh>
+    </group>
+  )
+}
+
+// ── Paw print decals ─────────────────────────────────────────────────────────
+
+function makePawTexture() {
+  const S = 64
+  const canvas = document.createElement('canvas')
+  canvas.width = S; canvas.height = S
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return new THREE.CanvasTexture(canvas)
+  ctx.clearRect(0, 0, S, S)
+  // main pad — large oval
+  ctx.fillStyle = '#e8b4b8'
+  ctx.beginPath()
+  ctx.ellipse(32, 38, 12, 14, 0, 0, Math.PI * 2)
+  ctx.fill()
+  // four toe pads
+  const toes: Array<[number, number]> = [[16, 18], [27, 12], [37, 12], [48, 18]]
+  toes.forEach(([tx, ty]) => {
+    ctx.beginPath()
+    ctx.ellipse(tx, ty, 6, 7, 0, 0, Math.PI * 2)
+    ctx.fill()
+  })
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+/** Paw-print decals on the hallway floor, fading in one by one. */
+function PawPrints() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const texture = useMemo(makePawTexture, [])
+  useEffect(() => () => texture.dispose(), [texture])
+
+  // 6 prints: alternating left/right, leading from doorstep toward the mat
+  // positions in Door-local space (door is at [ROOM.x1, 0, DOOR_Z] rotated -π/2)
+  const prints: Array<{ x: number; z: number; angle: number; delay: number }> = [
+    { x: -0.18, z: -0.72, angle:  0.18, delay: 0.3 },
+    { x:  0.18, z: -0.92, angle: -0.14, delay: 0.6 },
+    { x: -0.16, z: -1.14, angle:  0.20, delay: 0.9 },
+    { x:  0.16, z: -1.36, angle: -0.16, delay: 1.2 },
+    { x: -0.14, z: -1.58, angle:  0.12, delay: 1.5 },
+    { x:  0.14, z: -1.78, angle: -0.10, delay: 1.8 },
+  ]
+
+  return (
+    <>
+      {prints.map((p, i) => (
+        <PawDecal key={i} texture={texture} x={p.x} z={p.z} angle={p.angle}
+          delay={reducedMotion ? 0 : p.delay} />
+      ))}
+    </>
+  )
+}
+
+function PawDecal({ texture, x, z, angle, delay }: {
+  texture: THREE.Texture; x: number; z: number; angle: number; delay: number
+}) {
+  const mat = useRef<THREE.MeshBasicMaterial>(null)
+  const elapsed = useRef(0)
+  const started = useRef(false)
+
+  useFrame((_, rawDt) => {
+    if (!mat.current) return
+    const dt = Math.min(rawDt, 0.05)
+    if (!started.current) {
+      elapsed.current += dt
+      if (elapsed.current < delay) return
+      started.current = true
+    }
+    const t = elapsed.current - delay
+    const target = Math.min(t / 0.3, 1) * 0.55
+    if (mat.current.opacity < target) mat.current.opacity = target
+  })
+
+  return (
+    <mesh position={[x, 0.014, z]} rotation={[-Math.PI / 2, 0, angle]}>
+      <planeGeometry args={[0.11, 0.11]} />
+      <meshBasicMaterial
+        ref={mat}
+        map={texture}
+        transparent
+        opacity={0}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  )
+}
+
+/** A lever door handle: round rose, short neck, a rounded lever pointing at the hinge. Plus a keyhole plate. */
+function Handle({ x, y, z, side, leverRef }: { x: number; y: number; z: number; side: 1 | -1; leverRef: RefObject<THREE.Group | null> }) {  return (
     <group position={[x, y, z]} scale={[1, 1, side]}>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.004]}>
         <cylinderGeometry args={[0.032, 0.034, 0.008, 32]} />

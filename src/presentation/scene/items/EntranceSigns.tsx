@@ -5,6 +5,9 @@ import * as THREE from 'three'
 import { Gold } from '../Pastel'
 import { repaintWhenFontsReady } from '../textTexture'
 import { useLocale } from '../../hooks/useLocale'
+import { useUiStore } from '../../state/uiStore'
+
+const CV_URL = `${import.meta.env.BASE_URL}${encodeURIComponent('Aisha Khairallah CV.pdf')}`
 
 /** The entrance card and the name-plate dialog speak the visitor's language. */
 const ENTRANCE = {
@@ -15,6 +18,8 @@ const ENTRANCE = {
     role: 'مطوّرة واجهات أمامية',
     line: 'بحوّل الأفكار لواجهات سهلة، دافئة، وكل واحد يقدر يستخدمها.',
     close: 'إغلاق',
+    viewCv: 'عرض السيرة الذاتية',
+    contact: 'تواصل معي',
     dir: 'rtl',
   },
   en: {
@@ -24,6 +29,8 @@ const ENTRANCE = {
     role: 'Frontend Developer',
     line: 'I turn ideas into friendly, accessible interfaces.',
     close: 'Close',
+    viewCv: 'View CV',
+    contact: 'Contact me',
     dir: 'ltr',
   },
 } as const
@@ -53,38 +60,87 @@ export function NamePlate({ visible }: { visible: boolean }) {
   const { locale } = useLocale()
   const copy = ENTRANCE[locale]
   const { texture, repaint } = useMemo(() => makeNamePlateTexture(), [])
+  const select = useUiStore((s) => s.select)
+  const entered = useUiStore((s) => s.entered)
+
   useEffect(() => {
     repaintWhenFontsReady(repaint)
     return () => texture.dispose()
   }, [repaint, texture])
 
+  // keyboard: Esc closes the dialog (native <dialog> handles this, but we re-expose it for clarity)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dialog.current?.close()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const handleContact = () => {
+    dialog.current?.close()
+    if (entered) select('contact')
+  }
+
   return (
     <group position={[0.98, 1.25, -0.08]} rotation={[0, Math.PI, 0]} visible={visible}>
-        <RoundedBox args={[0.74, 0.94, 0.055]} radius={0.06} smoothness={5}>
-          <Gold />
-        </RoundedBox>
-        <mesh position={[0, 0, 0.03]}>
-          <planeGeometry args={[0.66, 0.86]} />
-          <meshBasicMaterial map={texture} toneMapped={false} />
-        </mesh>
-        <Html center className="door-sign-anchor" position={[0, 0, 0.04]} zIndexRange={[19, 0]}
-          style={{ visibility: visible ? 'visible' : 'hidden', pointerEvents: visible ? 'auto' : 'none' }}>
-          <div aria-hidden={!visible} dir={copy.dir}>
-            <button type="button" className="nameplate-hit-area" aria-label={copy.plateLabel}
-              aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} />
-            <dialog ref={dialog} className="namecard" aria-labelledby="namecard-title"
-              onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
-              <div>
-                <Flower size={28} weight="fill" aria-hidden />
-                <h2 id="namecard-title">Aisha Khairallah</h2>
-                <p><b>{copy.role}</b></p>
-                {/* TODO: write your own two lines, and add your GitHub and LinkedIn links */}
-                <p>{copy.line}</p>
-                <button type="button" onClick={() => dialog.current?.close()}>{copy.close}</button>
+      <RoundedBox args={[0.74, 0.94, 0.055]} radius={0.06} smoothness={5}>
+        <Gold />
+      </RoundedBox>
+      <mesh position={[0, 0, 0.03]}>
+        <planeGeometry args={[0.66, 0.86]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+      <Html center className="door-sign-anchor" position={[0, 0, 0.04]} zIndexRange={[19, 0]}
+        style={{ visibility: visible ? 'visible' : 'hidden', pointerEvents: visible ? 'auto' : 'none' }}>
+        <div aria-hidden={!visible} dir={copy.dir}>
+          <button
+            type="button"
+            className="nameplate-hit-area"
+            aria-label={copy.plateLabel}
+            aria-haspopup="dialog"
+            onClick={() => dialog.current?.showModal()}
+          />
+          <dialog
+            ref={dialog}
+            className="namecard"
+            aria-labelledby="namecard-title"
+            onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+          >
+            <div>
+              <Flower size={26} weight="fill" aria-hidden className="namecard__flower" />
+              <h2 id="namecard-title">Aisha Khairallah</h2>
+              <p className="namecard__role"><b>{copy.role}</b></p>
+              <p className="namecard__bio">{copy.line}</p>
+              <div className="namecard__actions">
+                <a
+                  className="namecard__btn namecard__btn--primary"
+                  href={CV_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {copy.viewCv}
+                </a>
+                <button
+                  type="button"
+                  className="namecard__btn namecard__btn--secondary"
+                  onClick={handleContact}
+                >
+                  {copy.contact}
+                </button>
               </div>
-            </dialog>
-          </div>
-        </Html>
+              <button
+                type="button"
+                className="namecard__close"
+                aria-label={copy.close}
+                onClick={() => dialog.current?.close()}
+              >
+                ×
+              </button>
+            </div>
+          </dialog>
+        </div>
+      </Html>
     </group>
   )
 }
@@ -100,52 +156,74 @@ function makeNamePlateTexture() {
 
   const paint = () => {
     ctx.clearRect(0, 0, width, height)
-    const wood = ctx.createLinearGradient(0, 0, width, height)
-    wood.addColorStop(0, '#80583d')
-    wood.addColorStop(0.5, '#a87850')
-    wood.addColorStop(1, '#70492f')
-    ctx.fillStyle = wood
+    // cream background
+    ctx.fillStyle = '#FFF8F4'
     ctx.beginPath()
     ctx.roundRect(0, 0, width, height, 28)
     ctx.fill()
 
-    for (let i = 0; i < 22; i++) {
-        const y = 18 + i * 34
-        ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,235,199,0.1)' : 'rgba(45,25,15,0.1)'
-        ctx.lineWidth = i % 3 === 0 ? 3 : 1
-        ctx.beginPath()
-        ctx.moveTo(20, y)
-        ctx.bezierCurveTo(width * 0.3, y - 10, width * 0.65, y + 9, width - 20, y - 2)
-        ctx.stroke()
-    }
-
-    ctx.strokeStyle = '#e9c779'
-    ctx.lineWidth = 5
+    // gold border
+    ctx.strokeStyle = '#c99a55'
+    ctx.lineWidth = 8
     ctx.beginPath()
-    ctx.arc(width / 2, 145, 24, 0, Math.PI * 2)
+    ctx.roundRect(10, 10, width - 20, height - 20, 22)
     ctx.stroke()
-    ctx.fillStyle = '#f6dfa7'
+
+    // inner thin border
+    ctx.strokeStyle = 'rgba(201,154,85,0.4)'
+    ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.arc(width / 2, 145, 7, 0, Math.PI * 2)
+    ctx.roundRect(22, 22, width - 44, height - 44, 14)
+    ctx.stroke()
+
+    // decorative gold divider top
+    ctx.strokeStyle = '#e9c779'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.moveTo(80, 170)
+    ctx.lineTo(width - 80, 170)
+    ctx.stroke()
+
+    // small diamond at center of divider
+    ctx.fillStyle = '#c99a55'
+    ctx.beginPath()
+    ctx.moveTo(width / 2, 162)
+    ctx.lineTo(width / 2 + 8, 170)
+    ctx.lineTo(width / 2, 178)
+    ctx.lineTo(width / 2 - 8, 170)
+    ctx.closePath()
     ctx.fill()
 
-    ctx.fillStyle = '#fff2d8'
+    // name lines
+    ctx.fillStyle = '#4A2B3A'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.direction = 'ltr'
-    ctx.font = '700 52px "Tajawal", "DM Sans", system-ui, sans-serif'
-    ctx.fillText('Aisha', width / 2, 330)
-    ctx.fillText('Khairallah', width / 2, 398)
-    ctx.fillStyle = '#f3d9a8'
-    ctx.font = '500 29px "Tajawal", "DM Sans", system-ui, sans-serif'
-    ctx.fillText('Frontend', width / 2, 490)
-    ctx.fillText('Developer', width / 2, 530)
-    ctx.strokeStyle = 'rgba(239,211,155,0.8)'
-    ctx.lineWidth = 3
+    ctx.font = '700 58px "Fraunces", "Cormorant Garamond", Georgia, serif'
+    ctx.fillText('Aisha', width / 2, 310)
+    ctx.fillText('Khairallah', width / 2, 390)
+
+    // role
+    ctx.fillStyle = '#B0456A'
+    ctx.font = '500 30px "DM Sans", "Tajawal", system-ui, sans-serif'
+    ctx.fillText('Frontend Developer', width / 2, 490)
+
+    // bottom divider
+    ctx.strokeStyle = 'rgba(201,154,85,0.6)'
+    ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.moveTo(width * 0.25, 584)
-    ctx.lineTo(width * 0.75, 584)
+    ctx.moveTo(80, 560)
+    ctx.lineTo(width - 80, 560)
     ctx.stroke()
+
+    // small floral motif bottom
+    ctx.fillStyle = 'rgba(201,154,85,0.5)'
+    for (let i = 0; i < 3; i++) {
+      const cx = width / 2 + (i - 1) * 28
+      ctx.beginPath()
+      ctx.arc(cx, 594, 5, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
 
   const texture = new THREE.CanvasTexture(canvas)
