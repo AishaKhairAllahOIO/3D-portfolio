@@ -9,10 +9,10 @@ const cvSkill = (id: string, name: string, category: SkillCategory) => ({ id, na
 export const portfolioData: Portfolio = {
   profile: {
     name: { ar: 'عائشة خيرالله', en: 'Aisha Khairallah' },
-    role: { ar: 'مطوّرة واجهات أمامية', en: 'Frontend Developer' },
+    role: { ar: 'مطوّرة واجهات أمامية | هندسة الذكاء الاصطناعي', en: 'Frontend Developer | AI Engineering' },
     tagline: {
-      ar: 'أسعى إلى جعل التقنية أكثر إنسانية، من خلال تجارب رقمية واضحة وسهلة الوصول.',
-      en: 'I love bringing ideas closer to people through clear, welcoming digital experiences.',
+      ar: 'أصمّم وأبني واجهات أنيقة وسلسة تجعل التكنولوجيا أقرب وأكثر راحة للمستخدم.',
+      en: 'Crafting thoughtful, intuitive interfaces that make technology feel effortless and welcoming.',
     },
     location: { ar: 'دمشق، سوريا', en: 'Damascus, Syria' },
   },
@@ -20,12 +20,12 @@ export const portfolioData: Portfolio = {
   about: {
     paragraphs: [
       {
-        ar: 'أنا عائشة خيرالله، طالبة هندسة الذكاء الاصطناعي ومطوّرة واجهات أمامية من دمشق. أؤمن بأن الواجهة الجيدة ليست مجرد ألوان وأزرار، بل هي تجربة ترحيبية تجعل المستخدم يشعر أنه في المكان الصحيح.',
-        en: 'I’m Aisha, an Artificial Intelligence Engineering student and frontend developer from Damascus. To me, a lovely interface is more than colors and buttons; it’s a small welcome that helps people feel at ease.',
+        ar: 'أنا عائشة، طالبة هندسة ذكاء اصطناعي ومطوّرة واجهات أمامية من دمشق. أؤمن أن الواجهة المتقنة تتجاوز الألوان والأزرار؛ فهي ترشد المستخدم بهدوء، وتمنحه ثقة وراحة منذ اللحظة الأولى.',
+        en: 'I’m Aisha, an AI Engineering student and frontend developer from Damascus. I believe a great interface goes beyond colors and buttons—it guides users naturally, builds trust, and creates a calm, seamless experience from the very first click.',
       },
       {
-        ar: 'أهتمّ بتحويل الأفكار إلى تجارب واضحة ومريحة؛ أجرّب، أتعلم باستمرار، وأعتني بالتفاصيل الدقيقة من حركة الأزرار إلى مساحات التصميم التي تمنح الصفحة توازنها. أعمل بـ React وTypeScript في تطوير الويب، وFlutter في تطبيقات الجوّال.',
-        en: 'I love turning a scattered idea into a clear, comfortable experience. I experiment, keep learning, and care about little things—a button’s motion, or enough space for a page to breathe. I use React and TypeScript for the web and Flutter for mobile, and love making technology feel a little more human.',
+        ar: 'أستمتع بتحويل الأفكار الأولية إلى منتجات رقمية نظيفة وموثوقة. أهتم بالتفاصيل الدقيقة—من الحركة الناعمة إلى توازن المساحات—وأعمل على تطوير الويب بـ **React** و**TypeScript** والموبايل بـ **Flutter**، لأجمع بين رقي التصميم ومتانة الهندسة.',
+        en: 'I enjoy turning rough ideas into clean, reliable digital products. With a soft spot for refined details—from subtle motion to balanced spacing—I build for the web using **React** and **TypeScript**, and for mobile with **Flutter**, combining visual warmth with solid engineering.',
       },
     ],
   },

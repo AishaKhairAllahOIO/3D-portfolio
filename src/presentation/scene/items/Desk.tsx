@@ -2,7 +2,7 @@ import { RoundedBox } from '@react-three/drei'
 import { Gold, Pastel } from '../Pastel'
 import { C } from '../palette'
 
-/** Oak desk with slim gold legs and a drawer unit. Centred at x = 0, top surface at y = 1. */
+
 export function Desk() {
   const legs: [number, number][] = [
     [-1.75, -0.6],
@@ -21,14 +21,14 @@ export function Desk() {
           <Gold />
         </mesh>
       ))}
-      {/* cross bars */}
+      {}
       {[-1.75, 1.75].map((x) => (
         <mesh key={x} position={[x, 0.78, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.012, 0.012, 1.2, 12]} />
           <Gold />
         </mesh>
       ))}
-      {/* drawer unit */}
+      {}
       <RoundedBox args={[0.95, 0.8, 1.25]} radius={0.04} smoothness={4} position={[1.2, 0.5, 0]}>
         <Pastel color={C.cream} />
       </RoundedBox>

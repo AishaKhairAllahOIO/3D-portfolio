@@ -6,10 +6,10 @@ const audio = () => {
   return ctx
 }
 
-/**
- * A soft, rounded "tock" for the wall switch, like pressing a good quality rocker:
- * a short low note that falls away, plus a whisper of filtered air. No audio files needed.
- */
+
+
+
+
 export function playClick(up: boolean) {
   try {
     const c = audio()
@@ -18,7 +18,7 @@ export function playClick(up: boolean) {
     master.gain.value = 0.55
     master.connect(c.destination)
 
-    // the body of the sound
+    
     const osc = c.createOscillator()
     const og = c.createGain()
     osc.type = 'sine'
@@ -31,7 +31,7 @@ export function playClick(up: boolean) {
     osc.start(t)
     osc.stop(t + 0.15)
 
-    // a tiny breath of plastic, softened with a low-pass filter
+    
     const len = Math.floor(c.sampleRate * 0.05)
     const buf = c.createBuffer(1, len, c.sampleRate)
     const data = buf.getChannelData(0)
@@ -47,11 +47,11 @@ export function playClick(up: boolean) {
     noise.connect(lp).connect(ng).connect(master)
     noise.start(t)
   } catch {
-    // no audio available: the switch still works
+    
   }
 }
 
-/** A quiet two-note chime, started only by the visitor's bell activation. */
+
 export function playBell() {
   try {
     const c = audio()
@@ -74,6 +74,6 @@ export function playBell() {
       osc.stop(start + 0.62)
     })
   } catch {
-    // The entrance still works when audio is unavailable.
+    
   }
 }

@@ -20,9 +20,26 @@ const COPY = {
   },
 } as const
 
+function localizedPeriod(period: string, locale: 'ar' | 'en') {
+  if (locale === 'en') return period
+  return period
+    .replace('Sep', 'سبتمبر')
+    .replace('Dec', 'ديسمبر')
+    .replace('Jan', 'يناير')
+    .replace('Feb', 'فبراير')
+    .replace('Mar', 'مارس')
+    .replace('Apr', 'أبريل')
+    .replace('May', 'مايو')
+    .replace('Jun', 'يونيو')
+    .replace('Jul', 'يوليو')
+    .replace('Aug', 'أغسطس')
+    .replace('Oct', 'أكتوبر')
+    .replace('Nov', 'نوفمبر')
+}
+
 export function ExperiencePanel() {
   const { portfolio } = usePortfolio()
-  const { locale, dir } = useLocale()
+  const { locale, dir, t } = useLocale()
   const copy = COPY[locale]
 
   return (
@@ -31,7 +48,7 @@ export function ExperiencePanel() {
         <div className="exp__card" key={item.id}>
 
           {/* ── header strip ── */}
-          <div className="exp__org">{item.organization.en}</div>
+          <div className="exp__org">{t(item.organization)}</div>
 
           {/* ── hours hero ── */}
           <div className="exp__hero">
@@ -43,11 +60,11 @@ export function ExperiencePanel() {
           <dl className="exp__meta">
             <div className="exp__meta-row">
               <dt>{copy.role}</dt>
-              <dd>{item.role.en}</dd>
+              <dd>{t(item.role)}</dd>
             </div>
             <div className="exp__meta-row">
               <dt>{copy.period}</dt>
-              <dd>{item.period}</dd>
+              <dd>{localizedPeriod(item.period, locale)}</dd>
             </div>
           </dl>
 
@@ -61,7 +78,7 @@ export function ExperiencePanel() {
           {/* ── about ── */}
           <div className="exp__about">
             <p className="exp__about-title">{copy.trainingTitle}</p>
-            <p className="exp__about-body">{copy.training}</p>
+            <p className="exp__about-body">{locale === 'ar' ? t(portfolio.experience[0]?.description ?? { ar: copy.training, en: copy.training }) : copy.training}</p>
           </div>
 
         </div>

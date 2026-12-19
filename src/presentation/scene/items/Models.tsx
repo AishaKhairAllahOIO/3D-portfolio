@@ -12,18 +12,18 @@ const SOFA = url('GlamVelvetSofa')
 const CHAIR = url('SheenChair')
 const LAMP = url('IridescenceLamp')
 
-// Models are fetched only after the browser is idle, one after another (staggered delays),
-// instead of five multi-megabyte GLBs racing the first paint. Nothing calls useGLTF.preload:
-// each asset is pulled by its own Deferred boundary below.
 
-/** Stagger so the big GLBs never fight each other for bandwidth or main-thread parse time. */
+
+
+
+
 const DELAYS = { flowers: 400, plant: 900, chair: 1400, sofa: 1900, lamp: 2400 } as const
 
-/**
- * A stand-in that occupies the same footprint as the model it replaces, so the room
- * looks furnished the moment it renders and nothing jumps when the real model arrives.
- * Ghosts never cast or receive shadows (ShadowCasters honours `noShadow`).
- */
+
+
+
+
+
 function Ghost({ kind }: { kind: 'flowers' | 'plant' | 'sofa' | 'chair' | 'lamp' }) {
   const solid = { userData: { noShadow: true } }
   const mat = (color: string, roughness = 0.9) => <meshStandardMaterial color={color} roughness={roughness} />
@@ -100,11 +100,11 @@ function Ghost({ kind }: { kind: 'flowers' | 'plant' | 'sofa' | 'chair' | 'lamp'
   }
 }
 
-/**
- * Fades a group from invisible to fully opaque over `duration` seconds.
- * Prevents the hard "snap" when the Ghost placeholder is replaced by the real model.
- * The useFrame ticker unregisters itself once the fade is complete.
- */
+
+
+
+
+
 function FadeIn({ children, duration = 0.5 }: { children: React.ReactNode; duration?: number }) {
   const ref = useRef<THREE.Group>(null)
   const elapsed = useRef(0)
@@ -113,7 +113,7 @@ function FadeIn({ children, duration = 0.5 }: { children: React.ReactNode; durat
     if (done.current || !ref.current) return
     elapsed.current = Math.min(elapsed.current + Math.min(rawDt, 0.05), duration)
     const t = elapsed.current / duration
-    // ease-out cubic so the pop-in is fast but not abrupt
+    
     const opacity = t * t * (3 - 2 * t)
     ref.current.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return
@@ -122,22 +122,22 @@ function FadeIn({ children, duration = 0.5 }: { children: React.ReactNode; durat
         if ('opacity' in m) (m as THREE.MeshStandardMaterial).opacity = opacity
       }
     })
-    if (opacity >= 1) done.current = true // stop ticking — no more per-frame work needed
+    if (opacity >= 1) done.current = true 
   })
   return <group ref={ref}>{children}</group>
 }
 
-/**
- * Clone of a loaded model, with real-time glass swapped for a cheap see-through look.
- * (Transmission needs an extra full-scene render every frame, which makes weak GPUs stutter.)
- */
+
+
+
+
 function useModel(path: string, fabric?: string) {
-  // the GLBs are Draco-compressed (npm run compress:models); the decoder is vendored
-  // under public/draco so loading never depends on Google's CDN
+  
+  
   const { scene } = useGLTF(path, `${import.meta.env.BASE_URL}draco/`)
   const clone = useMemo(() => scene.clone(true), [scene])
   useLayoutEffect(() => {
-    // some files carry their own showroom light: the room has its own
+    
     const lights: THREE.Object3D[] = []
     clone.traverse((o) => {
       if ((o as THREE.Light).isLight) lights.push(o)
@@ -149,7 +149,7 @@ function useModel(path: string, fabric?: string) {
       o.receiveShadow = true
       const mats = Array.isArray(o.material) ? o.material : [o.material]
       for (const m of mats) {
-        // repaint the upholstery in a room colour (the originals come in strong red and green)
+        
         if (fabric && m instanceof THREE.MeshStandardMaterial && /fabric/i.test(m.name + o.name)) {
           m.map = null
           m.metalnessMap = null
@@ -171,7 +171,7 @@ function useModel(path: string, fabric?: string) {
   return clone
 }
 
-/** Glass vase with spring flowers. About 20 cm tall at scale 1. */
+
 export function FlowerVase({ scale = 1 }: { scale?: number }) {
   return (
     <Deferred delay={DELAYS.flowers} fallback={<Ghost kind="flowers" />}>
@@ -185,7 +185,7 @@ function VaseInner({ scale }: { scale: number }) {
   return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
 }
 
-/** Big leafy plant in a clay pot. About 85 cm tall at scale 1. */
+
 export function LeafyPlant({ scale = 1 }: { scale?: number }) {
   return (
     <Deferred delay={DELAYS.plant} fallback={<Ghost kind="plant" />}>
@@ -199,7 +199,7 @@ function PlantInner({ scale }: { scale: number }) {
   return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
 }
 
-/** A velvet sofa (2.2 m wide at scale 1), facing +z. */
+
 export function VelvetSofa({ scale = 1, fabric }: { scale?: number; fabric?: string }) {
   return (
     <Deferred delay={DELAYS.sofa} fallback={<Ghost kind="sofa" />}>
@@ -213,7 +213,7 @@ function SofaInner({ scale, fabric }: { scale: number; fabric?: string }) {
   return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
 }
 
-/** An upholstered accent chair with a soft sheen (about 0.83 m wide at scale 1), facing +z. */
+
 export function AccentChair({ scale = 1, fabric }: { scale?: number; fabric?: string }) {
   return (
     <Deferred delay={DELAYS.chair} fallback={<Ghost kind="chair" />}>
@@ -227,11 +227,11 @@ function ChairInner({ scale, fabric }: { scale: number; fabric?: string }) {
   return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
 }
 
-/**
- * A table lamp with a glass base and an iridescent shade (about 48 cm tall at scale 1).
- * `glowRef.current` (0..1) lights the shade from inside, read inside the frame loop
- * so easing the brightness never re-renders React.
- */
+
+
+
+
+
 export function IridescentLamp({ scale = 1, glowRef }: { scale?: number; glowRef?: { current: number } }) {
   return (
     <Deferred delay={DELAYS.lamp} fallback={<Ghost kind="lamp" />}>
@@ -249,7 +249,7 @@ function LampInner({ scale, glowRef }: { scale: number; glowRef?: { current: num
       const mats = Array.isArray(o.material) ? o.material : [o.material]
       for (const m of mats) {
         if (m instanceof THREE.MeshStandardMaterial && /^IridescenceLamp(Iridescence)?$/.test(m.name)) {
-          // the original shade renders almost black in this light: make it soft blush linen instead
+          
           if (m instanceof THREE.MeshPhysicalMaterial) {
             m.iridescence = 0
             m.transmission = 0

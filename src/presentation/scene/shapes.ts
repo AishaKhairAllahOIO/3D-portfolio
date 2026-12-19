@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-/** Outline of an arch: flat bottom, straight sides, half-circle top. Centred on x. */
+
 function archPoints(width: number, height: number, y0 = 0, segments = 28): THREE.Vector2[] {
   const r = width / 2
   const shoulder = Math.max(height - r, 0)
@@ -15,14 +15,14 @@ function archPoints(width: number, height: number, y0 = 0, segments = 28): THREE
 
 export const archShape = (width: number, height: number) => new THREE.Shape(archPoints(width, height))
 
-/** An arch-shaped ring: used for window frames and picture frames. */
+
 export function archFrameShape(width: number, height: number, border: number): THREE.Shape {
   const outer = new THREE.Shape(archPoints(width, height))
   outer.holes.push(new THREE.Path(archPoints(width - border * 2, height - border, border)))
   return outer
 }
 
-/** Flat heart outline, about `size` wide, centred on the origin. */
+
 export function heartShape(size = 1): THREE.Shape {
   const s = new THREE.Shape()
   const k = size / 2

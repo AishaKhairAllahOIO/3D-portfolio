@@ -8,7 +8,7 @@ import { Pressable } from '../Pressable'
 import { lampGlow, useLightState } from '../useLightState'
 import { useUiStore } from '../../state/uiStore'
 
-/** Slim gold floor lamp with an opal globe. Press it to switch all the lamps. */
+
 export function FloorLamp() {
   const state = useLightState()
   const toggle = useUiStore((s) => s.toggleLamps)

@@ -4,7 +4,6 @@ import { Gold } from '../Pastel'
 import { GlassMirror } from './GlassMirror'
 import { archFrameShape, archShape, extrudeSettings } from '../shapes'
 
-/** Tall arched mirror in a thin gold frame, leaning on the wall. */
 export function ArchMirror({ width = 0.95, height = 2.15 }: { width?: number; height?: number }) {
   const glass = useMemo(() => new THREE.ShapeGeometry(archShape(width - 0.06, height - 0.04), 48), [width, height])
   const frame = useMemo(() => new THREE.ExtrudeGeometry(archFrameShape(width, height, 0.035), extrudeSettings(0.025, 0.3)), [width, height])

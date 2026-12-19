@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { DownloadSimple, Eye, X } from '@phosphor-icons/react'
+import { DownloadSimple, FileTextIcon, X } from '@phosphor-icons/react'
 import { useLocale } from '../hooks/useLocale'
 
 const CV_URL = `${import.meta.env.BASE_URL}${encodeURIComponent('Aisha Khairallah CV.pdf')}`
@@ -11,7 +11,7 @@ export function CVViewerButton() {
   return (
     <>
       <button className="pill" type="button" onClick={() => dialog.current?.showModal()}>
-        <Eye size={18} weight="duotone" aria-hidden /> {ui.viewCv}
+        <FileTextIcon size={18} weight="duotone" aria-hidden /> {ui.viewCv}
       </button>
       <dialog
         ref={dialog}

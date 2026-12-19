@@ -3,7 +3,7 @@ import { Gold, Pastel } from '../Pastel'
 import { C } from '../palette'
 import { Candle } from './Candle'
 
-/** A little wall shelf with books, a candle and a ceramic vase. Local +z points out of the wall; origin at the top of the board. */
+
 export function FloatingShelf({ width = 1.0 }: { width?: number }) {
   const books = [
     { w: 0.04, h: 0.2, c: C.sage },
@@ -23,7 +23,7 @@ export function FloatingShelf({ width = 1.0 }: { width?: number }) {
           <Gold />
         </mesh>
       ))}
-      {/* books standing, with one leaning */}
+      {}
       {books.map((b, i) => {
         const x = at + b.w / 2
         at += b.w + 0.004
@@ -34,7 +34,7 @@ export function FloatingShelf({ width = 1.0 }: { width?: number }) {
           </mesh>
         )
       })}
-      {/* ceramic vase with dried stems */}
+      {}
       <group position={[0.12, 0, 0.1]}>
         <mesh position={[0, 0.07, 0]}>
           <sphereGeometry args={[0.07, 24, 18]} />

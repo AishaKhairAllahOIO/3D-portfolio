@@ -9,10 +9,10 @@ const DAY = { sky: new THREE.Color('#fff7f2'), ground: new THREE.Color('#e9d2cf'
 const NIGHT = { sky: new THREE.Color('#8f86ff'), ground: new THREE.Color('#3a2a66'), sun: new THREE.Color('#b8c6ff') }
 
 const SPAN = ROOM.x1 + 1.5
-/** The apartment is wide, so the shadow map needs to be big to stay crisp. */
+
 const SHADOW_MAP = typeof window !== 'undefined' && window.innerWidth < 820 ? 512 : 1024
 
-/** Studio lighting that glides between day and night. */
+
 export function Lights() {
   const light = useLightState()
   const hemi = useRef<THREE.HemisphereLight>(null)
@@ -40,7 +40,7 @@ export function Lights() {
 
   return (
     <>
-      {/* soft studio reflections for the metals, glass and glossy surfaces */}
+      {}
       <Environment resolution={256}>
         <Lightformer form="rect" intensity={2.4} color="#fff6ee" position={[0, 6, 3]} scale={[10, 4, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.4} color="#ffe0e6" position={[-6, 3, 2]} scale={[6, 4, 1]} target={[0, 0, 0]} />

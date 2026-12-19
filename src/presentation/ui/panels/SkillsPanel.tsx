@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowCounterClockwiseIcon, SortAscendingIcon } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
 import { useLocale } from '../../hooks/useLocale'
 import { usePortfolio } from '../../state/PortfolioContext'
@@ -21,10 +20,7 @@ export function SkillsPanel() {
   const init           = useSkillsStore((s) => s.init)
   const entries        = useSkillsStore((s) => s.entries)
   const move           = useSkillsStore((s) => s.move)
-  const sortByCategory = useSkillsStore((s) => s.sortByCategory)
-  const reset          = useSkillsStore((s) => s.reset)
 
-  // Ensure store is initialised (BookShelf also calls this — idempotent)
   useEffect(() => { init(skillGroups) }, [init, skillGroups])
 
   const drag          = useRef<DragRef>({ fromIndex: null })
@@ -69,26 +65,6 @@ export function SkillsPanel() {
       {/* ── Header: legend + action buttons ── */}
       <div className="bookcase__header">
         <p className="muted bookcase__legend">{ui.shelfLegend}</p>
-        <div className="bookcase__actions">
-          <button
-            type="button"
-            className="bookcase__sort-btn"
-            onClick={sortByCategory}
-            title={ui.sortByCategory ?? 'Sort by category'}
-          >
-            <SortAscendingIcon size={14} weight="bold" aria-hidden />
-            {ui.sortByCategory ?? 'Sort by category'}
-          </button>
-          <button
-            type="button"
-            className="bookcase__reset"
-            onClick={reset}
-            title={ui.resetSkills ?? 'Reset'}
-          >
-            <ArrowCounterClockwiseIcon size={14} weight="bold" aria-hidden />
-            {ui.resetSkills ?? 'Reset'}
-          </button>
-        </div>
       </div>
 
       {/* ── Single continuous shelf (no category dividers) ── */}

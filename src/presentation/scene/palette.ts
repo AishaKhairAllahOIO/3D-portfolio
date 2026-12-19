@@ -1,6 +1,5 @@
 import type { Accent, AgendaKind } from '@/domain'
 
-/** The whole colour story of the room: soft blush, warm oak, sage and brushed gold. */
 export const C = {
   wall: '#f6e7e1',
   wallDeep: '#edd3cc',
@@ -45,7 +44,7 @@ export const PROJECT_ACCENT_HEX: Readonly<Record<string, string>> = {
   'steady-sphere': '#059669',
 }
 
-/** One colour per kind of agenda entry, in the wall calendar and in the panel. */
+
 export const AGENDA_COLORS: Record<AgendaKind, string> = {
   event: C.rose,
   course: C.lilac,
@@ -53,13 +52,13 @@ export const AGENDA_COLORS: Record<AgendaKind, string> = {
   available: C.sage,
 }
 
-/** Colours the skill "books" cycle through, in the room and in the panel. */
+
 export const BOOK_COLORS: readonly string[] = [C.rose, C.sage, C.sand, C.terracotta, C.lilac, C.roseDeep, C.sageDeep, C.blush]
 
-export const FONT_DISPLAY = '"Cormorant Garamond", Georgia, serif'
-export const FONT_BODY = '"DM Sans", "Tajawal", system-ui, sans-serif'
+export const FONT_DISPLAY = '"Sora Variable"'
+export const FONT_BODY = '"Readex Pro Variable"'
 
-/** Is this colour light enough to need dark text on top? */
+
 export function isLight(hex: string): boolean {
   const n = parseInt(hex.slice(1), 16)
   const r = (n >> 16) & 255

@@ -20,21 +20,21 @@ const HALLWAY_ROTATION: [number, number, number] = (() => {
   ]
 })()
 
-// The postprocessing stack is its own lazy chunk: it composes in only after it arrives,
-// while the room keeps rendering with plain tone mapping in the meantime. The chunk is
-// prefetched below so it is normally mounted while the opaque intro screen still covers
-// the canvas — the visitor never sees the moment tone mapping switches on.
-const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
-void import('./Effects') // prefetch: keep the grading switch off the visible critical path
 
-/** Turns shadows on for every solid mesh in the room. */
+
+
+
+const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
+void import('./Effects') 
+
+
 function ShadowCasters({ children }: { children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null)
-  // empty deps: shadow flags only need to be set once after the room mounts
+  
   useLayoutEffect(() => {
     ref.current?.traverse((o) => {
       if (!(o instanceof THREE.Mesh) || o.userData.keepShadows) return
-      // Inherit noShadow/noCast from the nearest ancestor group that declares it
+      
       const inheritedNoShadow = o.userData.noShadow || (() => {
         let p = o.parent
         while (p) {
@@ -69,20 +69,20 @@ function ShadowCasters({ children }: { children: React.ReactNode }) {
   return <group ref={ref}>{children}</group>
 }
 
-/**
- * What makes it look photographed rather than rendered lives in ./Effects, loaded lazily.
- */
+
+
+
 export function Scene({ skillGroups, agenda, experience }: { skillGroups: readonly SkillGroup[]; agenda: readonly AgendaItem[]; experience: readonly ExperienceItem[] }) {
   const select = useUiStore((s) => s.select)
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 820
-  // Mobile: cap at 1.0 (retina 3× screens cause huge fill-rate cost for little gain).
-  // Desktop: cap at 1.5 so retina monitors don't render at 3×.
+  
+  
   const dprCap = isMobile ? 1.0 : 1.5
   const [dpr, setDpr] = useState(() =>
     Math.min(dprCap, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1),
   )
-  // Hysteresis: without it the monitor can oscillate around its threshold and the canvas
-  // visibly re-resolves (a sharpness flicker) every few seconds on borderline devices.
+  
+  
   const dprLock = useRef(0)
   const stepDpr = (next: number) => {
     const now = performance.now()
@@ -107,14 +107,14 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
         select('home')
       }}
     >
-      {/*
-        Tighter bounds [0.60, 0.85] reduce how often the monitor triggers a DPR
-        step — the previous [0.65, 0.90] window was narrow enough to oscillate on
-        borderline devices. flipflops=4 adds one extra confirmation before locking
-        the direction, and the 5-second dprLock already prevents rapid re-fires.
-        factor=0.5 is kept: a full DPR step (e.g. 1.5→1.0) rather than a small
-        increment means fewer total resizes before the device settles.
-      */}
+      {
+
+
+
+
+
+
+}
       <PerformanceMonitor
         bounds={() => [0.60, 0.85]}
         flipflops={4}
@@ -123,8 +123,8 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
         onIncline={() => stepDpr(Math.min(1.5, window.devicePixelRatio || 1))}
       />
       <Lights />
-      {/* mount Effects only after the visitor has entered so the tone-mapping switch
-          happens while the door animation covers the canvas, not at first paint */}
+      {
+}
       {entered && (
         <Suspense fallback={null}>
           <Effects />

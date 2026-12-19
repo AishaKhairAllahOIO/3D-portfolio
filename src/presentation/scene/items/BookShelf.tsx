@@ -8,7 +8,6 @@ import { archShape } from '../shapes'
 import { makeSpineTexture } from '../textures'
 import { bookColor, useSkillsStore } from '../../state/skillsStore'
 
-/** Where the shelves live: an arch-shaped niche in the back wall. */
 export const Niche = { width: 3.9, bottom: 1.15, height: 2.75 } as const
 const ARCH_R      = Niche.width / 2
 const ARCH_CENTER_Y = Niche.bottom + Niche.height - ARCH_R
@@ -24,8 +23,6 @@ function rowWidth(boardY: number): number {
   if (dy <= 0) return Niche.width - 0.3
   return 2 * Math.sqrt(Math.max(ARCH_R * ARCH_R - dy * dy, 0)) - 0.2
 }
-
-// ─── Single book mesh ────────────────────────────────────────────────────────
 
 function Book({ name, color, x, w, h, tilt = 0 }: {
   name: string; color: string; x: number; w: number; h: number; tilt?: number
@@ -46,8 +43,6 @@ function Book({ name, color, x, w, h, tilt = 0 }: {
     </group>
   )
 }
-
-// ─── One shelf row ────────────────────────────────────────────────────────────
 
 interface ShelfEntry { name: string; color: string; level: number }
 
@@ -86,16 +81,11 @@ function Shelf({ items, row }: { items: ShelfEntry[]; row: number }) {
     </group>
   )
 }
-
-// ─── BookShelf ────────────────────────────────────────────────────────────────
-
-/** The skills as books on arched shelves.
- *  `groups` is passed only to initialise the store on first mount. */
 export function BookShelf({ groups }: { groups: readonly SkillGroup[] }) {
   const init    = useSkillsStore((s) => s.init)
   const entries = useSkillsStore((s) => s.entries)
 
-  // Initialise the store on first mount — idempotent
+  
   useEffect(() => { init(groups) }, [init, groups])
 
   const archGeometry = useMemo(
@@ -103,7 +93,6 @@ export function BookShelf({ groups }: { groups: readonly SkillGroup[] }) {
     [],
   )
 
-  // Map flat ordered entries to shelf rows (no category splitting)
   const perShelf = Math.ceil(entries.length / ROW_Y.length)
   const rows: ShelfEntry[][] = ROW_Y.map((_, row) =>
     entries

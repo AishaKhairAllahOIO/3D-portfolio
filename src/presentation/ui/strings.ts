@@ -67,6 +67,7 @@ export const STRINGS: Record<Locale, Strings> = {
       contact: 'تواصل',
       memory: 'الذكريات',
       notes: 'جدار الملاحظات',
+      quotes: 'اقتباسات',
     },
     skillCategories: {
       frontend: 'الواجهات الأمامية',
@@ -104,7 +105,7 @@ export const STRINGS: Record<Locale, Strings> = {
       kinds: { event: 'حدث', course: 'دورة', deadline: 'تسليم', available: 'متاحة' },
     },
     notes: {
-      wallTitle: 'كلمات طيبة',
+      wallTitle: 'كلمات لطيفة',
       intro: 'اكتب كلمة لطيفة عن المشاريع أو تجربة الواجهات، وشاركها على الجدار.',
       name: 'اسمك',
       namePlaceholder: 'اسم أو لقب (اختياري)',
@@ -141,6 +142,7 @@ export const STRINGS: Record<Locale, Strings> = {
       contact: 'Contact',
       memory: 'Memory',
       notes: 'Notes wall',
+      quotes: 'Quotes',
     },
     skillCategories: {
       frontend: 'Frontend Development',

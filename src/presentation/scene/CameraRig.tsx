@@ -20,13 +20,13 @@ const EYE_MAX = 3.3
 const WALK = 2.6
 const RUN = 4.8
 
-/** Where the camera should stand for a view, adjusted for the screen and the side panel. */
+
 function fitToScreen(view: CameraView, isHome: boolean): CameraView {
   const narrow = window.innerWidth < 820
   const [tx, ty, tz] = view.target
   const [px, py, pz] = view.position
   const back = window.innerWidth / window.innerHeight < 1.2 && !isHome ? 1.25 : 1
-  // slide sideways (to the visitor's right) so the thing they look at stays clear of the side panel
+  
   const yaw = Math.atan2(-(tx - px), -(tz - pz))
   const side = isHome || narrow ? 0 : 0.55
   const dx = Math.cos(yaw) * side
@@ -45,27 +45,27 @@ const lookAngles = (v: CameraView) => {
   return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) }
 }
 
-/** Shortest way round, so the camera never spins the long way to a view. */
+
 const dampAngle = (a: number, b: number, rate: number, dt: number) => {
   const d = Math.atan2(Math.sin(b - a), Math.cos(b - a))
   return a + d * (1 - Math.exp(-rate * dt))
 }
 
-/** A walk along a smooth path (through the front door), with its own pace. */
+
 interface Route {
   where: THREE.CatmullRomCurve3
   angles: THREE.CatmullRomCurve3
-  /** seconds to wait first (the door needs a moment to open) */
+  
   wait: number
   seconds: number
   t: number
-  /** a walk through the front door (the store must be told when it ends) */
+  
   door: boolean
 }
 
 const smootherstep = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
 
-/** Builds a route through views, turning the short way round between each pair. */
+
 function makeRoute(from: { pos: THREE.Vector3; yaw: number; pitch: number }, views: CameraView[], wait: number, seconds: number): Route {
   const pts = [from.pos.clone()]
   const angs = [new THREE.Vector3(from.yaw, from.pitch, 0)]
@@ -79,33 +79,33 @@ function makeRoute(from: { pos: THREE.Vector3; yaw: number; pitch: number }, vie
   return { where: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), angles: new THREE.CatmullRomCurve3(angs, false, 'centripetal'), wait, seconds, t: 0, door: false }
 }
 
-/** A gentle glide from where the camera is to a view. Longer trips and bigger turns take a little longer. */
+
 function makeFlight(from: { pos: THREE.Vector3; yaw: number; pitch: number }, view: CameraView): Route | null {
   const to = new THREE.Vector3(...view.position)
   const dist = from.pos.distanceTo(to)
   const turn = Math.abs(Math.atan2(Math.sin(lookAngles(view).yaw - from.yaw), Math.cos(lookAngles(view).yaw - from.yaw)))
   if (dist < 0.03 && turn < 0.02) return null
-  // snappy, not teleporty: shorter trips and turns than before, still eased both ends
+  
   const seconds = THREE.MathUtils.clamp(0.85 + dist * 0.22 + turn * 0.3, 1.0, 2.1)
   return makeRoute(from, [view], 0, seconds)
 }
 
-const WHEEL_STEP = 70 // wheel distance that counts as one step
-/** How long section browsing stays locked between steps. Short keeps browsing feeling quick. */
+const WHEEL_STEP = 70 
+
 const STEP_LOCK_MS = 600
 
-// Reused every frame instead of allocating a fresh Vector3 sixty times a second.
+
 const wish = new THREE.Vector3()
 
-/**
- * A first-person camera: you stand inside the room.
- *  - drag (mouse or finger) to look around, all the way round;
- *  - W A S D to walk (Shift to hurry, Q / E to go lower / higher);
- *  - Up / Down to browse sections; Left / Right to turn;
- *  - the mouse wheel steps through the sections, one by one, in order;
- *  - the section buttons glide the camera to a nice view; any movement of your own takes over again.
- * Everything is eased, so starting and stopping always feels soft.
- */
+
+
+
+
+
+
+
+
+
 export function CameraRig() {
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
@@ -122,9 +122,9 @@ export function CameraRig() {
   const keys = useRef(new Set<string>())
   const wheel = useRef({ sum: 0, last: 0, lockUntil: 0 })
   const skipFly = useRef(false)
-  // the lens glides between the intro and the in-room width instead of popping
+  
   const fovTarget = useRef<number | null>(null)
-  // subtle mouse parallax: normalised -1..1 mouse position, damped
+  
   const reducedMotion = useRef(false)
   const mouseNorm = useRef({ x: 0, y: 0 })
   const parallax = useRef({ x: 0, y: 0 })
@@ -143,7 +143,7 @@ export function CameraRig() {
       useUiStore.getState().finishTransit()
       return
     }
-    // Restored from persisted state: entered=true, transit=none — jump straight to home view.
+    
     if (entered && transit === 'none' && pos.current.distanceTo(new THREE.Vector3(...HALLWAY_VIEW.position)) < 0.1) {
       const view = fitToScreen(CAMERA_VIEWS.home, true)
       pos.current.set(...view.position)
@@ -167,7 +167,7 @@ export function CameraRig() {
     camera.rotation.set(look.current.pitch, look.current.yaw, 0, 'YXZ')
   }, [camera, entered, transit])
 
-  // fly to a view whenever the section changes (or once the visitor enters)
+  
   useEffect(() => {
     if (!entered || transit !== 'none') return
     if (skipFly.current) {
@@ -179,7 +179,7 @@ export function CameraRig() {
     vel.current.set(0, 0, 0)
   }, [cameraSection, entered, transit])
 
-  // walking through the front door, in or out
+  
   useEffect(() => {
     if (transit === 'none') return
     vel.current.set(0, 0, 0)
@@ -203,14 +203,14 @@ export function CameraRig() {
     r.door = true
     route.current = r
   }, [transit])
-  // keyboard, mouse and touch
+  
   useEffect(() => {
     const el = gl.domElement
     const takeOver = () => {
       const ui = useUiStore.getState()
       if (!ui.entered || ui.transit !== 'none') return false
       if (route.current) {
-        // stop the glide where it is, so your own movement continues from here
+        
         route.current = null
         tpos.current.copy(pos.current)
         tlook.current = { ...look.current }
@@ -283,9 +283,9 @@ export function CameraRig() {
     const onUp = () => {
       drag = null
     }
-    // the wheel browses the sections in order: down = next, up = previous
+    
     const onWheel = (e: WheelEvent) => {
-      // Trackpad pinch emits a wheel event with ctrlKey. Use it to zoom the 3D camera.
+      
       if (e.ctrlKey || e.metaKey) {
         const ui = useUiStore.getState()
         if (!ui.entered || ui.transit !== 'none') return
@@ -294,14 +294,14 @@ export function CameraRig() {
         e.preventDefault()
         takeOver()
         if (camera instanceof THREE.PerspectiveCamera) {
-          // the per-frame damp below eases the lens toward the new target
+          
           fovTarget.current = THREE.MathUtils.clamp((fovTarget.current ?? camera.fov) + e.deltaY * 0.055, 38, 82)
         }
         return
       }
       const ui = useUiStore.getState()
       if (!ui.entered || ui.transit !== 'none') return
-      // a long text inside the side panel keeps its own scrolling
+      
       const body = (e.target as HTMLElement | null)?.closest?.('.panel__body') as HTMLElement | null
       if (body && body.scrollHeight > body.clientHeight + 2) {
         const atTop = body.scrollTop <= 0
@@ -343,8 +343,8 @@ export function CameraRig() {
     }
   }, [gl, camera])
 
-  // The door needs extra room in the intro; tall screens keep a wider lens afterward too.
-  // Mouse parallax: track normalised mouse position, respect prefers-reduced-motion
+  
+  
   useEffect(() => {
     reducedMotion.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -359,8 +359,8 @@ export function CameraRig() {
       window.removeEventListener('mousemove', onMouseMove)
       mq.removeEventListener('change', onMqChange)
     }
-  }, [])  // Only the target is set here; the frame loop eases the lens to it, so finishing the
-  // entrance (or leaving the room) never snaps the zoom.
+  }, [])  
+  
   useEffect(() => {
     const apply = (instant: boolean) => {
       const tall = window.innerWidth / window.innerHeight < 1.2
@@ -391,7 +391,7 @@ export function CameraRig() {
     const L = look.current
     const T = tlook.current
 
-    // a walk through the door takes over everything until it is finished
+    
     const r = route.current
     if (r) {
       if (r.wait > 0) r.wait -= dt
@@ -419,18 +419,18 @@ export function CameraRig() {
       return
     }
 
-    // turning with the arrow keys
+    
     const turn = (K.has('arrowleft') ? 1 : 0) - (K.has('arrowright') ? 1 : 0)
     if (turn) T.yaw += turn * 1.7 * dt
 
-    // walking: keys give a wish, the wish eases into a speed
+    
     const fwd = (K.has('w') ? 1 : 0) - (K.has('s') ? 1 : 0)
     const side = (K.has('d') ? 1 : 0) - (K.has('a') ? 1 : 0)
     const up = (K.has('e') ? 1 : 0) - (K.has('q') ? 1 : 0)
     const speed = K.has('shift') ? RUN : WALK
     const sy = Math.sin(L.yaw)
     const cy = Math.cos(L.yaw)
-    // forward on the floor plane (ignores where you look up or down)
+    
     wish.set(-sy * fwd + cy * side, up * 0.9, -cy * fwd - sy * side)
     if (wish.lengthSq() > 1) wish.normalize()
     wish.multiplyScalar(speed)
@@ -443,14 +443,14 @@ export function CameraRig() {
     p.y = THREE.MathUtils.clamp(p.y, EYE_MIN, EYE_MAX)
     keepInside(p)
     tpos.current.copy(p)
-    // a touch quicker to follow the mouse and the turn keys, so roaming feels responsive
+    
     L.yaw = dampAngle(L.yaw, T.yaw, 12, dt)
     L.pitch = THREE.MathUtils.damp(L.pitch, T.pitch, 12, dt)
 
     camera.position.copy(p)
     camera.rotation.set(L.pitch, L.yaw, 0, 'YXZ')
 
-    // subtle mouse parallax — only when resting on a section view, not while walking/dragging
+    
     const MAX_PAR = THREE.MathUtils.degToRad(2)
     if (!reducedMotion.current && entered && !route.current) {
       const par = parallax.current

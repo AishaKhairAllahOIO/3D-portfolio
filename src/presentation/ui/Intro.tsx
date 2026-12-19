@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { useUiStore } from '../state/uiStore'
 import { useLocale } from '../hooks/useLocale'
 
-/** Keeps a skip control available while the visitor walks through the door. */
 export function Intro() {
   const entered = useUiStore((s) => s.entered)
   const enter = useUiStore((s) => s.enter)

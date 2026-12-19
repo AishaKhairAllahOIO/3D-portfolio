@@ -3,10 +3,10 @@ import { C, FONT_BODY, FONT_DISPLAY, isLight } from './palette'
 
 type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => void
 
-/**
- * Draws onto a canvas and wraps it as a texture.
- * Draws again once web fonts have loaded, so text never stays in the fallback font.
- */
+
+
+
+
 function makeTexture(w: number, h: number, draw: Draw, repeat?: [number, number]) {
   const el = document.createElement('canvas')
   el.width = w
@@ -59,7 +59,7 @@ function heart(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: numb
   ctx.closePath()
 }
 
-/** Light oak planks. */
+
 export function makeFloorTexture(repeat: [number, number] = [4, 3]) {
   return makeTexture(
     256,
@@ -86,21 +86,21 @@ export function makeFloorTexture(repeat: [number, number] = [4, 3]) {
   )
 }
 
-/** What the laptop shows: a mini-browser with project thumbnails. */
+
 export function makeLaptopScreenTexture() {
   return makeTexture(640, 400, (ctx) => {
-    // ── background ───────────────────────────────────────────
+    
     ctx.fillStyle = '#faf4f1'
     ctx.fillRect(0, 0, 640, 400)
 
-    // ── browser chrome bar ───────────────────────────────────
+    
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, 640, 52)
-    // bottom border of chrome
+    
     ctx.fillStyle = '#f0d3d6'
     ctx.fillRect(0, 51, 640, 1)
 
-    // 3 traffic-light dots
+    
     const dots = ['#ff6058', '#febc2e', '#28c840'] as const
     dots.forEach((color, i) => {
       ctx.fillStyle = color
@@ -109,7 +109,7 @@ export function makeLaptopScreenTexture() {
       ctx.fill()
     })
 
-    // URL pill
+    
     ctx.fillStyle = '#f5eaec'
     roundRect(ctx, 108, 13, 320, 26, 13)
     ctx.fill()
@@ -121,19 +121,19 @@ export function makeLaptopScreenTexture() {
     ctx.textAlign = 'start'
     ctx.textBaseline = 'alphabetic'
 
-    // ── page content ─────────────────────────────────────────
+    
 
-    // title + blinking caret (drawn as a static rect; it "blinks" on first render)
+    
     ctx.fillStyle = '#4a2b3a'
     ctx.font = `700 42px ${FONT_DISPLAY}`
     ctx.textBaseline = 'alphabetic'
     ctx.fillText('Selected work', 36, 118)
-    // caret
+    
     const titleWidth = ctx.measureText('Selected work').width
     ctx.fillStyle = '#c45a78'
     ctx.fillRect(36 + titleWidth + 4, 80, 4, 38)
 
-    // ── 3 project thumbnail cards ────────────────────────────
+    
     const cards: Array<{ label: string; bg: string }> = [
       { label: 'School Management', bg: '#fce4e8' },
       { label: 'Kanbot', bg: '#e8e0f5' },
@@ -145,17 +145,17 @@ export function makeLaptopScreenTexture() {
       const w = 172
       const h = 160
 
-      // card shadow
+      
       ctx.fillStyle = 'rgba(160,90,100,0.08)'
       roundRect(ctx, x + 3, y + 5, w, h, 16)
       ctx.fill()
 
-      // card body
+      
       ctx.fillStyle = bg
       roundRect(ctx, x, y, w, h, 16)
       ctx.fill()
 
-      // project name
+      
       ctx.fillStyle = '#4a2b3a'
       ctx.font = `600 17px ${FONT_BODY}`
       ctx.textAlign = 'center'
@@ -165,12 +165,12 @@ export function makeLaptopScreenTexture() {
     ctx.textAlign = 'start'
     ctx.textBaseline = 'alphabetic'
 
-    // ── "Open projects" button ───────────────────────────────
+    
     ctx.fillStyle = '#c45a78'
     roundRect(ctx, 36, 322, 164, 46, 23)
     ctx.fill()
     ctx.fillStyle = '#ffffff'
-    ctx.font = `700 18px ${FONT_BODY}`
+    ctx.font = `600 18px ${FONT_BODY}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText('Open projects', 36 + 82, 345)
@@ -179,7 +179,7 @@ export function makeLaptopScreenTexture() {
   })
 }
 
-/** Lock screen of the phone. */
+
 export function makePhoneScreenTexture() {
   return makeTexture(200, 400, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h)
@@ -197,7 +197,7 @@ export function makePhoneScreenTexture() {
   })
 }
 
-/** A magazine cover: serif masthead + an arch of colour. */
+
 export function makeMagazineTexture(bg: string) {
   return makeTexture(220, 300, (ctx) => {
     ctx.fillStyle = bg
@@ -219,7 +219,7 @@ export function makeMagazineTexture(bg: string) {
   })
 }
 
-/** Spine of a skill book: gold bands and the skill name reading top to bottom. */
+
 export function makeSpineTexture(name: string, bg: string) {
   return makeTexture(96, 512, (ctx, w, h) => {
     ctx.fillStyle = bg
@@ -244,7 +244,7 @@ export function makeSpineTexture(name: string, bg: string) {
   })
 }
 
-/** The window, as sunlight lying on the floor: a bright arch with the window bars as soft shadows. */
+
 export function makeSunPatchTexture() {
   return makeTexture(256, 256, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h)

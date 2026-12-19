@@ -5,6 +5,7 @@ import type { Project } from '@/domain'
 import { ACCENT_HEX, PROJECT_ACCENT_HEX } from '../../scene/palette'
 import { useLocale } from '../../hooks/useLocale'
 import { usePortfolio } from '../../state/PortfolioContext'
+import { AiTagLoader } from '../AiTag'
 import { ProjectCaseStudy } from './ProjectCaseStudy'
 
 const PROJECT_LOGOS: Record<string, string> = {
@@ -35,6 +36,7 @@ function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: 
       transition={{ type: 'spring', stiffness: 240, damping: 24, delay: index * 0.07 }}
       whileHover={{ y: -3 }}
     >
+      <span className="project-card__tooltip" role="tooltip">{t(p.title)}</span>
       <div className="card__body">
         <header className="project-card__header">
           {logo && (
@@ -88,10 +90,16 @@ export function ProjectsPanel() {
   const [activeProject, setActiveProject] = useState<Project | null>(null)
   const [activeTab, setActiveTab] = useState<Tab>('frontend')
 
-  if (portfolio.projects.length === 0) return <p className="muted">{ui.noProjects}</p>
+  if (portfolio.projects.length === 0) {
+    return (
+      <div className="panel__empty">
+        <AiTagLoader />
+        <p className="muted">{ui.noProjects}</p>
+      </div>
+    )
+  }
   if (activeProject) return <ProjectCaseStudy project={activeProject} onBack={() => setActiveProject(null)} />
 
-  // Show tabs only when there are projects in both categories
   const frontendProjects = portfolio.projects.filter((p) => (p.category ?? 'frontend') === 'frontend')
   const engineeringProjects = portfolio.projects.filter((p) => p.category === 'engineering')
   const hasBothTabs = frontendProjects.length > 0 && engineeringProjects.length > 0

@@ -16,11 +16,11 @@ const isNote = (x: unknown): x is GuestNote => {
   )
 }
 
-/**
- * Keeps notes in this browser's localStorage. Good for a demo: a visitor sees the wall
- * and their own notes, but notes are NOT shared between visitors. For a shared wall,
- * implement `GuestNoteRepository` against a real backend.
- */
+
+
+
+
+
 export class LocalStorageGuestNoteRepository implements GuestNoteRepository {
   constructor(private readonly seed: readonly GuestNote[] = []) {}
 
@@ -33,7 +33,7 @@ export class LocalStorageGuestNoteRepository implements GuestNoteRepository {
     try {
       localStorage.setItem(KEY, JSON.stringify(next))
     } catch {
-      // storage full or blocked: the note still shows for this visit
+      
     }
   }
 

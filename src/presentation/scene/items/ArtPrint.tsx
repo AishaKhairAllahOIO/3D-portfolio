@@ -65,36 +65,17 @@ function makeProfileTexture({ name, role }: ProfileContent, aspect: number) {
     paper.addColorStop(1, '#ead8c7')
     ctx.fillStyle = paper
     ctx.fillRect(0, 0, width, height)
-    const flowerX = width / 2
-    const flowerY = height * 0.23
-    const petalOrbit = width * 0.075
-    ctx.strokeStyle = '#78936f'
-    ctx.lineWidth = Math.max(5, width * 0.012)
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(flowerX, flowerY + width * 0.1)
-    ctx.lineTo(flowerX, height * 0.39)
-    ctx.stroke()
-    ctx.fillStyle = '#93aa7b'
-    ctx.beginPath()
-    ctx.ellipse(flowerX - width * 0.035, height * 0.34, width * 0.045, height * 0.018, -0.45, 0, Math.PI * 2)
-    ctx.ellipse(flowerX + width * 0.035, height * 0.37, width * 0.045, height * 0.018, 0.45, 0, Math.PI * 2)
-    ctx.fill()
-    for (let i = 0; i < 8; i++) {
-      const angle = (i / 8) * Math.PI * 2
+    if (avatar.complete && avatar.naturalWidth > 0) {
+      const avatarSize = width * 0.38
+      const avatarX = width / 2
+      const avatarY = height * 0.22
       ctx.save()
-      ctx.translate(flowerX + Math.cos(angle) * petalOrbit, flowerY + Math.sin(angle) * petalOrbit)
-      ctx.rotate(angle + Math.PI / 2)
-      ctx.fillStyle = i % 2 === 0 ? '#e8a9b5' : '#f2c3c4'
       ctx.beginPath()
-      ctx.ellipse(0, 0, width * 0.035, width * 0.065, 0, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.arc(avatarX, avatarY, avatarSize / 2, 0, Math.PI * 2)
+      ctx.clip()
+      ctx.drawImage(avatar, avatarX - avatarSize / 2, avatarY - avatarSize / 2, avatarSize, avatarSize)
       ctx.restore()
     }
-    ctx.fillStyle = '#d6a64f'
-    ctx.beginPath()
-    ctx.arc(flowerX, flowerY, width * 0.035, 0, Math.PI * 2)
-    ctx.fill()
     ctx.strokeStyle = '#c99f75'
     ctx.lineWidth = 5
     ctx.beginPath()
@@ -104,27 +85,29 @@ function makeProfileTexture({ name, role }: ProfileContent, aspect: number) {
 
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.direction = /[؀-ۿ]/.test(name) ? 'rtl' : 'ltr'
+    ctx.direction = /[\u0600-\u06FF]/.test(name) ? 'rtl' : 'ltr'
     let nameSize = Math.round(width * 0.2)
-    ctx.font = `700 ${nameSize}px "Tajawal", "DM Sans", system-ui, sans-serif`
+    ctx.font = `700 ${nameSize}px "Readex Pro Variable"`
     while (ctx.measureText(name).width > width * 0.84 && nameSize > 24) {
       nameSize -= 2
-      ctx.font = `700 ${nameSize}px "Tajawal", "DM Sans", system-ui, sans-serif`
+      ctx.font = `700 ${nameSize}px "Readex Pro Variable"`
     }
     ctx.fillStyle = '#4a3540'
     ctx.fillText(name, width / 2, height * 0.48)
 
-    ctx.direction = /[؀-ۿ]/.test(role) ? 'rtl' : 'ltr'
+    ctx.direction = /[\u0600-\u06FF]/.test(role) ? 'rtl' : 'ltr'
     let roleSize = Math.round(width * 0.1)
-    ctx.font = `500 ${roleSize}px "Tajawal", "DM Sans", system-ui, sans-serif`
+    ctx.font = `500 ${roleSize}px "Readex Pro Variable"`
     while (ctx.measureText(role).width > width * 0.84 && roleSize > 18) {
       roleSize -= 2
-      ctx.font = `500 ${roleSize}px "Tajawal", "DM Sans", system-ui, sans-serif`
+      ctx.font = `500 ${roleSize}px "Readex Pro Variable"`
     }
     ctx.fillStyle = '#8d5968'
     ctx.fillText(role, width / 2, height * 0.78)
   }
 
+  const avatar = new Image()
+  avatar.src = `${import.meta.env.BASE_URL}AISHA-Brand-Kit/avatar1.webp`
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
@@ -133,6 +116,7 @@ function makeProfileTexture({ name, role }: ProfileContent, aspect: number) {
     paint()
     texture.needsUpdate = true
   }
+  avatar.onload = repaint
   repaint()
   return { texture, repaint }
 }

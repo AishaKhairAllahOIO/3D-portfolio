@@ -9,19 +9,19 @@ import { CozyDrawer, JewelleryDrawer, MemoryDrawer } from './DrawerContents'
 const W = 1.5
 const D = 0.55
 const H = 0.96
-/** One closed drawer with a panelled front, bar pull, and a hidden tray scene. */
+
 function Drawer({ y, height, children }: { y: number; height: number; children: ReactNode }) {
   const tray = height - 0.05
   return (
     <group position={[0, y, 0]}>
-      {/* front: slab plus a slightly raised inner panel, like a shaker door */}
+      {}
       <RoundedBox args={[W - 0.1, height, 0.034]} radius={0.01} position={[0, 0, D / 2 + 0.017]}>
         <meshPhysicalMaterial color={C.cream} roughness={0.5} clearcoat={0.25} clearcoatRoughness={0.5} />
       </RoundedBox>
       <RoundedBox args={[W - 0.24, height - 0.09, 0.012]} radius={0.006} position={[0, 0, D / 2 + 0.038]}>
         <meshPhysicalMaterial color="#f7ece2" roughness={0.55} clearcoat={0.2} />
       </RoundedBox>
-      {/* bar pull on two posts */}
+      {}
       <group position={[0, 0, D / 2 + 0.044]}>
         <mesh rotation={[0, 0, Math.PI / 2]} position={[0, 0, 0.028]}>
           <capsuleGeometry args={[0.009, 0.16, 6, 14]} />
@@ -34,7 +34,7 @@ function Drawer({ y, height, children }: { y: number; height: number; children: 
           </mesh>
         ))}
       </group>
-      {/* closed tray behind the front */}
+      {}
       <group position={[0, 0, D / 2 - 0.25]}>
         <mesh position={[0, -tray / 2 + 0.01, 0]}>
           <boxGeometry args={[W - 0.18, 0.02, 0.5]} />
@@ -56,7 +56,7 @@ function Drawer({ y, height, children }: { y: number; height: number; children: 
   )
 }
 
-/** A chest with three non-interactive closed drawers. Local origin: floor, front facing +z. */
+
 export function Dresser() {
   return (
     <group>
@@ -72,7 +72,7 @@ export function Dresser() {
           <Pastel color={C.oakDark} roughness={0.6} />
         </mesh>
       ))}
-      {/* dark reveal behind the drawers so the gaps read as shadow lines */}
+      {}
       <mesh position={[0, 0.1 + (H - 0.1) / 2, D / 2 + 0.001]}>
         <planeGeometry args={[W - 0.06, H - 0.12]} />
         <meshBasicMaterial color="#b98f8a" />

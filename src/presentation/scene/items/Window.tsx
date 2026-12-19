@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
@@ -32,6 +32,29 @@ export function Window() {
   const { locale }   = useLocale()
   const copy         = BLIND_LABEL[locale]
   const [hovered, setHovered] = useState(false)
+  const showTimer = useRef<number | undefined>(undefined)
+  const hideTimer = useRef<number | undefined>(undefined)
+
+  useEffect(() => () => {
+    window.clearTimeout(showTimer.current)
+    window.clearTimeout(hideTimer.current)
+  }, [])
+
+  const enterBlind = () => {
+    if (showTimer.current !== undefined) return
+    window.clearTimeout(hideTimer.current)
+    showTimer.current = window.setTimeout(() => {
+      showTimer.current = undefined
+      setHovered(true)
+    }, 70)
+  }
+
+  const leaveBlind = () => {
+    window.clearTimeout(showTimer.current)
+    showTimer.current = undefined
+    window.clearTimeout(hideTimer.current)
+    hideTimer.current = window.setTimeout(() => setHovered(false), 140)
+  }
 
   const fabric  = useRef<THREE.Group>(null)
   const sky     = useRef<THREE.MeshBasicMaterial>(null)
@@ -115,8 +138,12 @@ export function Window() {
         {/* fabric + pull-bar — the interactive part */}
         <group
           ref={fabric}
-          onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHovered(true) }}
-          onPointerOut={() => setHovered(false)}
+          onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); enterBlind() }}
+          onPointerMove={() => {
+            if (!hovered && showTimer.current === undefined) enterBlind()
+            window.clearTimeout(hideTimer.current)
+          }}
+          onPointerOut={leaveBlind}
           onClick={handleBlindClick}
         >
           <mesh position={[0, -SHOULDER / 2, 0.012]}>

@@ -3,7 +3,7 @@ import * as THREE from 'three'
 
 let shared: THREE.CanvasTexture | null = null
 
-/** A greyscale texture of tiny fibres, drawn once and shared by every fuzzy material. */
+
 export function useFiberTexture(): THREE.CanvasTexture {
   return useMemo(() => {
     if (shared) return shared
@@ -14,7 +14,7 @@ export function useFiberTexture(): THREE.CanvasTexture {
     if (!ctx) throw new Error('2D canvas is not supported')
     ctx.fillStyle = '#808080'
     ctx.fillRect(0, 0, size, size)
-    // a seeded pseudo random, so the texture is the same on every visit
+    
     let seed = 7
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
     for (let i = 0; i < 2600; i++) {
@@ -51,7 +51,7 @@ function paint(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => vo
   return texture
 }
 
-/** Neutral-grey colour variation of individual hairs. Tinted by the material colour, so any fur colour can use it. */
+
 export function useHairTexture(): THREE.CanvasTexture {
   return useMemo(() => {
     if (hair) return hair

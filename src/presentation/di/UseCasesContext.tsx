@@ -1,7 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import type { AddGuestNote, GetPortfolio, GetSkillGroups, GetUpcomingAgenda, ListGuestNotes } from '@/application'
 
-/** Everything the UI is allowed to call into the application layer. */
+
 export interface UseCases {
   getPortfolio: GetPortfolio
   getSkillGroups: GetSkillGroups

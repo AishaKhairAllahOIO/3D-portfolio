@@ -10,17 +10,17 @@ const STALKS = Array.from({ length: 13 }, (_, i) => {
   return { a, lean, h: 0.85 + (i % 5) * 0.14, tone: i % 3 === 0 ? '#e6d2b8' : i % 3 === 1 ? '#f1e3cf' : '#d9bf9f' }
 })
 
-// Pre-computed rest angles so the useFrame loop only adds a tiny sway delta
-// each frame rather than recomputing lean from scratch every time.
+
+
 const STALK_REST_Z = STALKS.map((s) => Math.cos(s.a) * s.lean)
 const STALK_REST_X = STALKS.map((s) => Math.sin(s.a) * s.lean)
 
-/** Ceramic vase with pampas grass that sways very slightly. */
+
 export function Pampas() {
   const stalks = useRef<(Group | null)[]>([])
   useFrame(({ clock }) => {
-    // A single clock.elapsedTime read shared across all 13 stalks; the per-stalk
-    // work is now 2 sin() calls + 2 adds rather than 4 trig calls per stalk.
+    
+    
     const t = clock.elapsedTime
     stalks.current.forEach((g, i) => {
       if (!g) return
@@ -39,8 +39,8 @@ export function Pampas() {
         <Pastel color={C.cream} />
       </mesh>
       {STALKS.map((s, i) => (
-        // Stalks are 4mm cylinders — their shadows are invisible but still run
-        // through the shadow depth pass. noShadow opts them out.
+        
+        
         <group key={i} ref={(g) => void (stalks.current[i] = g)} position={[0, 0.48, 0]} userData={{ noShadow: true }}>
           <mesh position={[0, s.h / 2, 0]}>
             <cylinderGeometry args={[0.004, 0.006, s.h, 6]} />

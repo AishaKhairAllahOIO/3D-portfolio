@@ -2,12 +2,12 @@ import { RoundedBox } from '@react-three/drei'
 import { Gold, Pastel } from '../Pastel'
 import { C } from '../palette'
 
-/**
- * What lives in the drawers. Each one is a small scene on the floor of the tray (y = 0 is the tray floor,
- * the tray is about 0.5 deep and 1.3 wide, centred on 0).
- */
 
-/** Top drawer: a velvet jewellery organiser with rings, pearl earrings and a necklace. */
+
+
+
+
+
 export function JewelleryDrawer() {
   const cells = [-0.46, -0.16, 0.14, 0.44]
   return (
@@ -21,21 +21,21 @@ export function JewelleryDrawer() {
           <Pastel color="#e9c5cc" roughness={1} />
         </mesh>
       ))}
-      {/* rings standing in a roll of velvet */}
+      {}
       {[-0.07, -0.02, 0.03, 0.08].map((z, i) => (
         <mesh key={z} position={[-0.46, 0.09, z]} rotation={[0, 0, 0]}>
           <torusGeometry args={[0.018, 0.005, 8, 20]} />
           <Gold color={i % 2 ? '#e3c9a0' : undefined} />
         </mesh>
       ))}
-      {/* pearl earrings */}
+      {}
       {[0, 1, 2, 3].map((i) => (
         <mesh key={i} position={[-0.16 + (i % 2) * 0.09 - 0.02, 0.068, -0.06 + Math.floor(i / 2) * 0.12]}>
           <sphereGeometry args={[0.014, 14, 14]} />
           <meshStandardMaterial color="#fff6f1" roughness={0.2} metalness={0.1} />
         </mesh>
       ))}
-      {/* a heart pendant on a chain */}
+      {}
       <mesh position={[0.14, 0.058, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.07, 0.003, 6, 40]} />
         <Gold />
@@ -44,7 +44,7 @@ export function JewelleryDrawer() {
         <sphereGeometry args={[0.016, 14, 14]} />
         <Pastel color={C.roseDeep} roughness={0.3} />
       </mesh>
-      {/* a little ring box, open */}
+      {}
       <group position={[0.44, 0.07, 0]}>
         <RoundedBox args={[0.1, 0.05, 0.1]} radius={0.01}>
           <Pastel color="#f4e6d9" />
@@ -62,7 +62,7 @@ export function JewelleryDrawer() {
   )
 }
 
-/** Middle drawer, the "memory box": polaroids, a vintage key, a letter with a heart seal and a jar of fireflies. */
+
 export function MemoryDrawer() {
   const polaroids = [
     { x: -0.4, z: 0.03, r: 0.25, c: C.rose },
@@ -83,7 +83,7 @@ export function MemoryDrawer() {
           </mesh>
         </group>
       ))}
-      {/* a bundle of ribbon spools */}
+      {}
       {[C.rose, C.sage, C.lilac].map((c, i) => (
         <group key={c} position={[0.0 + i * 0.07, 0.025, 0.12 - i * 0.02]}>
           <mesh>
@@ -98,7 +98,7 @@ export function MemoryDrawer() {
           ))}
         </group>
       ))}
-      {/* envelope with a heart wax seal */}
+      {}
       <group position={[0.06, 0.012, -0.08]} rotation={[0, 0.3, 0]}>
         <mesh>
           <boxGeometry args={[0.2, 0.012, 0.13]} />
@@ -109,7 +109,7 @@ export function MemoryDrawer() {
           <Pastel color={C.roseDeep} roughness={0.3} />
         </mesh>
       </group>
-      {/* vintage key */}
+      {}
       <group position={[0.28, 0.01, 0.1]} rotation={[0, -0.5, 0]}>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.004, 0.004, 0.12, 8]} />
@@ -120,7 +120,7 @@ export function MemoryDrawer() {
           <Gold />
         </mesh>
       </group>
-      {/* the firefly jar: tiny warm lights as a soft accent */}
+      {}
       <group position={[0.5, 0, -0.02]}>
         <mesh position={[0, 0.07, 0]}>
           <cylinderGeometry args={[0.055, 0.055, 0.14, 24]} />
@@ -148,7 +148,7 @@ export function MemoryDrawer() {
   )
 }
 
-/** Bottom drawer: soft folded knits and a sleepy plush bunny peeking over them. */
+
 export function CozyDrawer() {
   const knits = [C.rose, C.cream, C.lilac, C.sand]
   return (

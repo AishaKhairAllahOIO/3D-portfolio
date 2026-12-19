@@ -6,15 +6,15 @@ import { C } from '../palette'
 import { makeLaptopScreenTexture } from '../textures'
 import { useUiStore } from '../../state/uiStore'
 
-const U = 0.0715 // one key unit
+const U = 0.0715 
 const ALU = '#ecd3ca'
 const CLOSED = Math.PI / 2
 const OPEN = -0.3
-const BODY = 0.042 // thickness of the base
-const KEY_TOP = BODY + 0.006 // keys stand 6 mm proud of the deck
-const HINGE_Y = KEY_TOP + 0.009 // a closed lid rests right on the keys
+const BODY = 0.042 
+const KEY_TOP = BODY + 0.006 
+const HINGE_Y = KEY_TOP + 0.009 
 
-/** What is printed on each key, row by row (matches ROWS). */
+
 const LEGENDS: string[][] = [
   ['esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', '\u25CF'],
   ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'delete'],
@@ -24,7 +24,7 @@ const LEGENDS: string[][] = [
   ['fn', 'ctrl', 'alt', '', 'alt', 'cmd', '<', 'v', '>'],
 ]
 
-/** Widths of the keys, in units, row by row. Each row is as wide as the keyboard. */
+
 const ROWS: number[][] = [
   [1.5, ...Array<number>(13).fill(1)],
   [...Array<number>(13).fill(1), 1.5],
@@ -34,7 +34,7 @@ const ROWS: number[][] = [
   [1.25, 1.25, 1.25, 5.5, 1.25, 1.25, 0.9, 0.9, 0.9],
 ]
 
-/** A real keyboard layout (function row, number row, space bar, arrows) as one instanced mesh. */
+
 function Keys() {
   const ref = useRef<THREE.InstancedMesh>(null)
   const count = ROWS.reduce((n, r) => n + r.length, 0)
@@ -77,10 +77,10 @@ function Keys() {
   )
 }
 
-const KB = { x: 1.06, z: 0.44, cz: -0.0925 } // the printed area, in metres
-const PXM = 1600 // legend texture pixels per metre
+const KB = { x: 1.06, z: 0.44, cz: -0.0925 } 
+const PXM = 1600 
 
-/** One transparent sheet with every key's letter, laid just above the key tops. */
+
 function KeyLegends() {
   const tex = useMemo(() => {
     const c = document.createElement('canvas')
@@ -98,7 +98,7 @@ function KeyLegends() {
           const label = LEGENDS[r]?.[i] ?? ''
           const cx = (x + (w * U) / 2 + KB.x / 2) * PXM
           const cz = (-0.27 + r * 0.071 + (r === 0 ? -0.012 : 0) - (KB.cz - KB.z / 2)) * PXM
-          ctx.font = `${label.length > 2 ? 17 : 24}px "DM Sans", Arial, sans-serif`
+          ctx.font = `${label.length > 2 ? 17 : 24}px "Readex Pro Variable"`
           ctx.fillText(label, cx, cz)
           x += w * U
         })
@@ -118,11 +118,11 @@ function KeyLegends() {
   )
 }
 
-/**
- * The laptop: aluminium body, real keyboard layout, trackpad, bezel with a camera.
- * The lid opens when the projects section is open and closes again when you look elsewhere.
- * Its screen faces +z (towards the visitor).
- */
+
+
+
+
+
 export function Laptop() {
   const screen = useMemo(makeLaptopScreenTexture, [])
   const section = useUiStore((s) => s.section)
@@ -133,13 +133,13 @@ export function Laptop() {
     if (!g) return
     const target = section === 'projects' ? OPEN : CLOSED
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, target, 3.2, dt)
-    // the screen only lights up once the lid is mostly open
+    
     const k = THREE.MathUtils.clamp(1 - (g.rotation.x - OPEN) / 1.0, 0, 1)
     if (glow.current) glow.current.color.setScalar(k * k)
   })
   return (
     <group>
-      {/* body: a chamfered aluminium slab, with ports on the sides */}
+      {}
       <RoundedBox args={[1.15, BODY, 0.78]} radius={0.016} smoothness={4} position={[0, BODY / 2, 0]}>
         <meshStandardMaterial color={ALU} roughness={0.34} metalness={0.55} />
       </RoundedBox>
@@ -149,32 +149,32 @@ export function Laptop() {
           <meshStandardMaterial color="#2a2226" roughness={0.6} />
         </mesh>
       ))}
-      {/* deck: a darker keyboard well */}
+      {}
       <mesh position={[0, BODY + 0.0006, -0.0925]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[1.08, 0.46]} />
         <meshStandardMaterial color="#6d5560" roughness={0.8} />
       </mesh>
       <Keys />
-      {/* glass trackpad */}
+      {}
       <RoundedBox args={[0.4, 0.003, 0.23]} radius={0.01} smoothness={3} position={[0, BODY + 0.0015, 0.27]}>
         <meshPhysicalMaterial color="#e3c3ba" roughness={0.12} metalness={0.4} clearcoat={0.8} />
       </RoundedBox>
-      {/* hinge */}
+      {}
       <mesh position={[0, HINGE_Y, -0.385]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.01, 0.01, 1.0, 12]} />
         <meshStandardMaterial color="#b89a90" roughness={0.3} metalness={0.9} />
       </mesh>
-      {/* lid, hinged on the back edge */}
+      {}
       <group ref={lid} position={[0, HINGE_Y, -0.385]} rotation={[CLOSED, 0, 0]}>
         <RoundedBox args={[1.15, 0.75, 0.016]} radius={0.012} smoothness={4} position={[0, 0.375, 0]}>
           <meshStandardMaterial color={ALU} roughness={0.34} metalness={0.55} />
         </RoundedBox>
-        {/* glowing heart on the back of the lid */}
+        {}
         <mesh position={[0, 0.4, -0.0085]} rotation={[0, Math.PI, 0]}>
           <circleGeometry args={[0.05, 24]} />
           <meshStandardMaterial color="#fff2ec" emissive="#ffd7cc" emissiveIntensity={0.6} />
         </mesh>
-        {/* bezel and screen */}
+        {}
         <mesh position={[0, 0.375, 0.0085]}>
           <planeGeometry args={[1.11, 0.71]} />
           <meshStandardMaterial color="#17131a" roughness={0.3} />

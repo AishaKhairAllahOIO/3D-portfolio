@@ -1,5 +1,4 @@
 import { Suspense, useLayoutEffect, useMemo, useRef } from 'react'
-import { Sparkles } from '@react-three/drei'
 import * as THREE from 'three'
 import type { AgendaItem, ExperienceItem, SkillGroup } from '@/domain'
 import { Pastel } from './Pastel'
@@ -30,11 +29,12 @@ import { WallCalendar } from './items/WallCalendar'
 import { ProfileBoard } from './items/ArtPrint'
 import { DeskExtras, DeskOutlet, WallPhotoFrame } from './items/DeskExtras'
 import { DeskLamp } from './items/DeskLamp'
+import { QuoteBook } from './items/QuoteBook'
 import { DigitalClock } from './items/DigitalClock'
 import { BotanicalFrame } from './items/BotanicalFrame'
 import { FloatingShelf } from './items/FloatingShelf'
 
-/** Thin vertical wooden slats, drawn as one instanced mesh. */
+
 function Slats({ count, spacing, height, position, rotation }: { count: number; spacing: number; height: number; position: [number, number, number]; rotation?: [number, number, number] }) {
   const ref = useRef<THREE.InstancedMesh>(null)
   useLayoutEffect(() => {
@@ -55,7 +55,7 @@ function Slats({ count, spacing, height, position, rotation }: { count: number; 
   )
 }
 
-/** Right wall with an arched hole where the front door sits. Local +z of the group points into the room. */
+
 function RightWall() {
   const geo = useMemo(() => {
     const a = ROOM.z0 - 0.2 - DOOR_Z
@@ -71,7 +71,7 @@ function RightWall() {
   )
 }
 
-/** Everything that makes it a closed room: walls, ceiling, floor, mouldings, sockets. */
+
 function Shell() {
   const wood = useMemo(() => makeFloorTexture([4, 3]), [])
   const width = ROOM.x1 - ROOM.x0
@@ -86,12 +86,12 @@ function Shell() {
   const noCast = { noCast: true }
   return (
     <group>
-      {/* floor */}
+      {}
       <mesh position={[0, 0.001, cz]} rotation={[-Math.PI / 2, 0, 0]} userData={noCast}>
         <planeGeometry args={[width, depth]} />
         <meshStandardMaterial map={wood} roughness={0.8} />
       </mesh>
-      {/* ceiling and the wall behind the viewer, so the room is really closed */}
+      {}
       <mesh position={[0, H, cz]} rotation={[Math.PI / 2, 0, 0]} userData={{ keepShadows: true }}>
         <planeGeometry args={[width, depth]} />
         <meshStandardMaterial color="#fbf0ea" roughness={1} emissive="#fbf0ea" emissiveIntensity={0.6} />
@@ -101,12 +101,12 @@ function Shell() {
         <meshStandardMaterial color={C.wall} roughness={1} emissive={C.wall} emissiveIntensity={0.12} />
       </mesh>
 
-      {/* back wall */}
+      {}
       <mesh position={[0, H / 2, ROOM.z0 - 0.1]} userData={{ noShadow: true }}>
         <boxGeometry args={[width + 0.4, H, 0.2]} />
         <Pastel color={C.wall} roughness={1} />
       </mesh>
-      {/* left wall */}
+      {}
       <mesh position={[ROOM.x0 - 0.1, H / 2, cz]} userData={noCast}>
         <boxGeometry args={[0.2, H, depth + 0.4]} />
         <Pastel color={C.wall} roughness={1} />
@@ -115,12 +115,12 @@ function Shell() {
         <planeGeometry args={[depth, H]} />
         <meshStandardMaterial color={C.wall} emissive={C.wall} emissiveIntensity={0.1} roughness={1} />
       </mesh>
-      {/* right wall (with the door opening) */}
+      {}
       <group position={[ROOM.x1, 0, DOOR_Z]} rotation={[0, -Math.PI / 2, 0]}>
         <RightWall />
       </group>
 
-      {/* fluted lower wall */}
+      {}
       <Slats count={Math.floor(width / 0.12)} spacing={0.12} height={1.1} position={[0, 0.55, -2.58]} />
       <Slats count={Math.floor(depth / 0.12)} spacing={0.12} height={1.1} position={[ROOM.x0 + 0.02, 0.55, cz]} rotation={[0, Math.PI / 2, 0]} />
       <Slats count={rightA.count} spacing={0.12} height={1.1} position={[ROOM.x1 - 0.02, 0.55, rightA.z]} rotation={[0, Math.PI / 2, 0]} />
@@ -138,7 +138,7 @@ function Shell() {
         <boxGeometry args={[width, 0.14, 0.08]} />
         <Pastel color={C.trim} />
       </mesh>
-      {/* top rail of the fluting and skirting */}
+      {}
       <mesh position={[0, 1.13, -2.575]}>
         <boxGeometry args={[width, 0.05, 0.06]} />
         <Pastel color={C.trim} />
@@ -168,7 +168,7 @@ function Shell() {
         <Pastel color={C.trim} />
       </mesh>
 
-      {/* crown moulding around the ceiling */}
+      {}
       <mesh position={[0, H - 0.07, ROOM.z0 + 0.04]}>
         <boxGeometry args={[width, 0.14, 0.08]} />
         <Pastel color={C.trim} />
@@ -180,7 +180,7 @@ function Shell() {
         </mesh>
       ))}
 
-      {/* sockets */}
+      {}
       <group position={[-1.6, 0.32, -2.595]}>
         <Outlet />
       </group>
@@ -202,32 +202,32 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
 
       <Desk />
       <DeskExtras />
-      {/* the desk chair, pulled out a little */}
+      {}
       <group position={[-0.4, 0, -0.85]} rotation={[0, Math.PI + 0.3, 0]}>
         <AccentChair scale={1.2} fabric={C.sage} />
       </group>
 
-      {/* desk top, y = 1 */}
-      <Interactive section="projects" position={[0, 1, -1.9]} tagOffset={[0, 1.3, 0]}>
+      {}
+      <Interactive section="projects" position={[0, 1, -1.9]} tagOffset={[0, 0.55, 0]}>
         <Laptop />
       </Interactive>
 
-      {/* desk lamp — back-right corner, angled toward the laptop */}
+      {}
       <group position={[1.72, 1, -2.3]} rotation={[0, -0.5, 0]}>
         <DeskLamp />
       </group>
 
-      {/* charging outlet on the back wall — behind the left side of the desk */}
+      {}
       <group position={[-0.85, 0.32, -2.595]}>
         <DeskOutlet plugged={false} />
       </group>
 
-      {/* back wall: skills as books on arched shelves */}
+      {}
       <Interactive section="skills" position={[0, 0, -2.6]} tagOffset={[0, 3.9, 0.2]}>
         <BookShelf groups={skillGroups} />
       </Interactive>
 
-      {/* left of the desk */}
+      {}
       <group position={[-2.75, 1.2, -2.5]}>
         <ArchMirror />
       </group>
@@ -235,8 +235,8 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
         <LeafyPlant scale={1.7} />
       </group>
 
-      {/* right of the desk: the agenda calendar, neon heart, lamp */}
-      <Interactive section="about" position={[2.95, 2.0, -2.57]} focusCamera={false} tagOffset={[0, 1.0, 0.3]}>
+      {}
+      <Interactive section="about" position={[2.95, 2.0, -2.57]} tagOffset={[0, 1.0, 0.3]}>
         <ProfileBoard w={1.25} h={1.6} />
       </Interactive>
       <group position={[2.65, 3.3, -2.57]}>
@@ -245,27 +245,33 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       <group position={[ROOM.x1 - 0.45, 0, ROOM.z1 - 0.45]}>
         <FloorLamp />
       </group>
-      {/* left wall: the window with its own clickable blind */}
+      {}
       <group position={[ROOM.x0 + 0.03, 1.2, 0.6]} rotation={[0, Math.PI / 2, 0]}>
         <Window />
       </group>
 
-      {/* reading corner */}
+      {}
       <group position={[-2.35, 0, 2.15]} rotation={[0, 0.65, 0]}>
         <VelvetSofa scale={0.8} fabric={C.blush} />
       </group>
       <group position={[-1.1, 0, 2.55]}>
         <SideTable />
       </group>
+      {}
+      <Interactive section="quotes" position={[-1.08, 0.645, 2.52]} tagOffset={[0, 0.5, 0]}>
+        <group rotation={[0, 0.25, 0]}>
+          <QuoteBook />
+        </group>
+      </Interactive>
       <group position={[-3.55, 0, 3.1]}>
         <Pampas />
       </group>
 
-      {/* right wall: dresser with drawers, a round mirror, the front door and the light switch */}
+      {}
       <group position={[ROOM.x1 - 0.34, 0, -0.75]} rotation={[0, -Math.PI / 2, 0]}>
         <Dresser />
       </group>
-      {/* photo frame sitting on top of the dresser, leaning back slightly */}
+      {}
       <group position={[ROOM.x1 - 0.42, 1.26, -1.18]} rotation={[0, -Math.PI / 2, 0]}>
         <Suspense fallback={null}>
           <WallPhotoFrame />
@@ -281,7 +287,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
         <WallSwitch />
       </group>
 
-      {/* front wall split between guest notes and experience */}
+      {}
       <Interactive section="notes" position={[-1.95, 2.5, ROOM.z1 - 0.03]} rotation={[0, Math.PI, 0]} tagOffset={[0, 1.55, 0.3]}>
         <group scale={0.84}>
           <NotesWall />
@@ -292,7 +298,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
           <ExperienceWall experiences={experience} />
         </group>
       </Interactive>
-      {/* left wall: the calendar opens the memory gallery */}
+      {}
       <group position={[ROOM.x0 + 0.03, 2.3, -1.25]} rotation={[0, Math.PI / 2, 0]}>
         <Interactive section="memory" tagOffset={[0, 0.95, 0.2]}>
           <WallCalendar items={agenda} />
@@ -308,17 +314,15 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
         <BotanicalFrame w={0.4} h={0.52} palette="sage" seed={7} />
       </group>
 
-      {/* right wall: a clock over the door */}
+      {}
       <group position={[ROOM.x1 - 0.02, 2.8, DOOR_Z]} rotation={[0, -Math.PI / 2, 0]}>
         <DigitalClock />
       </group>
 
       <SunPatch />
 
-      {/* the cat */}
+      {}
       <Cat />
-
-      <Sparkles count={24} scale={[7, 3.5, 5]} position={[0, 2, 0.4]} size={2.5} speed={0.2} opacity={0.55} color="#fff3e6" />
     </group>
   )
 }

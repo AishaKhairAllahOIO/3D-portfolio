@@ -6,7 +6,7 @@ import { Pressable } from '../Pressable'
 import { lampGlow, useLightState } from '../useLightState'
 import { IridescentLamp } from './Models'
 
-/** A table lamp for the desk. Press it to switch it on or off; it shines warmer the darker the room is. */
+
 export function DeskLamp() {
   const [on, setOn] = useState(true)
   const state = useLightState()
@@ -19,7 +19,7 @@ export function DeskLamp() {
   })
   return (
     <Pressable action="deskLamp" icon={Lightbulb} onActivate={() => setOn((v) => !v)} tagOffset={[0, 0.7, 0]}>
-      {/* the glow travels by ref: no re-render every frame while the light eases in */}
+      {}
       <IridescentLamp scale={0.9} glowRef={glow} />
       <pointLight ref={light} position={[-0.12, 0.36, 0.1]} color="#ffcf8f" distance={2.6} decay={2} intensity={0} />
     </Pressable>

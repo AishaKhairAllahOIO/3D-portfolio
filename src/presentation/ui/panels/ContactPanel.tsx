@@ -13,8 +13,8 @@ import type { Icon } from '@phosphor-icons/react'
 import { useLocale } from '../../hooks/useLocale'
 import { usePortfolio } from '../../state/PortfolioContext'
 
-// Kept here (inside this lazy chunk) rather than in ui/icons so the six contact
-// icons never enter the initial bundle.
+
+
 const CONTACT_ICONS: Record<ContactKind, Icon> = {
   email: EnvelopeSimple,
   github: GithubLogo,

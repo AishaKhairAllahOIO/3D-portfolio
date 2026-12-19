@@ -16,7 +16,7 @@ export const PAINTINGS: Record<'rose' | 'sage' | 'terracotta' | 'lilac', Paintin
   lilac: { sky: ['#f3ecf6', '#d9cdea'], sun: '#fff6ee', hills: ['#cdbfe3', '#a898c9', '#7f6fa6'], accent: '#9486bd' },
 }
 
-/** Small seeded random numbers, so a painting looks the same on every visit. */
+
 function rng(seed: number) {
   let s = seed >>> 0 || 1
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)
@@ -31,7 +31,7 @@ function canvas(w: number, h: number) {
   return { el, ctx }
 }
 
-/** The weave of real canvas plus a touch of grain, drawn on top so flat colour never looks flat. */
+
 function finish(ctx: CanvasRenderingContext2D, w: number, h: number, rand: () => number, weave = true) {
   if (weave) {
     ctx.globalAlpha = 0.06
@@ -56,7 +56,7 @@ function finish(ctx: CanvasRenderingContext2D, w: number, h: number, rand: () =>
     ctx.fillRect(rand() * w, rand() * h, 1.6, 1.6)
   }
   ctx.globalAlpha = 1
-  // a little darkening toward the edges, like light falling on a hung picture
+  
   const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75)
   g.addColorStop(0, 'rgba(0,0,0,0)')
   g.addColorStop(1, 'rgba(60,30,30,0.16)')
@@ -64,7 +64,7 @@ function finish(ctx: CanvasRenderingContext2D, w: number, h: number, rand: () =>
   ctx.fillRect(0, 0, w, h)
 }
 
-/** Brush marks: many short, slightly transparent strokes that follow a direction. */
+
 function strokes(ctx: CanvasRenderingContext2D, rand: () => number, area: [number, number, number, number], color: string, count: number, len: number, angle: number) {
   ctx.lineCap = 'round'
   for (let i = 0; i < count; i++) {
@@ -83,7 +83,7 @@ function strokes(ctx: CanvasRenderingContext2D, rand: () => number, area: [numbe
   ctx.globalAlpha = 1
 }
 
-/** A painted landscape: a glowing sky, a low sun and three layers of hills. */
+
 function sunset(ctx: CanvasRenderingContext2D, w: number, h: number, c: PaintingColors, rand: () => number) {
   const sky = ctx.createLinearGradient(0, 0, 0, h)
   sky.addColorStop(0, c.sky[0])
@@ -123,7 +123,7 @@ function sunset(ctx: CanvasRenderingContext2D, w: number, h: number, c: Painting
   })
 }
 
-/** Soft modern shapes: an arch, a sun and a ground line, like a boho print. */
+
 function abstract(ctx: CanvasRenderingContext2D, w: number, h: number, c: PaintingColors, rand: () => number) {
   ctx.fillStyle = '#fbf2e8'
   ctx.fillRect(0, 0, w, h)
@@ -150,7 +150,7 @@ function abstract(ctx: CanvasRenderingContext2D, w: number, h: number, c: Painti
   strokes(ctx, rand, [w * 0.15, h * 0.1, w * 0.7, h * 0.8], '#ffffff', 90, 40, 0.3)
 }
 
-/** A pressed-flower botanical on warm paper: curved stem, veined leaves and a blossom. */
+
 function botanical(ctx: CanvasRenderingContext2D, w: number, h: number, c: PaintingColors, rand: () => number) {
   ctx.fillStyle = '#fbf3e8'
   ctx.fillRect(0, 0, w, h)
@@ -190,7 +190,7 @@ function botanical(ctx: CanvasRenderingContext2D, w: number, h: number, c: Paint
     const side = i % 2 ? 1 : -1
     leaf(cx + side * 4, y, side > 0 ? -0.5 - rand() * 0.3 : Math.PI + 0.5 + rand() * 0.3, w * (0.2 + (1 - t) * 0.12))
   }
-  // blossom
+  
   const petals = 9
   for (let i = 0; i < petals; i++) {
     ctx.save()
@@ -211,7 +211,7 @@ function botanical(ctx: CanvasRenderingContext2D, w: number, h: number, c: Paint
   ctx.fill()
 }
 
-/** Paints a picture onto a canvas texture. The aspect is the picture's width / height. */
+
 export function makePaintingTexture(kind: PaintingKind, colors: PaintingColors, aspect: number, seed = 1) {
   const h = 640
   const w = Math.round(h * aspect)

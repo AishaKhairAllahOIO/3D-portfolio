@@ -9,7 +9,7 @@ import { useLocale } from '../../hooks/useLocale'
 
 export const CALENDAR_SIZE = { w: 0.95, h: 1.24 } as const
 
-/** A paper wall calendar showing this month, today circled and agenda days marked. Local +z points into the room. */
+
 export function WallCalendar({ items }: { items: readonly AgendaItem[] }) {
   const { locale } = useLocale()
   const tex = useMemo(() => {
@@ -43,7 +43,7 @@ export function WallCalendar({ items }: { items: readonly AgendaItem[] }) {
         <Gold />
       </RoundedBox>
       <LitPaper map={tex.texture} width={w} height={h} position={[0, 0, 0.032]} />
-      {/* hook */}
+      {}
       <mesh position={[0, h / 2 + 0.05, 0.03]}>
         <torusGeometry args={[0.025, 0.006, 8, 20]} />
         <Gold />

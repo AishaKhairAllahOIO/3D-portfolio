@@ -2,12 +2,12 @@ import { useEffect, useMemo, type ReactNode } from 'react'
 import { MeshReflectorMaterial } from '@react-three/drei'
 import * as THREE from 'three'
 
-// Planar reflections cost a full extra scene render per mirror per frame.
-// On tiled mobile GPUs (Mali, Adreno) this is too expensive, so we fall back
-// to a plain tinted surface that still reads as glass.
+
+
+
 const IS_MOBILE = typeof window !== 'undefined' && window.innerWidth < 820
 
-/** Two soft diagonal streaks of light, the way a window reflects on polished glass. */
+
 function useSheenTexture(rawUv: { w: number; h: number } | null) {
   const tex = useMemo(() => {
     const c = document.createElement('canvas')
@@ -31,7 +31,7 @@ function useSheenTexture(rawUv: { w: number; h: number } | null) {
     }
     const t = new THREE.CanvasTexture(c)
     t.colorSpace = THREE.SRGBColorSpace
-    // shape geometries carry raw x/y as UVs: map the pane back to 0..1
+    
     if (rawUv) {
       t.repeat.set(1 / rawUv.w, 1 / rawUv.h)
       t.offset.set(0.5, 0)
@@ -42,14 +42,14 @@ function useSheenTexture(rawUv: { w: number; h: number } | null) {
   return tex
 }
 
-/**
- * A real mirror: it reflects the room (a planar reflection), has a faint cool tint like glass,
- * and shows streaks of light on top. `children` is the geometry of the glass pane, facing +z.
- *
- * On mobile the planar reflection is replaced with a cheap tinted surface — each
- * MeshReflectorMaterial triggers a full scene re-render, and two mirrors means 3×
- * renders per frame which tanks framerates on tiled GPUs.
- */
+
+
+
+
+
+
+
+
 export function GlassMirror({ geometry, w, h, rawUv = false, resolution = 256 }: { geometry: THREE.BufferGeometry; w: number; h: number; rawUv?: boolean; resolution?: number }): ReactNode {
   const raw = useMemo(() => (rawUv ? { w, h } : null), [rawUv, w, h])
   const sheen = useSheenTexture(raw)
@@ -57,7 +57,7 @@ export function GlassMirror({ geometry, w, h, rawUv = false, resolution = 256 }:
     <group>
       <mesh geometry={geometry}>
         {IS_MOBILE ? (
-          // Cheap stand-in: looks like glass without the reflection render pass
+          
           <meshStandardMaterial
             color="#dbe6ea"
             roughness={0.12}
@@ -80,7 +80,7 @@ export function GlassMirror({ geometry, w, h, rawUv = false, resolution = 256 }:
           />
         )}
       </mesh>
-      {/* sheen across the pane */}
+      {}
       <mesh geometry={geometry} position={[0, 0, 0.004]}>
         <meshBasicMaterial map={sheen} transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
       </mesh>

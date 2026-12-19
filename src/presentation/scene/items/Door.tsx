@@ -13,13 +13,13 @@ import { repaintWhenFontsReady } from '../textTexture'
 
 export const DOOR = { width: 1.05, height: 2.35 } as const
 
-/** The outline of the doorway, so the wall can have a hole of the same shape. Centred on x = 0. */
+
 export const doorwayPoints = (w = DOOR.width, h = DOOR.height) => archShape(w, h).getPoints(24)
 
-/**
- * The little corridor outside: warm, lit, with a plant and a print. The visitor waits here before coming in
- * and walks back out into it. Local +z points into the room; the corridor runs along -z.
- */
+
+
+
+
 function Hallway() {
   const { depth, width, height } = HALL
   const w = width / 2
@@ -56,10 +56,10 @@ function Hallway() {
   )
 }
 
-/**
- * Front door: an arched leaf hinged on its left edge that swings into the room.
- * Behind it a bright little hallway shows through. Local origin: floor, centre of the doorway, wall surface z = 0.
- */
+
+
+
+
 export function Door() {
   const open = useUiStore((s) => s.doorOpen)
   const entered = useUiStore((s) => s.entered)
@@ -76,20 +76,20 @@ export function Door() {
 
   const leafGeo = useMemo(() => {
     const g = new THREE.ExtrudeGeometry(archShape(DOOR.width - 0.04, DOOR.height - 0.02), extrudeSettings(0.04, 0.3))
-    g.translate(DOOR.width / 2 - 0.02, 0, 0) // hinge on the left edge
+    g.translate(DOOR.width / 2 - 0.02, 0, 0) 
     return g
   }, [])
 
   useFrame((_, dt) => {
     angle.current = THREE.MathUtils.damp(angle.current, open ? 1 : 0, 4.8, dt)
-    // a little overshoot feel: ease-out
+    
     const a = angle.current
     if (leaf.current) leaf.current.rotation.y = -1.75 * a
-    // the lever dips as the door starts to move, then springs back
+    
     const dip = Math.sin(Math.min(a * 7, 1) * Math.PI) * (open ? 0.55 : 0.4)
     if (lever.current) lever.current.rotation.z = -dip
     if (lever2.current) lever2.current.rotation.z = -dip
-    // the hallway light through the open door fades with the leaf instead of popping
+    
     if (doorway.current) doorway.current.intensity = THREE.MathUtils.damp(doorway.current.intensity, open ? 1.6 : 0, 4.8, dt)
   })
 
@@ -117,7 +117,7 @@ export function Door() {
 
   return (
     <group>
-      {/* frame around the opening */}
+      {}
       <mesh position={[0, 0, 0.005]}>
         <extrudeGeometry args={[ringShape(), extrudeSettings(0.03, 0.3)]} />
         <Pastel color={C.trim} />
@@ -125,7 +125,7 @@ export function Door() {
 
       <Hallway />
 
-      {/* the leaf */}
+      {}
       {entered && transit === 'none'
         ? <Pressable action="door" icon={DoorIcon} onActivate={leave} tagOffset={[0, DOOR.height + 0.25, 0.1]}>{doorLeaf}</Pressable>
         : doorLeaf}
@@ -136,14 +136,14 @@ export function Door() {
       <DoorNote visible={showEntranceCards} onHover={setEntranceHover} onOpen={enter} />
       <pointLight ref={doorway} position={[0.48, 1.35, 0.34]} color="#ffca86" intensity={0} distance={3.5} decay={2} />
 
-      {/* doormat outside the threshold */}
+      {}
       <Doormat />
       <PawPrints />
     </group>
   )
 }
 
-// ── Doormat with "Welcome" canvas texture ───────────────────────────────────
+
 
 function makeDoomatTexture() {
   const W = 512
@@ -155,7 +155,7 @@ function makeDoomatTexture() {
   if (!ctx) return new THREE.CanvasTexture(canvas)
 
   const paint = () => {
-    // mat base — warm sand
+    
     const bg = ctx.createLinearGradient(0, 0, W, H)
     bg.addColorStop(0, '#d9c09a')
     bg.addColorStop(1, '#c8a87a')
@@ -163,41 +163,41 @@ function makeDoomatTexture() {
     ctx.roundRect(0, 0, W, H, 18)
     ctx.fill()
 
-    // subtle woven lines
+    
     ctx.strokeStyle = 'rgba(255,240,210,0.18)'
     ctx.lineWidth = 2
     for (let y = 14; y < H; y += 18) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke()
     }
 
-    // rose border stripe top + bottom
+    
     ctx.fillStyle = '#e8b4b8'
     ctx.fillRect(0, 0, W, 16)
     ctx.fillRect(0, H - 16, W, 16)
 
-    // rose border stripe left + right
+    
     ctx.fillRect(0, 0, 16, H)
     ctx.fillRect(W - 16, 0, 16, H)
 
-    // inner thin accent line
+    
     ctx.strokeStyle = 'rgba(232,180,184,0.5)'
     ctx.lineWidth = 2
     ctx.strokeRect(24, 24, W - 48, H - 48)
 
-    // "Welcome" text
+    
     ctx.fillStyle = '#4A2B3A'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.direction = 'ltr'
-    ctx.font = '700 86px "Fraunces","Cormorant Garamond",Georgia,serif'
-    // soft shadow
+    ctx.font = '700 86px "Sora Variable"'
+    
     ctx.shadowColor = 'rgba(74,43,58,0.18)'
     ctx.shadowBlur = 6
     ctx.shadowOffsetY = 3
     ctx.fillText('Welcome', W / 2, H / 2)
     ctx.shadowColor = 'transparent'
 
-    // small rose petal dot accents on each side of the text
+    
     const tw = ctx.measureText('Welcome').width
     ;[-(tw / 2 + 22), tw / 2 + 22].forEach((dx) => {
       ctx.fillStyle = '#e8b4b8'
@@ -220,12 +220,12 @@ function Doormat() {
   useEffect(() => () => texture.dispose(), [texture])
   return (
     <group position={[0, 0.012, -0.58]}>
-      {/* mat body */}
+      {}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
         <planeGeometry args={[0.95, 0.55]} />
         <meshStandardMaterial map={texture} roughness={0.95} />
       </mesh>
-      {/* slight thickness slab under */}
+      {}
       <mesh>
         <boxGeometry args={[0.95, 0.022, 0.55]} />
         <meshStandardMaterial color={C.sand} roughness={1} />
@@ -234,7 +234,7 @@ function Doormat() {
   )
 }
 
-// ── Paw print decals ─────────────────────────────────────────────────────────
+
 
 function makePawTexture() {
   const S = 64
@@ -243,12 +243,12 @@ function makePawTexture() {
   const ctx = canvas.getContext('2d')
   if (!ctx) return new THREE.CanvasTexture(canvas)
   ctx.clearRect(0, 0, S, S)
-  // main pad — large oval
+  
   ctx.fillStyle = '#e8b4b8'
   ctx.beginPath()
   ctx.ellipse(32, 38, 12, 14, 0, 0, Math.PI * 2)
   ctx.fill()
-  // four toe pads
+  
   const toes: Array<[number, number]> = [[16, 18], [27, 12], [37, 12], [48, 18]]
   toes.forEach(([tx, ty]) => {
     ctx.beginPath()
@@ -260,14 +260,14 @@ function makePawTexture() {
   return tex
 }
 
-/** Paw-print decals on the hallway floor, fading in one by one. */
+
 function PawPrints() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const texture = useMemo(makePawTexture, [])
   useEffect(() => () => texture.dispose(), [texture])
 
-  // 6 prints: alternating left/right, leading from doorstep toward the mat
-  // positions in Door-local space (door is at [ROOM.x1, 0, DOOR_Z] rotated -π/2)
+  
+  
   const prints: Array<{ x: number; z: number; angle: number; delay: number }> = [
     { x: -0.18, z: -0.72, angle:  0.18, delay: 0.3 },
     { x:  0.18, z: -0.92, angle: -0.14, delay: 0.6 },
@@ -322,7 +322,7 @@ function PawDecal({ texture, x, z, angle, delay }: {
   )
 }
 
-/** A lever door handle: round rose, short neck, a rounded lever pointing at the hinge. Plus a keyhole plate. */
+
 function Handle({ x, y, z, side, leverRef }: { x: number; y: number; z: number; side: 1 | -1; leverRef: RefObject<THREE.Group | null> }) {  return (
     <group position={[x, y, z]} scale={[1, 1, side]}>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.004]}>
@@ -347,7 +347,7 @@ function Handle({ x, y, z, side, leverRef }: { x: number; y: number; z: number; 
           <Gold />
         </mesh>
       </group>
-      {/* keyhole plate */}
+      {}
       <group position={[0, -0.13, 0]}>
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.003]}>
           <cylinderGeometry args={[0.014, 0.014, 0.006, 20]} />
@@ -495,7 +495,7 @@ function FlowerPot({ position }: { position: [number, number, number] }) {
   )
 }
 
-/** A thin ring slightly larger than the doorway. */
+
 function ringShape() {
   const outer = archShape(DOOR.width + 0.16, DOOR.height + 0.08)
   outer.holes.push(new THREE.Path(archShape(DOOR.width, DOOR.height).getPoints(24)))

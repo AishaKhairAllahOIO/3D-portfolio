@@ -4,7 +4,6 @@ import type { Mesh, PointLight } from 'three'
 import { Pastel } from '../Pastel'
 import { C } from '../palette'
 
-/** Candle in a lavender jar, with a flickering flame and a warm light. */
 export function Candle() {
   const flame = useRef<Mesh>(null)
   const light = useRef<PointLight>(null)
@@ -28,7 +27,7 @@ export function Candle() {
         <cylinderGeometry args={[0.004, 0.004, 0.035, 8]} />
         <Pastel color="#4a3a3a" />
       </mesh>
-      {/* flame: tiny sphere, never casts a useful shadow */}
+      {}
       <mesh ref={flame} position={[0, 0.2, 0]} userData={{ noShadow: true }}>
         <sphereGeometry args={[0.022, 16, 16]} />
         <meshBasicMaterial color="#ffd27a" toneMapped={false} />

@@ -7,8 +7,8 @@ import { useUseCases } from '../../di/UseCasesContext'
 import { useLocale } from '../../hooks/useLocale'
 import { useNotesStore } from '../../state/notesStore'
 import { ACCENT_HEX } from '../../scene/palette'
+import { AiTagLoader } from '../AiTag'
 
-/** Where visitors write a note. It lands on the wall in the room straight away. */
 export function NotesPanel() {
   const { addGuestNote } = useUseCases()
   const { ui } = useLocale()
@@ -82,7 +82,10 @@ export function NotesPanel() {
 
       <h3>{ui.notes.latest}</h3>
       {notes.length === 0 ? (
-        <p className="muted">{ui.notes.none}</p>
+        <div className="panel__empty">
+          <AiTagLoader />
+          <p className="muted">{ui.notes.none}</p>
+        </div>
       ) : (
         <ul className="notes__list">
           {notes.slice(0, 12).map((n) => (

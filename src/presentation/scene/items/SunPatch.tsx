@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { makeSunPatchTexture } from '../textures'
 import { useLightState } from '../useLightState'
 
-/** Sunlight from the window falling on the floor. It fades with the blind and at night. */
+
 export function SunPatch() {
   const state = useLightState()
   const map = useMemo(makeSunPatchTexture, [])

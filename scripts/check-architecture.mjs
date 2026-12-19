@@ -1,14 +1,13 @@
 #!/usr/bin/env node
-// Fails (exit 1) when a layer imports something it is not allowed to.
-// Layers:  domain <- application <- infrastructure
-//                          ^
-//                    presentation        app wires everything together
+
+
+
+
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 
 const SRC = resolve('src')
 
-/** What each layer may import from inside `src`. */
 const ALLOWED = {
   domain: ['domain'],
   application: ['domain', 'application'],
@@ -17,7 +16,6 @@ const ALLOWED = {
   app: ['domain', 'application', 'infrastructure', 'presentation', 'app'],
 }
 
-/** Layers that must stay free of any third-party package (pure TypeScript). */
 const NO_PACKAGES = new Set(['domain', 'application', 'infrastructure'])
 
 const walk = (dir) =>

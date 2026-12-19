@@ -15,7 +15,7 @@ const ENTRANCE = {
     doorLine: 'ادخلوا إلى عالمي',
     doorOpen: 'افتح الباب وادخل',
     plateLabel: 'عائشة خيرالله، مطوّرة واجهات أمامية',
-    role: 'مطوّرة واجهات أمامية',
+    role: 'مطوّرة واجهات أمامية | هندسة الذكاء الاصطناعي',
     line: 'أحوّل الأفكار إلى تجارب رقمية واضحة وسهلة الاستخدام.',
     close: 'إغلاق',
     viewCv: 'عرض السيرة الذاتية',
@@ -26,7 +26,7 @@ const ENTRANCE = {
     doorLine: "Come see what I've been building",
     doorOpen: 'Open the door',
     plateLabel: 'Aisha Khairallah, Frontend Developer',
-    role: 'Frontend Developer',
+    role: 'Frontend Developer | AI Engineering',
     line: 'I turn ideas into friendly, accessible interfaces.',
     close: 'Close',
     viewCv: 'View CV',
@@ -199,14 +199,14 @@ function makeNamePlateTexture() {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.direction = 'ltr'
-    ctx.font = '700 58px "Fraunces", "Cormorant Garamond", Georgia, serif'
+    ctx.font = '700 58px "Sora Variable"'
     ctx.fillText('Aisha', width / 2, 310)
     ctx.fillText('Khairallah', width / 2, 390)
 
     // role
     ctx.fillStyle = '#B0456A'
-    ctx.font = '500 30px "DM Sans", "Tajawal", system-ui, sans-serif'
-    ctx.fillText('Frontend Developer', width / 2, 490)
+    ctx.font = '500 30px "Readex Pro Variable"'
+    ctx.fillText('Frontend Developer | AI Engineering', width / 2, 490)
 
     // bottom divider
     ctx.strokeStyle = 'rgba(201,154,85,0.6)'

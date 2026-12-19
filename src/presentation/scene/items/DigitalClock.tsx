@@ -33,7 +33,7 @@ function paint(ctx: CanvasRenderingContext2D, now: Date, locale: string) {
   ctx.shadowColor = glow
   ctx.shadowBlur = 18
   ctx.fillStyle = '#ffc2d1'
-  ctx.font = '700 118px "DM Sans", "Courier New", monospace'
+  ctx.font = '700 118px "Readex Pro Variable"'
   ctx.textAlign = 'right'
   ctx.fillText(hh, w * 0.4, h * 0.6)
   ctx.textAlign = 'left'
@@ -42,16 +42,16 @@ function paint(ctx: CanvasRenderingContext2D, now: Date, locale: string) {
     ctx.textAlign = 'center'
     ctx.fillText(':', w * 0.44, h * 0.56)
   }
-  ctx.font = '600 34px "DM Sans", monospace'
+  ctx.font = '600 34px "Readex Pro Variable"'
   ctx.textAlign = 'left'
   ctx.fillText(ss, w * 0.84, h * 0.6)
-  ctx.font = '600 26px "DM Sans", monospace'
+  ctx.font = '600 26px "Readex Pro Variable"'
   ctx.fillStyle = '#ff9fb7'
   ctx.fillText(h24 < 12 ? (locale === 'ar' ? 'ص' : 'AM') : locale === 'ar' ? 'م' : 'PM', w * 0.84, h * 0.34)
 
   ctx.shadowBlur = 8
   ctx.fillStyle = '#e8b4b8'
-  ctx.font = '500 30px "Noto Sans Arabic", "DM Sans", sans-serif'
+  ctx.font = '500 30px "Readex Pro Variable"'
   ctx.textAlign = 'center'
   const date = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
   ctx.fillText(date, w / 2, h * 0.88)

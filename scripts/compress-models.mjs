@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Compresses every GLB in public/models with Draco geometry compression.
-//
-// Conservative on purpose: joining meshes, merging materials (palettes) or
-// simplifying geometry would rename/merge the materials and nodes that
-// src/presentation/scene/items/Models.tsx targets by name (fabric recolouring,
-// the lamp shade emissive rewrite). Here we only compress geometry payloads —
-// names, materials and textures come out the other side untouched.
-//
-// Full-fat originals stay in models-original/ (gitignored) as the rollback.
+
+
+
+
+
+
+
+
+
 import { spawnSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, statSync, renameSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -61,10 +61,10 @@ for (const name of files) {
   after += statSync(staged).size
 }
 
-// only swap files in once every model compressed cleanly
+
 mkdirSync('models-original', { recursive: true })
 for (const name of files) {
-  // keep the very first backup: models-original/ may already hold the full-fat files
+  
   const backup = join('models-original', name)
   if (!statSync(backup, { throwIfNoEntry: false })) cpSync(join(dir, name), backup)
   renameSync(join(staging, name), join(dir, name))

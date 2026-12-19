@@ -5,7 +5,6 @@ import { useLocale } from '../hooks/useLocale'
 import { useUiStore } from '../state/uiStore'
 import { SECTION_ICONS } from './icons'
 
-/** Bottom bar. Also the accessible, keyboard-friendly way to move around. */
 export function NavDock() {
   const section = useUiStore((s) => s.section)
   const select = useUiStore((s) => s.select)
@@ -38,10 +37,10 @@ export function NavDock() {
         </LayoutGroup>
       </motion.nav>
       <div className="dock-arrows" role="group" aria-label={ui.sectionNavigation}>
-        <button type="button" aria-label={ui.previousSection} title={ui.previousSection} disabled={!previous} onClick={() => previous && select(previous)}>
+        <button type="button" aria-label={ui.previousSection} disabled={!previous} onClick={() => previous && select(previous)}>
           <ArrowUp size={19} weight="bold" aria-hidden />
         </button>
-        <button type="button" aria-label={ui.nextSection} title={ui.nextSection} disabled={!next} onClick={() => next && select(next)}>
+        <button type="button" aria-label={ui.nextSection} disabled={!next} onClick={() => next && select(next)}>
           <ArrowDown size={19} weight="bold" aria-hidden />
         </button>
       </div>

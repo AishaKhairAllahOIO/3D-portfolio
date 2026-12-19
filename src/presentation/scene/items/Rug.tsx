@@ -1,7 +1,6 @@
 import { Fuzzy } from '../Pastel'
 import { C } from '../palette'
 
-/** Round shaggy rug made of three stacked discs, with a little fringe round the edge. */
 export function Rug() {
   return (
     <group>

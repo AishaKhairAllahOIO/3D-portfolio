@@ -6,36 +6,36 @@ export type Theme = DayPart
 export type Transit = 'none' | 'entering' | 'leaving' | 'skipping'
 export type EntranceStage = 'idle' | 'ringing' | 'stretching' | 'opening'
 interface UiState {
-  /** Which section panel is open. */
+  
   section: SectionId
-  /** Which section view the camera should focus on. */
+  
   cameraSection: SectionId
-  /** Has the visitor passed the welcome screen? */
+  
   entered: boolean
-  /** The visitor is walking through the front door right now. */
+  
   transit: Transit
   entranceStage: EntranceStage
   entranceHover: boolean
   locale: Locale
   theme: Theme
-  /** Room lamps on/off. */
+  
   lamps: boolean
-  /** Window blind up (open) or down (closed). */
+  
   blindOpen: boolean
   doorOpen: boolean
   select: (section: SectionId, focusCamera?: boolean) => void
-  /** Open the door and walk in. */
+  
   enter: () => void
   ringBell: () => void
   setEntranceStage: (stage: EntranceStage) => void
   setEntranceHover: (hovered: boolean) => void
   skipTransit: () => void
-  /** Open the door and walk out, back to the welcome screen. */
+  
   leave: () => void
-  /** The camera calls this when a walk through the door is over. */
+  
   finishTransit: () => void
   setLocale: (locale: Locale) => void
-  /** Re-read the clock: day or night is decided by the time, never by the visitor. */
+  
   syncThemeWithClock: () => void
   toggleLamps: () => void
   toggleBlind: () => void
@@ -89,23 +89,23 @@ export const useUiStore = create<UiState>()(
     {
       name: 'cozy-desk-ui-v3',
       version: 1,
-      // persist preferences + last open section so a reload lands back where the visitor was
+      
       partialize: (s) => ({
         locale: s.locale,
-        // only save section state when actually inside the room
+        
         ...(s.entered ? { _savedSection: s.section, _savedEntered: true } : {}),
       }),
       merge: (persistedState, currentState) => {
         const saved = persistedState as { locale?: unknown; _savedSection?: unknown; _savedEntered?: unknown } | null
         const locale = saved?.locale === 'ar' || saved?.locale === 'en' ? saved.locale : currentState.locale
-        // If the visitor was inside the room, skip the entrance and restore their section
+        
         const wasInside = saved?._savedEntered === true
         const savedSection = (typeof saved?._savedSection === 'string' ? saved._savedSection : 'home') as SectionId
         return {
           ...currentState,
           locale,
           ...(wasInside ? {
-            // start fully inside — no transit at all, so there's no skipping glitch
+            
             entered: true,
             transit: 'none' as Transit,
             section: savedSection,

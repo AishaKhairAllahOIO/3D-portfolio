@@ -9,6 +9,27 @@ import { usePortfolio } from '../../state/PortfolioContext'
 
 const WALL = { w: 3.55, h: 2.5 } as const
 
+function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const words = text.trim().split(/\s+/)
+  const lines: string[] = []
+  let line = ''
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word
+    if (line && ctx.measureText(test).width > maxWidth) {
+      lines.push(line)
+      line = word
+    } else {
+      line = test
+    }
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
+function drawCenteredLines(ctx: CanvasRenderingContext2D, lines: string[], x: number, startY: number, lineHeight: number) {
+  lines.forEach((line, index) => ctx.fillText(line, x, startY + index * lineHeight))
+}
+
 function makeExperienceWallTexture(item: ExperienceItem, name: string, role: string, organization: string, rtl: boolean) {
   const width = 1600
   const height = 1120
@@ -40,20 +61,20 @@ function makeExperienceWallTexture(item: ExperienceItem, name: string, role: str
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.direction = rtl ? 'rtl' : 'ltr'
-    ctx.font = `700 44px "Tajawal", "DM Sans", system-ui, sans-serif`
-    ctx.fillText(organization, 340, 260, 450)
+    ctx.font = `600 38px "Readex Pro Variable"`
+    drawCenteredLines(ctx, wrapCanvasText(ctx, organization, 440), 340, 245, 44)
 
     ctx.fillStyle = '#f2bbc5'
     ctx.beginPath()
     ctx.arc(340, 520, 116, 0, Math.PI * 2)
     ctx.fill()
     ctx.fillStyle = '#39253a'
-    ctx.font = `700 76px "Fraunces", Georgia, serif`
+    ctx.font = `600 76px "Sora Variable"`
     ctx.fillText('AK', 340, 520)
-    ctx.font = `700 38px "Fraunces", Georgia, serif`
+    ctx.font = `600 38px "Sora Variable"`
     ctx.fillText(name, 340, 700, 440)
-    ctx.font = `700 27px "Tajawal", "DM Sans", system-ui, sans-serif`
-    ctx.fillText(role, 340, 760, 440)
+    ctx.font = `500 27px "Readex Pro Variable"`
+    drawCenteredLines(ctx, wrapCanvasText(ctx, role, 430), 340, 744, 34)
     ctx.strokeStyle = '#e6b9c1'
     ctx.lineWidth = 4
     ctx.setLineDash([12, 12])
@@ -63,23 +84,26 @@ function makeExperienceWallTexture(item: ExperienceItem, name: string, role: str
     ctx.stroke()
     ctx.setLineDash([])
     ctx.fillStyle = '#514252'
-    ctx.font = `500 25px "DM Sans", "Tajawal", system-ui, sans-serif`
-    ctx.fillText(item.period, 340, 890)
+    ctx.font = `500 25px "Readex Pro Variable"`
+    const period = rtl
+      ? item.period.replace('Sep', 'سبتمبر').replace('Dec', 'ديسمبر')
+      : item.period
+    ctx.fillText(period, 340, 890)
 
     ctx.textAlign = rtl ? 'right' : 'left'
     ctx.fillStyle = '#38243a'
-    ctx.font = `700 78px "Fraunces", Georgia, serif`
-    ctx.fillText(rtl ? 'الخبرة' : 'Experience', 700, 150)
-    ctx.font = `700 120px "Fraunces", Georgia, serif`
-    ctx.fillText(`${item.hours}`, 700, 300)
-    ctx.font = `700 54px "DM Sans", "Tajawal", system-ui, sans-serif`
-    ctx.fillText(rtl ? 'ساعة' : 'hours', 980, 300)
+    ctx.font = `600 78px "Sora Variable"`
+    ctx.fillText(rtl ? 'الخبرة' : 'Experience', rtl ? 1500 : 700, 150)
+    ctx.font = `600 120px "Sora Variable"`
+    ctx.fillText(`${item.hours}`, rtl ? 1480 : 700, 300)
+    ctx.font = `500 54px "Readex Pro Variable"`
+    ctx.fillText(rtl ? 'ساعة' : 'hours', rtl ? 1280 : 980, 300)
     ctx.fillStyle = '#493a4b'
-    ctx.font = `500 25px "DM Sans", "Tajawal", system-ui, sans-serif`
+    ctx.font = `500 25px "Readex Pro Variable"`
     const description = rtl
       ? 'من التدريب العملي على تطوير الواجهات الأمامية. كل مربع يمثل ساعة واحدة.'
       : 'of practical Frontend Development training. Each square is one hour.'
-    ctx.fillText(description, 700, 390, 800)
+    ctx.fillText(description, rtl ? 1500 : 700, 390, 800)
 
     const colors = ['#875780', '#a25b8c', '#b76599', '#d47d9b', '#e695a5', '#efadb5']
     const gap = 12
@@ -93,13 +117,13 @@ function makeExperienceWallTexture(item: ExperienceItem, name: string, role: str
       ctx.fill()
     }
     ctx.fillStyle = '#493a4b'
-    ctx.font = `500 25px "DM Sans", "Tajawal", system-ui, sans-serif`
-    ctx.textAlign = 'left'
+    ctx.font = `500 25px "Readex Pro Variable"`
+    ctx.textAlign = rtl ? 'right' : 'left'
     ctx.fillText(
       rtl
         ? 'أُنجز التدريب بالشراكة مع صندوق عبد العزيز الغرير لتعليم اللاجئين.'
         : 'Completed in partnership with the Abdul Aziz Al Ghurair Refugee Education Fund.',
-      700,
+      rtl ? 1500 : 700,
       900,
       820,
     )
