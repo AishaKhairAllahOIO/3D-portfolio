@@ -48,6 +48,7 @@ interface NotesStrings {
   empty: string
   tooLong: string
   failed: string
+  loadFailed: string
   latest: string
   anonymous: string
   none: string
@@ -116,6 +117,7 @@ export const STRINGS: Record<Locale, Strings> = {
       empty: 'اكتب شي أول',
       tooLong: 'الملاحظة طويلة شوي — الحد 160 حرف',
       failed: 'ما قدرنا نلصق الملاحظة، جرّب كمان مرة',
+      loadFailed: 'تعذّر تحميل الملاحظات. تحقّق من الاتصال وحاول مجدداً.',
       latest: 'آخر الملاحظات',
       anonymous: 'زائر',
       none: 'الجدار لسا فاضي — كون أول واحد يعلّق ورقة',
@@ -190,6 +192,7 @@ export const STRINGS: Record<Locale, Strings> = {
       empty: 'Write something first',
       tooLong: "That's a bit long — up to 160 characters, please",
       failed: 'Could not stick the note. Please try again.',
+      loadFailed: 'Could not load notes. Check your connection and try again.',
       latest: 'Latest notes',
       anonymous: 'Visitor',
       none: 'The wall is still empty — be the first to pin a note',

@@ -7,12 +7,14 @@ import { useUseCases } from '../../di/UseCasesContext'
 import { useLocale } from '../../hooks/useLocale'
 import { useNotesStore } from '../../state/notesStore'
 import { ACCENT_HEX } from '../../scene/palette'
+import { NotesLoader } from '../../state/NotesLoader'
 import { AiTagLoader } from '../AiTag'
 
 export function NotesPanel() {
   const { addGuestNote } = useUseCases()
   const { ui } = useLocale()
   const notes = useNotesStore((s) => s.notes)
+  const loadFailed = useNotesStore((s) => s.loadFailed)
   const stick = useNotesStore((s) => s.stick)
   const [author, setAuthor] = useState('')
   const [message, setMessage] = useState('')
@@ -38,6 +40,8 @@ export function NotesPanel() {
   }
 
   return (
+    <>
+    <NotesLoader />
     <div className="notes">
       <p className="muted">{ui.notes.intro}</p>
       <form className="notes__form" onSubmit={submit}>
@@ -81,6 +85,7 @@ export function NotesPanel() {
       </form>
 
       <h3>{ui.notes.latest}</h3>
+      {loadFailed && <p className="notes__msg is-error" role="status">{ui.notes.loadFailed}</p>}
       {notes.length === 0 ? (
         <div className="panel__empty">
           <AiTagLoader />
@@ -97,5 +102,6 @@ export function NotesPanel() {
         </ul>
       )}
     </div>
+    </>
   )
 }

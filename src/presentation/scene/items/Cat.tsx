@@ -103,6 +103,7 @@ function CatRig() {
   const [heartBurst, setHeartBurst] = useState(0)
   const [showBubble, setShowBubble] = useState(false)
   const bubbleTimer = useRef<number | null>(null)
+  const pettingTimer = useRef<number | null>(null)
   const reducedMotion = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const reacting = petting || entranceHover || entranceStage === 'ringing' || entranceStage === 'stretching'
   const modelRoot = useRef<THREE.Group>(null)
@@ -218,6 +219,7 @@ function CatRig() {
     return () => {
       window.clearTimeout(delay)
       if (bubbleTimer.current !== null) window.clearTimeout(bubbleTimer.current)
+      if (pettingTimer.current !== null) window.clearTimeout(pettingTimer.current)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -314,7 +316,11 @@ function CatRig() {
         setHeartBurst((current) => current + 1)
         setPetting(true)
         triggerBubble()
-        window.setTimeout(() => setPetting(false), 850)
+        if (pettingTimer.current !== null) window.clearTimeout(pettingTimer.current)
+        pettingTimer.current = window.setTimeout(() => {
+          pettingTimer.current = null
+          setPetting(false)
+        }, 850)
       }}
     >
       <group ref={modelRoot}>

@@ -15,7 +15,7 @@ export function createUseCases(): UseCases {
   const apiKey = import.meta.env.VITE_JSONBIN_KEY as string | undefined
   const notes =
     binId && apiKey
-      ? new JsonBinGuestNoteRepository(binId, apiKey, guestNotesSeed)
+      ? new JsonBinGuestNoteRepository(binId, apiKey)
       : new LocalStorageGuestNoteRepository(guestNotesSeed)
 
   return {

@@ -1,14 +1,18 @@
 let ctx: AudioContext | null = null
+let audioErrorReported = false
 
 const audio = () => {
   ctx ??= new AudioContext()
-  if (ctx.state === 'suspended') void ctx.resume()
+  if (ctx.state === 'suspended') void ctx.resume().catch(reportAudioError)
   return ctx
 }
 
-
-
-
+function reportAudioError(error: unknown) {
+  if (error instanceof DOMException && ['NotAllowedError', 'InvalidStateError'].includes(error.name)) return
+  if (audioErrorReported) return
+  audioErrorReported = true
+  console.warn('Room audio feedback is unavailable.', error)
+}
 
 export function playClick(up: boolean) {
   try {
@@ -18,7 +22,7 @@ export function playClick(up: boolean) {
     master.gain.value = 0.55
     master.connect(c.destination)
 
-    
+
     const osc = c.createOscillator()
     const og = c.createGain()
     osc.type = 'sine'
@@ -46,11 +50,10 @@ export function playClick(up: boolean) {
     ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.05)
     noise.connect(lp).connect(ng).connect(master)
     noise.start(t)
-  } catch {
-    
+  } catch (error) {
+    reportAudioError(error)
   }
 }
-
 
 export function playBell() {
   try {
@@ -73,7 +76,7 @@ export function playBell() {
       osc.start(start)
       osc.stop(start + 0.62)
     })
-  } catch {
-    
+  } catch (error) {
+    reportAudioError(error)
   }
 }

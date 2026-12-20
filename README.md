@@ -170,7 +170,7 @@ Important: notes are **shared between all visitors**. The current solution keeps
 4. Copy the **Bin ID** into `VITE_JSONBIN_BIN_ID` and the **Master Key** into `VITE_JSONBIN_KEY` in `.env.local` (same key names as in `.env.example`), and add the same names as secrets in the GitHub repository.
 5. Without those two variables the site degrades gracefully to per-visitor localStorage (handy for keyless development).
 
-How the wall stays in sync: every visitor reads the same bin (`GET /v3/b/{id}/latest`), writes send the whole array back (`PUT /v3/b/{id}`), and the wall refreshes every 30 seconds or when the tab becomes visible again, so one visitor's note reaches everyone without a reload. Two caveats: JSONBin has no atomic append, so two visitors adding a note at the very same instant may lose one of them (acceptable for a portfolio demo), and the key ships to the client, so never attach an important account to it. To remove the demo notes, empty `guestNotesSeed`.
+How the wall stays in sync: the Notes panel reads the shared bin (`GET /v3/b/{id}/latest`) when opened, writes send the whole array back (`PUT /v3/b/{id}`), and it refreshes every 30 seconds or when the tab becomes visible while the panel is open. This avoids background requests while the wall is unused. Two caveats: JSONBin has no atomic append, so two visitors adding a note at the very same instant may lose one of them (acceptable for a portfolio demo), and the key ships to the client, so never attach an important account to it. To remove the demo notes, empty `guestNotesSeed`.
 
 ## The four walls
 

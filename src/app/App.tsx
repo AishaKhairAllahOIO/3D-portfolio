@@ -1,4 +1,3 @@
-import { NotesLoader } from '@/presentation/state/NotesLoader'
 import { PortfolioProvider, usePortfolio } from '@/presentation/state/PortfolioContext'
 import { Scene } from '@/presentation/scene/Scene'
 import { Overlay } from '@/presentation/ui/Overlay'
@@ -10,8 +9,7 @@ let splashFinishedInSession = false
 
 function Stage() {
   const { skillGroups, portfolio, loading } = usePortfolio()
-  
-  
+
   return (
     <div className="stage">
       <Scene
@@ -26,7 +24,6 @@ function Stage() {
 export function App() {
   return (
     <PortfolioProvider>
-      <NotesLoader />
       <AppContent />
     </PortfolioProvider>
   )

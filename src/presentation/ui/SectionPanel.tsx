@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, type ComponentType } from 'react'
+import { Suspense, lazy, type ComponentType } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { ContentSectionId } from '@/domain'
 import { useLocale } from '../hooks/useLocale'
@@ -18,33 +18,10 @@ const PANELS: Record<PanelSectionId, ComponentType> = {
   notes:      lazy(() => import('./panels/NotesPanel').then((m) => ({ default: m.NotesPanel }))),
 }
 
-function usePrefetchPanels() {
-  const entered = useUiStore((s) => s.entered)
-  useEffect(() => {
-    if (!entered) return
-    const prefetch = () => {
-      void import('./panels/ProjectsPanel')
-      void import('./panels/SkillsPanel')
-      void import('./panels/AboutPanel')
-      void import('./panels/ExperiencePanel')
-      void import('./panels/ContactPanel')
-      void import('./panels/MemoryPanel')
-      void import('./panels/NotesPanel')
-    }
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(prefetch, { timeout: 3000 })
-      return () => window.cancelIdleCallback(id)
-    }
-    const t = window.setTimeout(prefetch, 1000)
-    return () => window.clearTimeout(t)
-  }, [entered])
-}
-
 export function SectionPanel() {
   const section = useUiStore((s) => s.section)
   const select = useUiStore((s) => s.select)
   const { ui } = useLocale()
-  usePrefetchPanels()
   return (
     <AnimatePresence mode="wait">
       {section !== 'home' && <PanelCard key={section} section={section} onClose={() => select('home')} title={ui.sections[section]} closeLabel={ui.back} />}

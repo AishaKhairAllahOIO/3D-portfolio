@@ -20,21 +20,15 @@ const HALLWAY_ROTATION: [number, number, number] = (() => {
   ]
 })()
 
-
-
-
-
 const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
-void import('./Effects') 
-
 
 function ShadowCasters({ children }: { children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null)
-  
+
   useLayoutEffect(() => {
     ref.current?.traverse((o) => {
       if (!(o instanceof THREE.Mesh) || o.userData.keepShadows) return
-      
+
       const inheritedNoShadow = o.userData.noShadow || (() => {
         let p = o.parent
         while (p) {
@@ -69,20 +63,15 @@ function ShadowCasters({ children }: { children: React.ReactNode }) {
   return <group ref={ref}>{children}</group>
 }
 
-
-
-
 export function Scene({ skillGroups, agenda, experience }: { skillGroups: readonly SkillGroup[]; agenda: readonly AgendaItem[]; experience: readonly ExperienceItem[] }) {
   const select = useUiStore((s) => s.select)
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 820
-  
-  
+
   const dprCap = isMobile ? 1.0 : 1.5
   const [dpr, setDpr] = useState(() =>
     Math.min(dprCap, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1),
   )
-  
-  
+
   const dprLock = useRef(0)
   const stepDpr = (next: number) => {
     const now = performance.now()
@@ -95,7 +84,6 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
     <Canvas
       shadows={isMobile ? 'basic' : 'percentage'}
       dpr={dpr}
-
       camera={{ fov: 58, near: 0.2, far: 60, position: HALLWAY_VIEW.position, rotation: HALLWAY_ROTATION }}
       gl={{ antialias: false, alpha: true, toneMapping: THREE.NoToneMapping }}
       onCreated={({ camera }) => {
@@ -107,14 +95,6 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
         select('home')
       }}
     >
-      {
-
-
-
-
-
-
-}
       <PerformanceMonitor
         bounds={() => [0.60, 0.85]}
         flipflops={4}
@@ -123,8 +103,6 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
         onIncline={() => stepDpr(Math.min(1.5, window.devicePixelRatio || 1))}
       />
       <Lights />
-      {
-}
       {entered && (
         <Suspense fallback={null}>
           <Effects />

@@ -25,21 +25,14 @@ export class LocalStorageGuestNoteRepository implements GuestNoteRepository {
 
   async add(note: GuestNote): Promise<void> {
     const next = [note, ...this.read()].slice(0, MAX_KEPT)
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next))
-    } catch {
-      
-    }
+    localStorage.setItem(KEY, JSON.stringify(next))
   }
 
   private read(): GuestNote[] {
-    try {
-      const raw = localStorage.getItem(KEY)
-      if (raw === null) return [...this.seed]
-      const data: unknown = JSON.parse(raw)
-      return Array.isArray(data) ? data.filter(isNote) : [...this.seed]
-    } catch {
-      return [...this.seed]
-    }
+    const raw = localStorage.getItem(KEY)
+    if (raw === null) return [...this.seed]
+    const data: unknown = JSON.parse(raw)
+    if (!Array.isArray(data)) throw new TypeError('Stored guest notes must be an array')
+    return data.filter(isNote)
   }
 }
