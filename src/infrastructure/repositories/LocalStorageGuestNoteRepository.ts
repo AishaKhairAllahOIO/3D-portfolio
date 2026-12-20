@@ -16,11 +16,6 @@ const isNote = (x: unknown): x is GuestNote => {
   )
 }
 
-
-
-
-
-
 export class LocalStorageGuestNoteRepository implements GuestNoteRepository {
   constructor(private readonly seed: readonly GuestNote[] = []) {}
 

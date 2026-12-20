@@ -1,7 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import type { AddGuestNote, GetPortfolio, GetSkillGroups, GetUpcomingAgenda, ListGuestNotes } from '@/application'
-
-
 export interface UseCases {
   getPortfolio: GetPortfolio
   getSkillGroups: GetSkillGroups
