@@ -105,7 +105,6 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
   const handlePlay = () => { setPlaying(true); videoRef.current?.play() }
   const pdfUrl = study.requirementsPdf ? `${galleryBase}${study.requirementsPdf}` : null
 
-  // روابط GitHub و Live Demo تظهر داخل كارد منفصل بدل الهيدر
   const githubLink = project.links.find((link) =>
     /github\.com/i.test(link.href) || /github/i.test(link.label.en)
   )
@@ -135,165 +134,167 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
       />
 
       <div className="project-case-study__content">
+        <div className="project-case-study__inner">
 
-        <header
-          className="project-case-study__hero"
-          style={{ ['--accent' as string]: PROJECT_ACCENT_HEX[project.id] ?? '#e8b4b8' }}
-        >
-          <h1>{project.title.en}</h1>
-          <p>{project.summary.en}</p>
-          <div className="chips">
-            {project.tags.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
-          </div>
-        </header>
-
-        <div className="project-case-study__story-grid">
-          <section className="project-case-study__section project-case-study__section--context">
-            <span>01</span>
-            <h2>{copy.overview}</h2>
-            <p>{study.context.en}</p>
-          </section>
-          <section className="project-case-study__section project-case-study__section--approach">
-            <span>02</span>
-            <h2>{copy.approach}</h2>
-            <p>{study.approach.en}</p>
-          </section>
-        </div>
-
-        {hasSourceLinks && (
-          <section className="project-case-study__section project-case-study__section--links">
-            <h2>{copy.links}</h2>
-            <div className="project-case-study__source-links">
-              {githubLink && (
-                <div className="project-case-study__source-row">
-                  <span>{copy.github}</span>
-                  <a href={githubLink.href} target="_blank" rel="noreferrer">
-                    {copy.githubOpen}
-                    <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
-                  </a>
-                </div>
-              )}
-              {liveDemoLink && (
-                <div className="project-case-study__source-row">
-                  <span>{copy.liveDemo}</span>
-                  <a href={liveDemoLink.href} target="_blank" rel="noreferrer">
-                    {copy.demoOpen}
-                    <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
-                  </a>
-                </div>
-              )}
+          <header
+            className="project-case-study__hero"
+            style={{ ['--accent' as string]: PROJECT_ACCENT_HEX[project.id] ?? '#e8b4b8' }}
+          >
+            <h1>{project.title.en}</h1>
+            <p>{project.summary.en}</p>
+            <div className="chips">
+              {project.tags.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
             </div>
+          </header>
+
+          <div className="project-case-study__story-grid">
+            <section className="project-case-study__section project-case-study__section--context">
+              <span>01</span>
+              <h2>{copy.overview}</h2>
+              <p>{study.context.en}</p>
+            </section>
+            <section className="project-case-study__section project-case-study__section--approach">
+              <span>02</span>
+              <h2>{copy.approach}</h2>
+              <p>{study.approach.en}</p>
+            </section>
+          </div>
+
+          {hasSourceLinks && (
+            <section className="project-case-study__section project-case-study__section--links">
+              <h2>{copy.links}</h2>
+              <div className="project-case-study__source-links">
+                {githubLink && (
+                  <div className="project-case-study__source-row">
+                    <span>{copy.github}</span>
+                    <a href={githubLink.href} target="_blank" rel="noreferrer">
+                      {copy.githubOpen}
+                      <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
+                    </a>
+                  </div>
+                )}
+                {liveDemoLink && (
+                  <div className="project-case-study__source-row">
+                    <span>{copy.liveDemo}</span>
+                    <a href={liveDemoLink.href} target="_blank" rel="noreferrer">
+                      {copy.demoOpen}
+                      <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
+                    </a>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          <section className="project-case-study__section project-case-study__section--features">
+            <h2>{copy.features}</h2>
+            <ol className="project-case-study__features">
+              {study.features.map((feature) => {
+                const text = feature.en
+                const sep = text.indexOf(':')
+                const label = sep >= 0 ? text.slice(0, sep) : text
+                const description = sep >= 0 ? text.slice(sep + 1).trim() : ''
+                return (
+                  <li key={feature.en}>
+                    <strong>{label}</strong>
+                    {description && <p>{description}</p>}
+                  </li>
+                )
+              })}
+            </ol>
           </section>
-        )}
 
-        <section className="project-case-study__section project-case-study__section--features">
-          <h2>{copy.features}</h2>
-          <ol className="project-case-study__features">
-            {study.features.map((feature) => {
-              const text = feature.en
-              const sep = text.indexOf(':')
-              const label = sep >= 0 ? text.slice(0, sep) : text
-              const description = sep >= 0 ? text.slice(sep + 1).trim() : ''
-              return (
-                <li key={feature.en}>
-                  <strong>{label}</strong>
-                  {description && <p>{description}</p>}
-                </li>
-              )
-            })}
-          </ol>
-        </section>
-
-        {study.folder && (imageFiles.length > 0 || study.video) && (
-          <section className="project-case-study__media">
-            {imageFiles.length > 0 && (
-              <>
-                <header className="project-case-study__gallery-head">
-                  <span><ImageIcon size={22} weight="duotone" aria-hidden /></span>
-                  <h2>{copy.gallery}</h2>
-                </header>
-                <div className="project-case-study__gallery-preload" aria-hidden="true">
-                  {imageFiles.map((filename) => (
-                    <img key={filename} src={`${galleryBase}${filename}`} alt=""
-                      onLoad={() => onProbeLoad(filename)} onError={() => onProbeError(filename)} />
-                  ))}
-                </div>
-                {availableImages.length > 0 ? (
-                  <div className="project-case-study__gallery-board">
-                    <span className="project-case-study__ribbon" aria-hidden="true" />
-                    {availableImages.map((filename) => (
-                      <figure className="project-case-study__board-note" key={filename}>
-                        <span className="project-case-study__pin" aria-hidden="true" />
-                        {study.demoUrl ? (
-                          <a href={study.demoUrl} target="_blank" rel="noreferrer"
-                            aria-label={copy.openDemo} className="project-case-study__preview-link">
-                            <img src={`${galleryBase}${filename}`} alt={`${project.title.en} — ${copy.galleryImage}`} loading="lazy" />
-                          </a>
-                        ) : (
-                          <img src={`${galleryBase}${filename}`} alt={`${project.title.en} — ${copy.galleryImage}`} loading="lazy" />
-                        )}
-                      </figure>
+          {study.folder && (imageFiles.length > 0 || study.video) && (
+            <section className="project-case-study__media">
+              {imageFiles.length > 0 && (
+                <>
+                  <header className="project-case-study__gallery-head">
+                    <span><ImageIcon size={22} weight="duotone" aria-hidden /></span>
+                    <h2>{copy.gallery}</h2>
+                  </header>
+                  <div className="project-case-study__gallery-preload" aria-hidden="true">
+                    {imageFiles.map((filename) => (
+                      <img key={filename} src={`${galleryBase}${filename}`} alt=""
+                        onLoad={() => onProbeLoad(filename)} onError={() => onProbeError(filename)} />
                     ))}
                   </div>
-                ) : (
-                  <div className="project-case-study__gallery-board project-case-study__gallery-board--empty">
-                    <ImageIcon size={34} weight="duotone" aria-hidden />
-                    <span>{copy.gallery}</span>
-                  </div>
-                )}
-              </>
-            )}
+                  {availableImages.length > 0 ? (
+                    <div className="project-case-study__gallery-board">
+                      <span className="project-case-study__ribbon" aria-hidden="true" />
+                      {availableImages.map((filename) => (
+                        <figure className="project-case-study__board-note" key={filename}>
+                          <span className="project-case-study__pin" aria-hidden="true" />
+                          {study.demoUrl ? (
+                            <a href={study.demoUrl} target="_blank" rel="noreferrer"
+                              aria-label={copy.openDemo} className="project-case-study__preview-link">
+                              <img src={`${galleryBase}${filename}`} alt={`${project.title.en} — ${copy.galleryImage}`} loading="lazy" />
+                            </a>
+                          ) : (
+                            <img src={`${galleryBase}${filename}`} alt={`${project.title.en} — ${copy.galleryImage}`} loading="lazy" />
+                          )}
+                        </figure>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="project-case-study__gallery-board project-case-study__gallery-board--empty">
+                      <ImageIcon size={34} weight="duotone" aria-hidden />
+                      <span>{copy.gallery}</span>
+                    </div>
+                  )}
+                </>
+              )}
 
-            {study.video && (
-              <figure className={`project-case-study__video${playing ? ' is-playing' : ''}`}>
-                <video ref={videoRef} preload="metadata" playsInline controls={playing}
-                  src={`${galleryBase}${study.video}`} aria-label={copy.video}
-                  onEnded={() => setPlaying(false)}
-                  onPause={() => { if (videoRef.current?.currentTime === 0) setPlaying(false) }}
-                />
-                {!playing && (
-                  <button type="button" className="project-case-study__play-btn"
-                    aria-label={copy.playVideo} onClick={handlePlay}>
-                    <span className="project-case-study__play-ring" aria-hidden="true">
-                      <PlayIcon size={28} weight="fill" aria-hidden />
-                    </span>
-                    <span className="project-case-study__play-label">{copy.video}</span>
-                  </button>
-                )}
-                <figcaption className={playing ? 'visually-hidden' : ''}>{copy.video}</figcaption>
-              </figure>
-            )}
+              {study.video && (
+                <figure className={`project-case-study__video${playing ? ' is-playing' : ''}`}>
+                  <video ref={videoRef} preload="metadata" playsInline controls={playing}
+                    src={`${galleryBase}${study.video}`} aria-label={copy.video}
+                    onEnded={() => setPlaying(false)}
+                    onPause={() => { if (videoRef.current?.currentTime === 0) setPlaying(false) }}
+                  />
+                  {!playing && (
+                    <button type="button" className="project-case-study__play-btn"
+                      aria-label={copy.playVideo} onClick={handlePlay}>
+                      <span className="project-case-study__play-ring" aria-hidden="true">
+                        <PlayIcon size={28} weight="fill" aria-hidden />
+                      </span>
+                      <span className="project-case-study__play-label">{copy.video}</span>
+                    </button>
+                  )}
+                  <figcaption className={playing ? 'visually-hidden' : ''}>{copy.video}</figcaption>
+                </figure>
+              )}
 
-            {study.demoUrl && (
-              <a className="project-case-study__gallery-demo" href={study.demoUrl} target="_blank" rel="noreferrer">
-                {copy.openDemo}
-                <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
-              </a>
-            )}
-          </section>
-        )}
-
-        {pdfUrl && (
-          <section className="project-case-study__requirements">
-            <header className="project-case-study__requirements-head">
-              <div>
-                <h2><FilePdfIcon size={22} weight="duotone" aria-hidden /> {copy.requirements}</h2>
-              </div>
-              <div className="project-case-study__requirements-actions">
-                <button type="button" className="project-case-study__requirements-open-btn"
-                  onClick={() => pdfDialog.current?.showModal()}>
-                  {copy.requirementsOpen}
-                  <FilePdfIcon size={15} weight="bold" aria-hidden />
-                </button>
-                <a href={pdfUrl} download>
-                  {copy.requirementsDownload}
-                  <DownloadSimpleIcon size={15} weight="bold" aria-hidden />
+              {study.demoUrl && (
+                <a className="project-case-study__gallery-demo" href={study.demoUrl} target="_blank" rel="noreferrer">
+                  {copy.openDemo}
+                  <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
                 </a>
-              </div>
-            </header>
-          </section>
-        )}
+              )}
+            </section>
+          )}
 
+          {pdfUrl && (
+            <section className="project-case-study__requirements">
+              <header className="project-case-study__requirements-head">
+                <div>
+                  <h2><FilePdfIcon size={22} weight="duotone" aria-hidden /> {copy.requirements}</h2>
+                </div>
+                <div className="project-case-study__requirements-actions">
+                  <button type="button" className="project-case-study__requirements-open-btn"
+                    onClick={() => pdfDialog.current?.showModal()}>
+                    {copy.requirementsOpen}
+                    <FilePdfIcon size={15} weight="bold" aria-hidden />
+                  </button>
+                  <a href={pdfUrl} download>
+                    {copy.requirementsDownload}
+                    <DownloadSimpleIcon size={15} weight="bold" aria-hidden />
+                  </a>
+                </div>
+              </header>
+            </section>
+          )}
+
+        </div>
       </div>
 
       {pdfUrl && (
