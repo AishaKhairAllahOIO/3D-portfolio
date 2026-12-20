@@ -10,7 +10,9 @@
 }
 .splash.exit{opacity:0;visibility:hidden;pointer-events:none}
 .splash-stack{width:min(48vw,260px,38vh)}
-.splash-avatar{display:block;width:100%;height:auto;animation:avIn .8s cubic-bezier(.2,.8,.2,1) both;user-select:none;-webkit-user-drag:none}
+.splash-avatar{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;will-change:transform,opacity}
+.play .splash-avatar{animation:avIn .8s cubic-bezier(.2,.8,.2,1) both}
+.splash:not(.play) .splash-avatar{visibility:hidden}
 .splash-name{
   position:absolute;
   left:50%;
@@ -24,38 +26,37 @@
 }
 @keyframes avIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
 
-/* logo row: <AI> and SHA are two svgs with the same scale, so they sit on one baseline */
-.al-row{display:flex;align-items:center;width:100%;direction:ltr;perspective:900px;margin-top:2.5%}
-.al-tag,.al-sha{display:block;height:auto;overflow:visible}
-.al-tag{
-  width:var(--pt);
-  margin-right:var(--pg);
-  will-change:transform;
-}
-.al-sha{width:var(--ps)}
+/* logo row: every piece is a positioned box (percent of the row), so the layout is exact and every
+   animation is a plain opacity/transform on an HTML element = smooth even when the page is busy */
+.al-row{position:relative;width:100%;direction:ltr;perspective:900px;margin-top:2.5%}
+.al-tagwrap,.al-shawrap{position:absolute;top:0;height:100%}
+.al-p{position:absolute;top:0;height:100%;will-change:transform,opacity}
+.al-p svg{display:block;width:100%;height:100%;overflow:visible}
+.al-tagwrap{will-change:transform}
 .al-br{fill:none;stroke:var(--al-br);stroke-width:150;stroke-linecap:round;stroke-linejoin:round}
 .al-lg{fill:var(--al-ai)}
-.al-l{fill:var(--al-sha)}
-.al-cur{fill:var(--al-ai);opacity:0}
-.al-lt,.al-gt,.al-ai{transform-box:fill-box;transform-origin:center}
+.al-l path{fill:var(--al-sha)}
+.al-cur{opacity:0}
+.al-cur rect{fill:var(--al-ai)}
+.splash:not(.play) .al-p{visibility:hidden}
 
-/* 1) intro: avatar first, then the tag closes around AI, SHA types in, cursor blinks */
+/* 1) intro: avatar first, then the tag closes around AI, SHA types in letter by letter, cursor blinks */
 .play .al-lt{animation:alL .7s .9s cubic-bezier(.2,1.4,.4,1) both}
 .play .al-gt{animation:alR .7s 1.02s cubic-bezier(.2,1.4,.4,1) both}
 .play .al-ai{animation:alPop .6s 1.3s cubic-bezier(.2,1.6,.4,1) both}
-.play .al-l{animation:alUp .5s ease both;animation-delay:calc(1.7s + var(--i) * .09s)}
+.play .al-l0{animation:alUp .5s 1.7s ease both}
+.play .al-l1{animation:alUp .5s 1.79s ease both}
+.play .al-l2{animation:alUp .5s 1.88s ease both}
 .play .al-cur{animation:alBl 1s 2.4s steps(1) infinite}
-@keyframes alL{from{transform:translateX(-300%);opacity:0}}
-@keyframes alR{from{transform:translateX(300%);opacity:0}}
+@keyframes alL{from{transform:translateX(-180%);opacity:0}}
+@keyframes alR{from{transform:translateX(180%);opacity:0}}
 @keyframes alPop{from{transform:scale(.3);opacity:0}}
-@keyframes alUp{from{transform:translateY(40%);opacity:0}}
+@keyframes alUp{from{transform:translateY(27%);opacity:0}}
 @keyframes alBl{0%,49%{opacity:1}50%,100%{opacity:0}}
 
 /* 2) loading (option A): only the whole <AI> tag turns on its vertical axis. Nothing is removed. */
 @keyframes alSpin{to{transform:rotateY(360deg)}}
-.is-spinning .al-tag{
-  animation:alSpin 1.9s cubic-bezier(.45,.05,.55,.95) infinite;
-}
+.is-spinning .al-tagwrap{animation:alSpin 1.9s cubic-bezier(.45,.05,.55,.95) infinite}
 
 @media (prefers-reduced-motion:reduce){
   .splash *{animation:none!important}

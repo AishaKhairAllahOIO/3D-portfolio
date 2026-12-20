@@ -11,15 +11,13 @@ import { Desk } from './items/Desk'
 import { Laptop } from './items/Laptop'
 import { BookShelf } from './items/BookShelf'
 import { SideTable } from './items/SideTable'
-import { ArchMirror } from './items/ArchMirror'
 import { FloorLamp } from './items/FloorLamp'
-import { NeonHeart } from './items/NeonHeart'
 import { Pampas } from './items/Pampas'
 import { Rug } from './items/Rug'
 import { Window } from './items/Window'
 import { AccentChair, LeafyPlant, VelvetSofa } from './items/Models'
 import { Dresser } from './items/Dresser'
-import { RoundMirror } from './items/RoundMirror'
+import { ArchMirror } from './items/ArchMirror'
 import { Cat } from './items/Cat'
 import { Door, DOOR, doorwayPoints } from './items/Door'
 import { Outlet, WallSwitch } from './items/WallSwitch'
@@ -228,19 +226,16 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </Interactive>
 
       {}
-      <group position={[-2.75, 1.2, -2.5]}>
-        <ArchMirror />
-      </group>
       <group position={[-3.45, 0, -1.9]}>
         <LeafyPlant scale={1.7} />
       </group>
 
       {}
-      <Interactive section="about" position={[2.95, 2.0, -2.57]} tagOffset={[0, 1.0, 0.3]}>
+      <Interactive section="about" position={[-2.75, 2.42, -2.57]} tagOffset={[0, 1.0, 0.3]}>
         <ProfileBoard w={1.25} h={1.6} />
       </Interactive>
-      <group position={[2.65, 3.3, -2.57]}>
-        <NeonHeart />
+      <group position={[2.95, 1.42, -2.57]}>
+        <ArchMirror width={1.05} height={2.35} />
       </group>
       <group position={[ROOM.x1 - 0.45, 0, ROOM.z1 - 0.45]}>
         <FloorLamp />
@@ -276,9 +271,6 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
         <Suspense fallback={null}>
           <WallPhotoFrame />
         </Suspense>
-      </group>
-      <group position={[ROOM.x1 - 0.02, 2.0, -0.75]} rotation={[0, -Math.PI / 2, 0]}>
-        <RoundMirror />
       </group>
       <group position={[ROOM.x1, 0, DOOR_Z]} rotation={[0, -Math.PI / 2, 0]}>
         <Door />
