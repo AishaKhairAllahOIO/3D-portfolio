@@ -1,5 +1,3 @@
-
-
 const SAGE = '#8aaa84'
 const ROSE = '#b5546b'
 

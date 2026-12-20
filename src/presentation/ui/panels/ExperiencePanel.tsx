@@ -51,16 +51,13 @@ export function ExperiencePanel() {
       {portfolio.experience.map((item) => (
         <div className="exp__card" key={item.id}>
 
-          {/* ── header strip ── */}
           <div className="exp__org">{t(item.organization)}</div>
 
-          {/* ── hours hero ── */}
           <div className="exp__hero">
             <span className="exp__hero-num">{item.hours}</span>
             <span className="exp__hero-label">{copy.hours}</span>
           </div>
 
-          {/* ── meta rows ── */}
           <dl className="exp__meta">
             <div className="exp__meta-row">
               <dt>{copy.role}</dt>
@@ -72,14 +69,12 @@ export function ExperiencePanel() {
             </div>
           </dl>
 
-          {/* ── hour dots ── */}
           <div className="exp__dots" role="img" aria-label={`${item.hours} ${copy.hours}`}>
             {Array.from({ length: item.hours }, (_, i) => (
               <span className="exp__dot" key={i} />
             ))}
           </div>
 
-          {/* ── about ── */}
           <div className="exp__about">
             <p className="exp__about-title">{copy.trainingTitle}</p>
             <p className="exp__about-body">{locale === 'ar' ? t(portfolio.experience[0]?.description ?? { ar: copy.training, en: copy.training }) : copy.training}</p>

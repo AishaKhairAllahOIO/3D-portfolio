@@ -51,13 +51,13 @@ const MEMORIES: readonly Memory[] = [
     caption: { ar: 'هوية بصريّة من مبادرة العمل الحر والتطوير إلى المستوى التالي.', en: 'A visual from the freelancing initiative and moving to the next level.' },
   },
   {
-    image: '8.webp',
+    image: '9.webp',
     group: 'community',
     title: { ar: 'شركاء مسار التعلّم', en: 'Learning journey partners' },
     caption: { ar: 'لافتة تجمع سند للشباب وشركاء مبادرات التطوير والعمل الحر.', en: 'A banner featuring Sanad Youth and partners in development and freelancing initiatives.' },
   },
   {
-    image: '9.webp',
+    image: '8.webp',
     group: 'community',
     title: { ar: 'مبنى Digit', en: 'Digit building' },
     caption: { ar: 'من موقع أو بيئة مرتبطة بمبادرات التدريب والتعلّم.', en: 'A location connected to training and learning initiatives.' },

@@ -35,23 +35,18 @@ export function AboutPanel() {
   return (
     <div className="about">
       <div className="about__envelope">
-        {/* airmail border drawn with CSS */}
         <div className="about__airmail-border" aria-hidden="true" />
 
         <div className="about__envelope-body">
-          {/* centered stamp */}
           <div className="about__envelope-top">
             <AvatarStamp />
           </div>
 
-          {/* tagline */}
           <p className="about__tagline">{t(profile.tagline)}</p>
 
-          {/* first paragraph */}
           <p className="about__para"><RichText text={t(about.paragraphs[0])} /></p>
 
-          {/* chips row */}
-          <div className="about__divider" aria-hidden="true" />
+د          <div className="about__divider" aria-hidden="true" />
           <div className="about__chips">
             {chips.map((chip) => (
               <span key={chip} className="about__chip">{chip}</span>
@@ -59,7 +54,6 @@ export function AboutPanel() {
           </div>
           <div className="about__divider" aria-hidden="true" />
 
-          {/* remaining paragraphs */}
           {about.paragraphs.slice(1).map((paragraph, index) => (
             <p key={index} className="about__para about__para--secondary">
               <RichText text={t(paragraph)} />
