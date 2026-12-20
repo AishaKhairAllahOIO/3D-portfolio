@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, BookOpenTextIcon } from '@phosphor-icons/react'
+import {  BookOpenTextIcon } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import type { Project } from '@/domain'
@@ -19,7 +19,6 @@ const PROJECT_LOGOS: Record<string, string> = {
 type Tab = 'frontend' | 'engineering'
 
 function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: (p: Project) => void }) {
-  const { t, ui } = useLocale()
   const logo = PROJECT_LOGOS[p.id]
 
   return (
@@ -36,7 +35,6 @@ function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: 
       transition={{ type: 'spring', stiffness: 240, damping: 24, delay: index * 0.07 }}
       whileHover={{ y: -3 }}
     >
-      <span className="project-card__tooltip" role="tooltip">{t(p.title)}</span>
       <div className="card__body">
         <header className="project-card__header">
           {logo && (
@@ -67,17 +65,8 @@ function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: 
         <div className="project-card__actions">
           <button type="button" className="project-case-study__open" onClick={() => onOpen(p)}>
             <BookOpenTextIcon size={16} weight="duotone" aria-hidden />
-            {ui.openCaseStudy}
+            View
           </button>
-          {p.links.length > 0 && (
-            <div className="project-card__links">
-              {p.links.map((l) => (
-                <a key={l.href + l.label.en} href={l.href} target="_blank" rel="noreferrer">
-                  {t(l.label)} <ArrowUpRightIcon size={14} weight="bold" aria-hidden />
-                </a>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </motion.li>

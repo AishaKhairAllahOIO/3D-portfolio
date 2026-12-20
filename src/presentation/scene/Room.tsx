@@ -205,12 +205,14 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       </group>
 
       {}
-      <Interactive section="projects" position={[0, 1, -1.9]} tagOffset={[0, 0.55, 0]}>
-        <Laptop />
+      <Interactive section="projects" position={[0, 1.007, -1.82]} tagOffset={[0, 0.55, 0]}>
+        <group position={[0, 0.4, -0.1]}>
+          <Laptop />
+        </group>
       </Interactive>
 
       {}
-      <group position={[1.72, 1, -2.3]} rotation={[0, -0.5, 0]}>
+      <group position={[1.5, 1, -2.2]} rotation={[0, -0.5, 0]}>
         <DeskLamp />
       </group>
 

@@ -147,10 +147,10 @@ export function DeskExtras() {
     <group>
       {}
       <group position={[0, TOP + 0.003, -1.82]}>
-        <RoundedBox args={[1.4, 0.006, 0.78]} radius={0.003} smoothness={3}>
+        <RoundedBox args={[1.6, 0.006, 1.0]} radius={0.003} smoothness={3}>
           <Pastel color="#e2b5b6" roughness={0.95} />
         </RoundedBox>
-        <RoundedBox args={[1.34, 0.0075, 0.72]} radius={0.003} smoothness={3}>
+        <RoundedBox args={[1.54, 0.0075, 0.94]} radius={0.003} smoothness={3}>
           <Pastel color="#f0cfcb" roughness={0.95} />
         </RoundedBox>
       </group>
