@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, DownloadSimpleIcon, FilePdfIcon, FolderOpenIcon, ImageIcon, PlayIcon, XIcon } from '@phosphor-icons/react'
+import { ArrowUpRightIcon, DownloadSimpleIcon, FilePdfIcon, ImageIcon, LaptopIcon, PlayIcon, XIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Project } from '@/domain'
@@ -31,8 +31,8 @@ const COPY = {
     links: 'الروابط',
     github: 'GitHub',
     liveDemo: 'Live Demo',
-    githubOpen: 'عرض الكود',
-    demoOpen: 'فتح الديمو',
+    githubOpen: 'الكود المصدري',
+    demoOpen: 'عرض مباشر',
   },
   en: {
     back: 'Projects',
@@ -50,10 +50,9 @@ const COPY = {
     playVideo: 'Play video',
     close: 'Close',
     links: 'Links',
-    github: 'GitHub',
     liveDemo: 'Live Demo',
-    githubOpen: 'View code',
-    demoOpen: 'Open live demo',
+    githubOpen: 'Source code',
+    demoOpen: 'Live demo',
   },
 } as const
 
@@ -125,10 +124,8 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
       }}
     >
       <PanelHeader
-        icon={<FolderOpenIcon size={22} weight="duotone" aria-hidden />}
+        icon={<LaptopIcon size={26} weight="duotone" aria-hidden />}
         title={copy.sectionTitle}
-        subtitle={project.title.en}
-        onTitleClick={onBack}
         onClose={onBack}
         closeLabel={copy.back}
       />
@@ -165,22 +162,16 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
               <h2>{copy.links}</h2>
               <div className="project-case-study__source-links">
                 {githubLink && (
-                  <div className="project-case-study__source-row">
-                    <span>{copy.github}</span>
-                    <a href={githubLink.href} target="_blank" rel="noreferrer">
-                      {copy.githubOpen}
-                      <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
-                    </a>
-                  </div>
+                  <a className="project-case-study__source-link" href={githubLink.href} target="_blank" rel="noreferrer">
+                    {copy.githubOpen}
+                    <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
+                  </a>
                 )}
                 {liveDemoLink && (
-                  <div className="project-case-study__source-row">
-                    <span>{copy.liveDemo}</span>
-                    <a href={liveDemoLink.href} target="_blank" rel="noreferrer">
-                      {copy.demoOpen}
-                      <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
-                    </a>
-                  </div>
+                  <a className="project-case-study__source-link" href={liveDemoLink.href} target="_blank" rel="noreferrer">
+                    {copy.demoOpen}
+                    <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
+                  </a>
                 )}
               </div>
             </section>
@@ -264,7 +255,7 @@ export function ProjectCaseStudy({ project, onBack }: Props) {
                 </figure>
               )}
 
-              {study.demoUrl && (
+              {study.demoUrl && project.id !== 'kanbot' && (
                 <a className="project-case-study__gallery-demo" href={study.demoUrl} target="_blank" rel="noreferrer">
                   {copy.openDemo}
                   <ArrowUpRightIcon size={15} weight="bold" aria-hidden />

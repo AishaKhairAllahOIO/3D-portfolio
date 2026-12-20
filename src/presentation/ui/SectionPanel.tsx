@@ -58,7 +58,15 @@ function PanelCard({ section, title, closeLabel, onClose }: { section: ContentSe
   if (!Content || !Icon) return null
   return (
     <motion.aside
-      className={section === 'memory' ? 'panel panel--memory' : section === 'experience' ? 'panel panel--experience' : 'panel'}
+      className={
+        section === 'projects'
+          ? 'panel panel--projects'
+          : section === 'memory'
+            ? 'panel panel--memory'
+            : section === 'experience'
+              ? 'panel panel--experience'
+              : 'panel'
+      }
       aria-label={title}
       initial={{ opacity: 0, x: 48, scale: 0.97 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}

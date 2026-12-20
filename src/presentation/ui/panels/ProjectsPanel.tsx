@@ -100,25 +100,27 @@ export function ProjectsPanel() {
       {activeProject && <ProjectCaseStudy project={activeProject} onBack={() => setActiveProject(null)} />}
       <div className="projects-panel">
         {hasBothTabs && (
-          <div className="projects-tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'frontend'}
-              className={`projects-tab${activeTab === 'frontend' ? ' projects-tab--active' : ''}`}
-              onClick={() => setActiveTab('frontend')}
-            >
-              {ui.tabFrontend}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'engineering'}
-              className={`projects-tab${activeTab === 'engineering' ? ' projects-tab--active' : ''}`}
-              onClick={() => setActiveTab('engineering')}
-            >
-              {ui.tabEngineering}
-            </button>
+          <div className="projects-tabs-sticky">
+            <div className="projects-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'frontend'}
+                className={`projects-tab${activeTab === 'frontend' ? ' projects-tab--active' : ''}`}
+                onClick={() => setActiveTab('frontend')}
+              >
+                {ui.tabFrontend}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'engineering'}
+                className={`projects-tab${activeTab === 'engineering' ? ' projects-tab--active' : ''}`}
+                onClick={() => setActiveTab('engineering')}
+              >
+                {ui.tabEngineering}
+              </button>
+            </div>
           </div>
         )}
         <ul className="cards">
