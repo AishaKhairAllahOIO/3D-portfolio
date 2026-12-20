@@ -5,8 +5,9 @@ import { ToneMappingMode } from 'postprocessing'
 const isSmall = () => window.innerWidth < 820
 
 
-export function Effects() {
+export function Effects({ performanceMode = false }: { performanceMode?: boolean }) {
   const [small, setSmall] = useState(isSmall)
+  const lightweight = small || performanceMode
   useEffect(() => {
     const apply = () => setSmall(isSmall())
     window.addEventListener('resize', apply)
@@ -14,11 +15,11 @@ export function Effects() {
   }, [])
   return (
     <EffectComposer multisampling={0} enableNormalPass={false} resolutionScale={small ? 1 : 0.65}>
-      {!small && <N8AO aoRadius={0.45} distanceFalloff={1.0} intensity={1.8} halfRes quality="low" />}
-      {!small && <Bloom mipmapBlur intensity={0.45} luminanceThreshold={1.15} luminanceSmoothing={0.3} />}
+      {!lightweight && <N8AO aoRadius={0.45} distanceFalloff={1.0} intensity={1.8} halfRes quality="low" />}
+      {!lightweight && <Bloom mipmapBlur intensity={0.45} luminanceThreshold={1.15} luminanceSmoothing={0.3} />}
       <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-      {!small && <Vignette offset={0.35} darkness={0.4} />}
-      {!small && <SMAA />}
+      {!lightweight && <Vignette offset={0.35} darkness={0.4} />}
+      {!lightweight && <SMAA />}
     </EffectComposer>
   )
 }

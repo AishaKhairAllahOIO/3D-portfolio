@@ -1,22 +1,25 @@
 import { PortfolioProvider, usePortfolio } from '@/presentation/state/PortfolioContext'
-import { Scene } from '@/presentation/scene/Scene'
 import { Overlay } from '@/presentation/ui/Overlay'
-import { useProgress } from '@react-three/drei'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import Splash from '@/components/splash/Splash'
 
 let splashFinishedInSession = false
+const Scene = lazy(() => import('@/presentation/scene/Scene').then((module) => ({ default: module.Scene })))
 
-function Stage() {
+function Stage({ active }: { active: boolean }) {
   const { skillGroups, portfolio, loading } = usePortfolio()
+
+  if (!active) return null
 
   return (
     <div className="stage">
-      <Scene
-        skillGroups={loading ? [] : skillGroups}
-        agenda={loading ? [] : portfolio.agenda}
-        experience={loading ? [] : portfolio.experience}
-      />
+      <Suspense fallback={null}>
+        <Scene
+          skillGroups={loading ? [] : skillGroups}
+          agenda={loading ? [] : portfolio.agenda}
+          experience={loading ? [] : portfolio.experience}
+        />
+      </Suspense>
     </div>
   )
 }
@@ -31,21 +34,31 @@ export function App() {
 
 function AppContent() {
   const { loading } = usePortfolio()
-  const { active, progress, loaded, total } = useProgress()
+  const [sceneStarted, setSceneStarted] = useState(splashFinishedInSession)
   const [splashDone, setSplashDone] = useState(splashFinishedInSession)
-  const assetsReady = progress >= 100 || (!active && (total === 0 || loaded >= total))
-  const ready = !loading && assetsReady
+  const ready = !loading
 
   const finishSplash = () => {
     splashFinishedInSession = true
     setSplashDone(true)
   }
 
+  const startScene = () => {
+    const mountScene = () => setSceneStarted(true)
+    if (document.readyState === 'complete') {
+      mountScene()
+      return
+    }
+    window.addEventListener('load', mountScene, { once: true })
+  }
+
   return (
     <>
-      <Stage />
+      <Stage active={sceneStarted} />
       <Overlay />
-      {!splashDone && <Splash ready={ready} onDone={finishSplash} />}
+      {!splashDone && (
+        <Splash ready={ready} onStart={startScene} onDone={finishSplash} />
+      )}
     </>
   )
 }

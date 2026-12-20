@@ -67,10 +67,11 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
   const select = useUiStore((s) => s.select)
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 820
 
-  const dprCap = isMobile ? 1.0 : 1.5
+  const dprCap = isMobile ? 1.0 : 1.25
   const [dpr, setDpr] = useState(() =>
     Math.min(dprCap, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1),
   )
+  const [lowPerformance, setLowPerformance] = useState(false)
 
   const dprLock = useRef(0)
   const stepDpr = (next: number) => {
@@ -99,13 +100,19 @@ export function Scene({ skillGroups, agenda, experience }: { skillGroups: readon
         bounds={() => [0.60, 0.85]}
         flipflops={4}
         factor={0.5}
-        onDecline={() => stepDpr(1)}
-        onIncline={() => stepDpr(Math.min(1.5, window.devicePixelRatio || 1))}
+        onDecline={() => {
+          setLowPerformance(true)
+          stepDpr(1)
+        }}
+        onIncline={() => {
+          setLowPerformance(false)
+          stepDpr(Math.min(dprCap, window.devicePixelRatio || 1))
+        }}
       />
       <Lights />
       {entered && (
         <Suspense fallback={null}>
-          <Effects />
+          <Effects performanceMode={lowPerformance} />
         </Suspense>
       )}
       <CameraRig />

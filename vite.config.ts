@@ -14,9 +14,9 @@ export default defineConfig({
       output: {
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined
+          if (id.includes('zustand')) return 'state'
           if (
             id.includes('@react-three') ||
-            id.includes('zustand') ||
             id.includes('three-stdlib') ||
             id.includes('camera-controls') ||
             /[\\/]three[\\/]/.test(id) ||
