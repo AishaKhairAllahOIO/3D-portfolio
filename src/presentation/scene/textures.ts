@@ -40,25 +40,6 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath()
 }
 
-function arch(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  const r = w / 2
-  ctx.beginPath()
-  ctx.moveTo(x, y + h)
-  ctx.lineTo(x, y + r)
-  ctx.arc(x + r, y + r, r, Math.PI, 0)
-  ctx.lineTo(x + w, y + h)
-  ctx.closePath()
-}
-
-function heart(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
-  const k = size / 2
-  ctx.beginPath()
-  ctx.moveTo(cx, cy + 0.9 * k)
-  ctx.bezierCurveTo(cx - 1.5 * k, cy - 0.1 * k, cx - 1.1 * k, cy - 1.0 * k, cx, cy - 0.45 * k)
-  ctx.bezierCurveTo(cx + 1.1 * k, cy - 1.0 * k, cx + 1.5 * k, cy - 0.1 * k, cx, cy + 0.9 * k)
-  ctx.closePath()
-}
-
 
 export function makeFloorTexture(repeat: [number, number] = [4, 3]) {
   return makeTexture(
@@ -176,46 +157,6 @@ export function makeLaptopScreenTexture() {
     ctx.fillText('Open projects', 36 + 82, 345)
     ctx.textAlign = 'start'
     ctx.textBaseline = 'alphabetic'
-  })
-}
-
-
-export function makePhoneScreenTexture() {
-  return makeTexture(200, 400, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, 0, h)
-    g.addColorStop(0, '#f3d3d0')
-    g.addColorStop(1, '#c9b5dc')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = '#fff'
-    ctx.textAlign = 'center'
-    ctx.font = `600 64px ${FONT_DISPLAY}`
-    ctx.fillText('10:10', w / 2, 130)
-    ctx.fillStyle = 'rgba(255,255,255,0.9)'
-    heart(ctx, w / 2, 260, 70)
-    ctx.fill()
-  })
-}
-
-
-export function makeMagazineTexture(bg: string) {
-  return makeTexture(220, 300, (ctx) => {
-    ctx.fillStyle = bg
-    ctx.fillRect(0, 0, 220, 300)
-    ctx.fillStyle = C.charcoal
-    ctx.textAlign = 'center'
-    ctx.font = `700 38px ${FONT_DISPLAY}`
-    ctx.fillText('ATELIER', 110, 62)
-    ctx.fillStyle = 'rgba(255,255,255,0.7)'
-    arch(ctx, 55, 88, 110, 150)
-    ctx.fill()
-    ctx.fillStyle = C.gold
-    ctx.beginPath()
-    ctx.arc(110, 178, 24, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = 'rgba(74,53,64,0.7)'
-    roundRect(ctx, 50, 262, 120, 8, 4)
-    ctx.fill()
   })
 }
 
