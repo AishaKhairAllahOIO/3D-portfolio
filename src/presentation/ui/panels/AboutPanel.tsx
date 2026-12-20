@@ -32,6 +32,12 @@ export function AboutPanel() {
       ? ['دمشق', 'هندسة ذكاء اصطناعي', 'مطوّرة واجهات']
       : ['Damascus', 'AI Engineering', 'Frontend Developer']
 
+  const chipOffsets = [
+    { y: 2,  r: -2 },
+    { y: -3, r: 1.5 },
+    { y: 3,  r: -1.5 },
+  ]
+
   return (
     <div className="about">
       <div className="about__envelope">
@@ -46,11 +52,23 @@ export function AboutPanel() {
 
           <p className="about__para"><RichText text={t(about.paragraphs[0])} /></p>
 
-د          <div className="about__divider" aria-hidden="true" />
+          <div className="about__divider" aria-hidden="true" />
           <div className="about__chips">
-            {chips.map((chip) => (
-              <span key={chip} className="about__chip">{chip}</span>
-            ))}
+            {chips.map((chip, i) => {
+              const offset = chipOffsets[i % chipOffsets.length]
+              return (
+                <span
+                  key={chip}
+                  className="about__chip"
+                  style={{
+                    ['--chip-y' as string]: `${offset.y}px`,
+                    ['--chip-r' as string]: `${offset.r}deg`,
+                  }}
+                >
+                  {chip}
+                </span>
+              )
+            })}
           </div>
           <div className="about__divider" aria-hidden="true" />
 
