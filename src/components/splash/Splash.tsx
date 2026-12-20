@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AishaLogo from './AishaLogo'
 import avatar from './avatar.webp'
 import './splash.css'
@@ -23,6 +23,7 @@ export default function Splash({ ready, onDone, onStart, introMs = 2500 }: Props
   const [spinning, setSpinning] = useState(false)
   const [exiting, setExiting] = useState(false)
   const [gone, setGone] = useState(false)
+  const finishedRef = useRef(false)
   const doneRef = useRef(onDone)
   doneRef.current = onDone
   const startRef = useRef(onStart)
@@ -58,21 +59,30 @@ export default function Splash({ ready, onDone, onStart, introMs = 2500 }: Props
     if (introDone && !ready && !reduce.current) setSpinning(true)
   }, [introDone, ready])
 
-  // 3) a spin cycle ended: if the app is ready, stop here (rotateY(360) = identity, so no jump)
-  const onSpinIteration = useCallback(() => {
-    if (ready) setSpinning(false)
-  }, [ready])
-
-  // 4) ready and not spinning -> hold a moment, then fade out
+  // 3) ready -> finish after the intro regardless of animationiteration.
+  // Loading -> keep the documented <AI> loading state until ready.
   useEffect(() => {
-    if (!introDone || !ready || spinning) return
+    if (!introDone || !ready) return
+    setSpinning(false)
     const t = setTimeout(() => setExiting(true), 400)
     return () => clearTimeout(t)
-  }, [introDone, ready, spinning])
+  }, [introDone, ready])
+
+  // Absolute fallback for a stalled asset store.
+  useEffect(() => {
+    if (exiting || gone) return
+    const t = setTimeout(() => {
+      setSpinning(false)
+      setExiting(true)
+    }, 20000)
+    return () => clearTimeout(t)
+  }, [exiting, gone])
 
   useEffect(() => {
     if (!exiting) return
     const t = setTimeout(() => {
+      if (finishedRef.current) return
+      finishedRef.current = true
       setGone(true)
       doneRef.current?.()
     }, 500)
@@ -85,7 +95,7 @@ export default function Splash({ ready, onDone, onStart, introMs = 2500 }: Props
     <div className={`splash${started ? ' play' : ''}${exiting ? ' exit' : ''}`} role="status" aria-busy={!ready}>
       <div className="splash-stack">
         <img className="splash-avatar" src={avatar} alt="" draggable={false} />
-        <AishaLogo spinning={spinning} onSpinIteration={onSpinIteration} />
+        <AishaLogo spinning={spinning} />
       </div>
       <span className="splash-name">Aisha Khairallah</span>
     </div>

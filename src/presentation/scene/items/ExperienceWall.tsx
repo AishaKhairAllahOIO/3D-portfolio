@@ -136,7 +136,6 @@ function makeExperienceWallTexture(item: ExperienceItem, name: string, role: str
   return { texture, repaint: paint }
 }
 
-/** Two experience cards share the same soft linen style as the notes half of the wall. */
 export function ExperienceWall({ experiences }: { experiences: readonly ExperienceItem[] }) {
   const { t, locale } = useLocale()
   const { portfolio } = usePortfolio()

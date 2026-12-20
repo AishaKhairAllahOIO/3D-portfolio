@@ -6,7 +6,6 @@ import {
   House,
   Images,
   Laptop,
-  Notebook,
   PushPin,
   UserCircle,
 } from '@phosphor-icons/react'
@@ -21,5 +20,4 @@ export const SECTION_ICONS: Record<SectionId, Icon> = {
   contact: DeviceMobile,
   memory: Images,
   notes: PushPin,
-  quotes: Notebook,
 }

@@ -12,7 +12,7 @@
 .splash-stack{width:min(48vw,260px,38vh)}
 .splash-avatar{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;will-change:transform,opacity}
 .play .splash-avatar{animation:avIn .8s cubic-bezier(.2,.8,.2,1) both}
-.splash:not(.play) .splash-avatar{visibility:hidden}
+.splash:not(.play) .splash-avatar{opacity:1}
 .splash-name{
   position:absolute;
   left:50%;

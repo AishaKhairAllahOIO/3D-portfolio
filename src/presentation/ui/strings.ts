@@ -67,7 +67,6 @@ export const STRINGS: Record<Locale, Strings> = {
       contact: 'تواصل',
       memory: 'الذكريات',
       notes: 'جدار الملاحظات',
-      quotes: 'اقتباسات',
     },
     skillCategories: {
       frontend: 'الواجهات الأمامية',
@@ -142,7 +141,6 @@ export const STRINGS: Record<Locale, Strings> = {
       contact: 'Contact',
       memory: 'Memory',
       notes: 'Notes wall',
-      quotes: 'Quotes',
     },
     skillCategories: {
       frontend: 'Frontend Development',

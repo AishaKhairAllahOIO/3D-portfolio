@@ -7,6 +7,8 @@ const COPY = {
     role: 'الدور',
     period: 'الفترة',
     trainingTitle: 'عن التدريب',
+    volunteeringTitle: 'خبرة تطوعية',
+    volunteeringCaption: 'مشاركة في مجتمع الذكاء الاصطناعي السوري (SAIC)',
     training:
       'تدريب عملي مكثّف على تطوير الواجهات الأمامية، أُنجز بالشراكة مع صندوق عبد العزيز الغرير لتعليم اللاجئين وGlocalShift.',
   },
@@ -15,6 +17,8 @@ const COPY = {
     role: 'Role',
     period: 'Period',
     trainingTitle: 'About',
+    volunteeringTitle: 'Volunteering Experience',
+    volunteeringCaption: 'Participation in the Syrian Artificial Intelligence Community (SAIC)',
     training:
       'Intensive practical Frontend Development training, completed in partnership with the Abdul Aziz Al Ghurair Refugee Education Fund and GlocalShift.',
   },
@@ -83,6 +87,19 @@ export function ExperiencePanel() {
 
         </div>
       ))}
+      <section className="exp__media-card" aria-labelledby="experience-volunteering-title">
+        <div className="exp__media-head">
+          <h3 id="experience-volunteering-title">{copy.volunteeringTitle}</h3>
+        </div>
+        <figure className="exp__media">
+          <img
+            src={`${import.meta.env.BASE_URL}1.webp`}
+            alt={copy.volunteeringCaption}
+            loading="lazy"
+          />
+          <figcaption>{copy.volunteeringCaption}</figcaption>
+        </figure>
+      </section>
     </div>
   )
 }

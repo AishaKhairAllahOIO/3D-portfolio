@@ -7,7 +7,7 @@ import { useUiStore } from '../state/uiStore'
 import { AiTagLoader } from './AiTag'
 import { SECTION_ICONS } from './icons'
 
-type PanelSectionId = Exclude<ContentSectionId, 'quotes'>
+type PanelSectionId = ContentSectionId
 const PANELS: Record<PanelSectionId, ComponentType> = {
   projects:   lazy(() => import('./panels/ProjectsPanel').then((m) => ({ default: m.ProjectsPanel }))),
   skills:     lazy(() => import('./panels/SkillsPanel').then((m) => ({ default: m.SkillsPanel }))),
@@ -47,7 +47,7 @@ export function SectionPanel() {
   usePrefetchPanels()
   return (
     <AnimatePresence mode="wait">
-      {section !== 'home' && section !== 'quotes' && <PanelCard key={section} section={section} onClose={() => select('home')} title={ui.sections[section]} closeLabel={ui.back} />}
+      {section !== 'home' && <PanelCard key={section} section={section} onClose={() => select('home')} title={ui.sections[section]} closeLabel={ui.back} />}
     </AnimatePresence>
   )
 }
@@ -55,6 +55,7 @@ export function SectionPanel() {
 function PanelCard({ section, title, closeLabel, onClose }: { section: ContentSectionId; title: string; closeLabel: string; onClose: () => void }) {
   const Content = PANELS[section as PanelSectionId]
   const Icon = SECTION_ICONS[section as PanelSectionId]
+  if (!Content || !Icon) return null
   return (
     <motion.aside
       className={section === 'memory' ? 'panel panel--memory' : section === 'experience' ? 'panel panel--experience' : 'panel'}

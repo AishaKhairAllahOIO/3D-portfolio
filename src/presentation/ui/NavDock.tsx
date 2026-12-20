@@ -25,6 +25,7 @@ export function NavDock() {
         <LayoutGroup>
           {NAV_SECTION_IDS.map((id) => {
             const Icon = SECTION_ICONS[id]
+            if (!Icon) return null
             const active = id === activeSection
             return (
               <button key={id} className={active ? 'dock__item is-active' : 'dock__item'} onClick={() => select(id)} aria-label={ui.sections[id]} aria-current={active ? 'page' : undefined}>

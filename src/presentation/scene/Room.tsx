@@ -27,7 +27,6 @@ import { WallCalendar } from './items/WallCalendar'
 import { ProfileBoard } from './items/ArtPrint'
 import { DeskExtras, DeskOutlet, WallPhotoFrame } from './items/DeskExtras'
 import { DeskLamp } from './items/DeskLamp'
-import { QuoteBook } from './items/QuoteBook'
 import { DigitalClock } from './items/DigitalClock'
 import { BotanicalFrame } from './items/BotanicalFrame'
 import { FloatingShelf } from './items/FloatingShelf'
@@ -252,12 +251,6 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       <group position={[-1.1, 0, 2.55]}>
         <SideTable />
       </group>
-      {}
-      <Interactive section="quotes" position={[-1.08, 0.645, 2.52]} tagOffset={[0, 0.5, 0]}>
-        <group rotation={[0, 0.25, 0]}>
-          <QuoteBook />
-        </group>
-      </Interactive>
       <group position={[-3.55, 0, 3.1]}>
         <Pampas />
       </group>

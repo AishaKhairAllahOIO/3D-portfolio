@@ -6,6 +6,8 @@ import { useProgress } from '@react-three/drei'
 import { useState } from 'react'
 import Splash from '@/components/splash/Splash'
 
+let splashFinishedInSession = false
+
 function Stage() {
   const { skillGroups, portfolio, loading } = usePortfolio()
   
@@ -32,15 +34,21 @@ export function App() {
 
 function AppContent() {
   const { loading } = usePortfolio()
-  const { active, progress } = useProgress()
-  const [splashDone, setSplashDone] = useState(false)
-  const ready = !loading && progress >= 100 && !active
+  const { active, progress, loaded, total } = useProgress()
+  const [splashDone, setSplashDone] = useState(splashFinishedInSession)
+  const assetsReady = progress >= 100 || (!active && (total === 0 || loaded >= total))
+  const ready = !loading && assetsReady
+
+  const finishSplash = () => {
+    splashFinishedInSession = true
+    setSplashDone(true)
+  }
 
   return (
     <>
       <Stage />
       <Overlay />
-      {!splashDone && <Splash ready={ready} onDone={() => setSplashDone(true)} />}
+      {!splashDone && <Splash ready={ready} onDone={finishSplash} />}
     </>
   )
 }

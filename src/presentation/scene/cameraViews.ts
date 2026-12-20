@@ -23,7 +23,6 @@ export const CAMERA_VIEWS: Record<SectionId, CameraView> = {
   
   memory: { position: [-0.9, 2.1, -1.25], target: [-3.95, 2.25, -1.25] },
   notes: { position: [-1.95, 2.75, -0.75], target: [-1.95, 2.5, 3.8] },
-  quotes: { position: [-1.1, 1.55, 1.3], target: [-1.1, 0.68, 2.55] },
 }
 
 

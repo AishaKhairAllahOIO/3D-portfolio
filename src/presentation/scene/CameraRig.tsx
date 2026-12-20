@@ -21,7 +21,8 @@ const WALK = 2.6
 const RUN = 4.8
 
 
-function fitToScreen(view: CameraView, isHome: boolean): CameraView {
+function fitToScreen(view: CameraView | undefined, isHome: boolean): CameraView {
+  if (!view) view = CAMERA_VIEWS.home
   const narrow = window.innerWidth < 820
   const [tx, ty, tz] = view.target
   const [px, py, pz] = view.position
