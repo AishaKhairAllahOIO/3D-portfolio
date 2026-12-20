@@ -1,13 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="10" y="46" width="44" height="7" rx="3.5" fill="#b9cdb3" opacity="0.9"/>
-  <line x1="10" y1="46" x2="6" y2="53" stroke="#8aaa84" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="54" y1="46" x2="58" y2="53" stroke="#8aaa84" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="16" y1="46" x2="16" y2="38" stroke="#c99a55" stroke-width="2" stroke-linecap="round"/>
-  <line x1="48" y1="46" x2="48" y2="38" stroke="#c99a55" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="32" cy="28" r="12" stroke="#e8b4b8" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.7"/>
-  <circle cx="32" cy="28" r="8" fill="#e8b4b8"/>
-  <circle cx="29" cy="25" r="2.5" fill="white" opacity="0.4"/>
-  <circle cx="32" cy="10" r="4" stroke="#b9cdb3" stroke-width="1.5"/>
-  <circle cx="32" cy="10" r="1.8" fill="#b9cdb3" opacity="0.8"/>
-  <line x1="32" y1="14" x2="32" y2="16" stroke="#b9cdb3" stroke-width="1.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="512" height="512" fill="none">
+  
+  <line x1="20" y1="64" x2="38" y2="64" stroke="#22C55E" stroke-width="5" stroke-linecap="round" />
+  <polygon points="12,64 24,56 24,72" fill="#22C55E" />
+
+  
+  <line x1="122" y1="64" x2="140" y2="64" stroke="#22C55E" stroke-width="5" stroke-linecap="round" />
+  <polygon points="148,64 136,56 136,72" fill="#22C55E" />
+
+  
+  <circle cx="80" cy="64" r="28" fill="#FACC15" />
+  
+  
+  <circle cx="80" cy="64" r="7" fill="#FB923C" />
+
+  
+  <line x1="24" y1="122" x2="136" y2="104" stroke="#22C55E" stroke-width="7.5" stroke-linecap="round" />
 </svg>

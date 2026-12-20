@@ -11,8 +11,8 @@
 .splash.exit{opacity:0;visibility:hidden;pointer-events:none}
 .splash-stack{width:min(48vw,260px,38vh)}
 .splash-avatar{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;will-change:transform,opacity}
-.play .splash-avatar{animation:avIn .8s cubic-bezier(.2,.8,.2,1) both}
-.splash:not(.play) .splash-avatar{opacity:1}
+.splash:not(.play) .splash-avatar{opacity:0}
+.play .splash-avatar{animation:avIn .8s cubic-bezier(.2,.8,.2,1) forwards}
 .splash-name{
   position:absolute;
   left:50%;
@@ -41,9 +41,9 @@
 .splash:not(.play) .al-p{visibility:hidden}
 
 /* 1) intro: avatar first, then the tag closes around AI, SHA types in letter by letter, cursor blinks */
-.play .al-lt{animation:alL .7s .9s cubic-bezier(.2,1.4,.4,1) both}
-.play .al-gt{animation:alR .7s 1.02s cubic-bezier(.2,1.4,.4,1) both}
-.play .al-ai{animation:alPop .6s 1.3s cubic-bezier(.2,1.6,.4,1) both}
+.play .al-lt{animation:alL .7s .9s cubic-bezier(.2,.9,.4,1) both}
+.play .al-gt{animation:alR .7s 1.02s cubic-bezier(.2,.9,.4,1) both}
+.play .al-ai{animation:alPop .6s 1.3s cubic-bezier(.2,.95,.4,1) both}
 .play .al-l0{animation:alUp .5s 1.7s ease both}
 .play .al-l1{animation:alUp .5s 1.79s ease both}
 .play .al-l2{animation:alUp .5s 1.88s ease both}
