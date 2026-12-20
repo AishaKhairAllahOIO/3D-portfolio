@@ -1,11 +1,11 @@
 import { Suspense, lazy, useEffect, type ComponentType } from 'react'
-import { XIcon } from '@phosphor-icons/react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { ContentSectionId } from '@/domain'
 import { useLocale } from '../hooks/useLocale'
 import { useUiStore } from '../state/uiStore'
 import { AiTagLoader } from './AiTag'
 import { SECTION_ICONS } from './icons'
+import { PanelHeader } from './PanelHeader'
 
 type PanelSectionId = ContentSectionId
 const PANELS: Record<PanelSectionId, ComponentType> = {
@@ -65,16 +65,13 @@ function PanelCard({ section, title, closeLabel, onClose }: { section: ContentSe
       exit={{ opacity: 0, x: 32, scale: 0.98, transition: { duration: 0.22, ease: 'easeIn' } }}
       transition={{ type: 'spring', stiffness: 260, damping: 28 }}
     >
-      <header className="panel__head">
-        <h2>
-          <Icon size={26} weight="duotone" aria-hidden /> {title}
-        </h2>
-        <button className="icon-btn" onClick={onClose} aria-label={closeLabel}>
-          <XIcon size={16} weight="bold" />
-        </button>
-      </header>
+      <PanelHeader
+        icon={<Icon size={26} weight="duotone" aria-hidden />}
+        title={title}
+        onClose={onClose}
+        closeLabel={closeLabel}
+      />
       <div className="panel__body">
-       
         <Suspense fallback={<div className="panel__loading"><AiTagLoader /></div>}>
           <Content />
         </Suspense>

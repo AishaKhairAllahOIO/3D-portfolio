@@ -464,6 +464,49 @@ svg {
   font-size: 22px;
   color: var(--rose-deep);
 }
+
+/* Breadcrumb header */
+.panel__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rose-deep);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.panel__breadcrumb-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.panel__breadcrumb-link:hover {
+  color: var(--rose-deep);
+}
+.panel__breadcrumb-sep {
+  flex: none;
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+.panel__breadcrumb-current {
+  color: var(--rose-deep);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
 .icon-btn {
   display: grid;
   place-items: center;
@@ -744,9 +787,9 @@ svg {
 .project-case-study {
   position: fixed;
   inset: 0;
-  z-index: 40;
-  overflow-y: auto;
-  padding: clamp(18px, 4vw, 52px);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
   color: var(--ink);
   background:
     radial-gradient(circle at 20% 12%, rgba(255, 255, 255, 0.95), transparent 22%),
@@ -754,12 +797,25 @@ svg {
     linear-gradient(145deg, #fbf7f2, #f3ede8 58%, #faf7ef);
   overscroll-behavior: contain;
 }
+
+/* Reuse panel__head styles inside the fullscreen case-study */
+.project-case-study > .panel__head {
+  flex: none;
+  background: rgba(255, 250, 247, 0.96);
+  backdrop-filter: blur(14px);
+  border-bottom: 1.5px solid var(--ui-border);
+  padding: 16px clamp(18px, 4vw, 52px) 10px;
+}
+
 .project-case-study__content {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
   gap: 24px;
   width: min(100%, 1080px);
   margin: 0 auto;
-  padding-bottom: 24px;
+  padding: clamp(18px, 4vw, 36px) clamp(18px, 4vw, 52px) clamp(24px, 4vw, 48px);
 }
 .project-case-study__back {
   display: inline-flex;

@@ -1,4 +1,4 @@
-import {  BookOpenTextIcon } from '@phosphor-icons/react'
+import { BookOpenTextIcon } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import type { Project } from '@/domain'
@@ -87,7 +87,6 @@ export function ProjectsPanel() {
       </div>
     )
   }
-  if (activeProject) return <ProjectCaseStudy project={activeProject} onBack={() => setActiveProject(null)} />
 
   const frontendProjects = portfolio.projects.filter((p) => (p.category ?? 'frontend') === 'frontend')
   const engineeringProjects = portfolio.projects.filter((p) => p.category === 'engineering')
@@ -97,34 +96,37 @@ export function ProjectsPanel() {
     : portfolio.projects
 
   return (
-    <div className="projects-panel">
-      {hasBothTabs && (
-        <div className="projects-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'frontend'}
-            className={`projects-tab${activeTab === 'frontend' ? ' projects-tab--active' : ''}`}
-            onClick={() => setActiveTab('frontend')}
-          >
-            {ui.tabFrontend}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'engineering'}
-            className={`projects-tab${activeTab === 'engineering' ? ' projects-tab--active' : ''}`}
-            onClick={() => setActiveTab('engineering')}
-          >
-            {ui.tabEngineering}
-          </button>
-        </div>
-      )}
-      <ul className="cards">
-        {visibleProjects.map((p, i) => (
-          <ProjectCard key={p.id} p={p} index={i} onOpen={setActiveProject} />
-        ))}
-      </ul>
-    </div>
+    <>
+      {activeProject && <ProjectCaseStudy project={activeProject} onBack={() => setActiveProject(null)} />}
+      <div className="projects-panel">
+        {hasBothTabs && (
+          <div className="projects-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'frontend'}
+              className={`projects-tab${activeTab === 'frontend' ? ' projects-tab--active' : ''}`}
+              onClick={() => setActiveTab('frontend')}
+            >
+              {ui.tabFrontend}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'engineering'}
+              className={`projects-tab${activeTab === 'engineering' ? ' projects-tab--active' : ''}`}
+              onClick={() => setActiveTab('engineering')}
+            >
+              {ui.tabEngineering}
+            </button>
+          </div>
+        )}
+        <ul className="cards">
+          {visibleProjects.map((p, i) => (
+            <ProjectCard key={p.id} p={p} index={i} onOpen={setActiveProject} />
+          ))}
+        </ul>
+      </div>
+    </>
   )
 }
