@@ -262,7 +262,7 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
         <Dresser />
       </group>
       {}
-      <group position={[ROOM.x1 - 0.42, 1.26, -1.18]} rotation={[0, -Math.PI / 2, 0]}>
+      <group position={[ROOM.x1 - 0.1, 1.26, -1.18]} rotation={[0, -Math.PI / 2, 0]}>
         <Suspense fallback={null}>
           <WallPhotoFrame />
         </Suspense>
