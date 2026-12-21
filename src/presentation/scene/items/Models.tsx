@@ -72,11 +72,11 @@ function Ghost({ kind }: { kind: 'flowers' | 'plant' | 'sofa' | 'chair' | 'lamp'
         <group>
           <mesh position={[0, 0.42, 0]} {...solid}>
             <boxGeometry args={[0.62, 0.12, 0.6]} />
-            {mat(C.sage)}
+            {mat(C.blush)}
           </mesh>
           <mesh position={[0, 0.75, -0.26]} {...solid}>
             <boxGeometry args={[0.62, 0.68, 0.12]} />
-            {mat(C.sage)}
+            {mat(C.blush)}
           </mesh>
         </group>
       )
@@ -131,7 +131,7 @@ function FadeIn({ children, duration = 0.5 }: { children: React.ReactNode; durat
 
 
 
-function useModel(path: string, fabric?: string) {
+function useModel(path: string, fabric?: string, forceColor = false) {
   
   
   const { scene } = useGLTF(path, `${import.meta.env.BASE_URL}draco/`)
@@ -150,11 +150,13 @@ function useModel(path: string, fabric?: string) {
       const mats = Array.isArray(o.material) ? o.material : [o.material]
       for (const m of mats) {
         
-        if (fabric && m instanceof THREE.MeshStandardMaterial && /fabric/i.test(m.name + o.name)) {
-          m.map = null
-          m.metalnessMap = null
-          m.roughnessMap = null
-          m.aoMap = null
+        if (fabric && m instanceof THREE.MeshStandardMaterial && (forceColor || /fabric/i.test(m.name + o.name))) {
+          if (!forceColor) {
+            m.map = null
+            m.metalnessMap = null
+            m.roughnessMap = null
+            m.aoMap = null
+          }
           m.color.set(fabric)
           m.needsUpdate = true
         }
@@ -223,8 +225,18 @@ export function AccentChair({ scale = 1, fabric }: { scale?: number; fabric?: st
 }
 
 function ChairInner({ scale, fabric }: { scale: number; fabric?: string }) {
-  const model = useModel(CHAIR, fabric)
-  return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
+  const model = useModel(CHAIR, fabric, true)
+  const floorOffset = useMemo(() => {
+    model.updateMatrixWorld(true)
+    return -new THREE.Box3().setFromObject(model).min.y * scale
+  }, [model, scale])
+  return (
+    <FadeIn>
+      <group position={[0, floorOffset, 0]} scale={scale}>
+        <primitive object={model} />
+      </group>
+    </FadeIn>
+  )
 }
 
 
