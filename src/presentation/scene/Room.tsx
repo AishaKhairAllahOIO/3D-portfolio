@@ -200,8 +200,8 @@ export function Room({ skillGroups, agenda, experience }: { skillGroups: readonl
       <Desk />
       <DeskExtras />
       {}
-      <group position={[0, 0.28, -0.55]} rotation={[0, Math.PI, 0]}>
-        <AccentChair scale={1.7} fabric={C.blush} />
+      <group position={[-0.4, 0, -0.85]} rotation={[0, Math.PI + 0.3, 0]}>
+        <AccentChair scale={1.2} fabric={C.sage} />
       </group>
 
       {}

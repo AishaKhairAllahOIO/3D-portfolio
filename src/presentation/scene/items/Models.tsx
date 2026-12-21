@@ -225,18 +225,8 @@ export function AccentChair({ scale = 1, fabric }: { scale?: number; fabric?: st
 }
 
 function ChairInner({ scale, fabric }: { scale: number; fabric?: string }) {
-  const model = useModel(CHAIR, fabric, true)
-  const floorOffset = useMemo(() => {
-    model.updateMatrixWorld(true)
-    return -new THREE.Box3().setFromObject(model).min.y * scale
-  }, [model, scale])
-  return (
-    <FadeIn>
-      <group position={[0, floorOffset, 0]} scale={scale}>
-        <primitive object={model} />
-      </group>
-    </FadeIn>
-  )
+  const model = useModel(CHAIR, fabric)
+  return <FadeIn><primitive object={model} scale={scale} /></FadeIn>
 }
 
 
